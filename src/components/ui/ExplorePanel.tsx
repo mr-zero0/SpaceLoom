@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button, Glass } from 'glisse'
 import { momentsConfig } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
 import { decodeView, type ViewState } from '../../lib/shareState'
@@ -14,11 +15,13 @@ const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeSt
 function Card({ title, meta, blurb, onGo }: { title: string; meta?: string; blurb: string; onGo: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onGo} className="block w-full rounded-panel border border-hairline liquid-glass p-3 text-left transition-colors hover:border-hairline-strong focus-visible:border-hairline-strong">
-        <span className="block text-sm font-semibold text-ink">{title}</span>
-        {meta && <span className="mt-0.5 block font-mono text-micro text-signal tabular-nums">{meta}</span>}
-        <span className="mt-1 block text-xs leading-5 text-ink-muted">{blurb}</span>
-      </button>
+      <Glass variant="clear" interactive className="rounded-panel border border-hairline hover:border-hairline-strong">
+        <button type="button" onClick={onGo} className="block w-full rounded-panel p-3 text-left focus-visible:outline-none">
+          <span className="block text-sm font-semibold text-ink">{title}</span>
+          {meta && <span className="mt-0.5 block font-mono text-micro text-signal tabular-nums">{meta}</span>}
+          <span className="mt-1 block text-xs leading-5 text-ink-muted">{blurb}</span>
+        </button>
+      </Glass>
     </li>
   )
 }
@@ -39,27 +42,29 @@ export default function ExplorePanel() {
   }
 
   return (
-    <aside aria-label="Explore" className="pointer-events-auto ml-auto flex max-h-full w-full max-w-md flex-col rounded-panel border border-hairline liquid-glass-elevated liquid-glass-sheen">
-      <header className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
-        <Segmented
-          label="Explore section"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'moments', label: 'Moments' },
-            { value: 'events', label: 'Sky events' },
-          ]}
-        />
-        <button type="button" onClick={() => setPanel(null)} aria-label="Close explore" className="hud-button text-xs">
-          Esc
-        </button>
-      </header>
-      <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-        {tab === 'moments' && momentsConfig.moments.map((m) => <Card key={m.id} title={m.title} blurb={m.blurb} onGo={() => go(decodeView(m.view))} />)}
-        {tab === 'events' &&
-          events.map((e) => <Card key={e.id} title={e.title} meta={dateFmt.format(new Date(e.dateMs))} blurb={e.detail} onGo={() => go(e.view)} />)}
-        {tab === 'events' && events.length === 0 && <li className="p-3 text-xs text-ink-muted">No events left before the end of the supported date range.</li>}
-      </ul>
-    </aside>
+    <Glass variant="regular" className="pointer-events-auto ml-auto flex max-h-full w-full max-w-md flex-col rounded-panel border border-hairline">
+      <aside aria-label="Explore" className="flex min-h-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
+          <Segmented
+            label="Explore section"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'moments', label: 'Moments' },
+              { value: 'events', label: 'Sky events' },
+            ]}
+          />
+          <Button variant="glass" size="sm" onClick={() => setPanel(null)} aria-label="Close explore" className="font-mono text-xs uppercase">
+            Esc
+          </Button>
+        </header>
+        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+          {tab === 'moments' && momentsConfig.moments.map((m) => <Card key={m.id} title={m.title} blurb={m.blurb} onGo={() => go(decodeView(m.view))} />)}
+          {tab === 'events' &&
+            events.map((e) => <Card key={e.id} title={e.title} meta={dateFmt.format(new Date(e.dateMs))} blurb={e.detail} onGo={() => go(e.view)} />)}
+          {tab === 'events' && events.length === 0 && <li className="p-3 text-xs text-ink-muted">No events left before the end of the supported date range.</li>}
+        </ul>
+      </aside>
+    </Glass>
   )
 }

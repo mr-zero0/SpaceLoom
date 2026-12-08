@@ -1,6 +1,26 @@
 @import 'tailwindcss';
 @import '../config/ui-tokens.css';
 
+/* SpaceLoom observatory dark optical palette overrides for Glisse Liquid Glass. */
+:where([data-theme='dark']) {
+  --lg-foreground: #edf1f8;
+  --lg-muted: #a6b1c4;
+  --lg-glass: rgb(11 17 29 / 0.68);
+  --lg-glass-active: rgb(20 31 52 / 0.78);
+  --lg-sidebar-glass: rgb(10 15 26 / 0.74);
+  --lg-glass-clear: rgb(156 195 255 / 0.08);
+  --lg-glass-clear-active: rgb(156 195 255 / 0.16);
+  --lg-field-glass: rgb(15 24 40 / 0.64);
+  --lg-field-glass-active: rgb(24 38 64 / 0.78);
+  --lg-surface: rgb(12 18 30 / 0.86);
+  --lg-surface-edge: rgb(255 255 255 / 0.16);
+  --lg-edge: rgb(255 255 255 / 0.14);
+  --lg-fill: #2f66c4;
+  --lg-ring: rgb(156 195 255 / 0.58);
+  --lg-placeholder: rgb(166 177 196 / 0.72);
+  --lg-separator: rgb(255 255 255 / 0.12);
+}
+
 @utility z-canvas {
   z-index: var(--z-canvas);
 }

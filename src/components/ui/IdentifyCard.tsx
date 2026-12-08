@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Button, Glass } from 'glisse'
 import { getAudienceProfile, rootBody } from '../../config'
 import { usePolled } from '../../hooks/usePolled'
 import {
@@ -68,39 +69,40 @@ export function IdentifyCard() {
   const lookId = identified.kind === 'body' ? identified.id : identified.kind === 'craft' ? craftKey(identified.id) : null
 
   return (
-    <section
-      aria-label={`Identified: ${facts.subject}`}
-      className="pointer-events-auto absolute top-3 left-1/2 w-[min(22rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-panel border border-hairline-strong liquid-glass-elevated liquid-glass-sheen p-3.5 sm:top-auto sm:bottom-3"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="font-mono text-micro uppercase text-ink-faint">{identified.kind === 'star' ? 'Star' : identified.kind === 'craft' ? 'Spacecraft' : 'World'}</p>
-          <h2 className="text-base font-semibold text-ink">{facts.subject}</h2>
-          <p className="text-[11px] text-ink-muted">Seen {facts.observer.charAt(0).toLowerCase() + facts.observer.slice(1)}</p>
-        </div>
-        <button type="button" onClick={() => setIdentified(null)} aria-label="Close" className="hud-button text-xs">
-          ×
-        </button>
-      </div>
-      <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
-        {rows(facts.facts, profile).map(([k, val]) => (
-          <div key={k} className="contents">
-            <dt className="text-ink-muted">{k}</dt>
-            <dd className="text-right font-mono text-ink tabular-nums">{val}</dd>
+    <div className="pointer-events-auto absolute top-3 left-1/2 w-[min(22rem,calc(100%-1.5rem))] -translate-x-1/2 sm:top-auto sm:bottom-3">
+      <Glass variant="regular" className="rounded-panel border border-hairline-strong p-3.5">
+        <section aria-label={`Identified: ${facts.subject}`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="font-mono text-micro uppercase text-ink-faint">{identified.kind === 'star' ? 'Star' : identified.kind === 'craft' ? 'Spacecraft' : 'World'}</p>
+              <h2 className="text-base font-semibold text-ink">{facts.subject}</h2>
+              <p className="text-[11px] text-ink-muted">Seen {facts.observer.charAt(0).toLowerCase() + facts.observer.slice(1)}</p>
+            </div>
+            <Button variant="glass" size="sm" onClick={() => setIdentified(null)} aria-label="Close" className="font-mono text-xs">
+              ×
+            </Button>
           </div>
-        ))}
-      </dl>
-      {typeof facts.facts.light_time_years === 'number' && <LightEchoLine lightYears={facts.facts.light_time_years} subject="This light" />}
-      <div className="mt-3 flex gap-2">
-        {lookId && (
-          <button type="button" onClick={() => setLookTarget(lookId)} className="hud-button flex-1 text-xs">
-            {profile.identify.pointCta}
-          </button>
-        )}
-        <button type="button" onClick={explain} className="hud-button flex-1 text-xs">
-          {profile.identify.explainCta}
-        </button>
-      </div>
-    </section>
+          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
+            {rows(facts.facts, profile).map(([k, val]) => (
+              <div key={k} className="contents">
+                <dt className="text-ink-muted">{k}</dt>
+                <dd className="text-right font-mono text-ink tabular-nums">{val}</dd>
+              </div>
+            ))}
+          </dl>
+          {typeof facts.facts.light_time_years === 'number' && <LightEchoLine lightYears={facts.facts.light_time_years} subject="This light" />}
+          <div className="mt-3 flex gap-2">
+            {lookId && (
+              <Button variant="glass" size="sm" onClick={() => setLookTarget(lookId)} className="flex-1 text-xs">
+                {profile.identify.pointCta}
+              </Button>
+            )}
+            <Button variant="filled" tint="#2f66c4" size="sm" onClick={explain} className="flex-1 text-xs">
+              {profile.identify.explainCta}
+            </Button>
+          </div>
+        </section>
+      </Glass>
+    </div>
   )
 }

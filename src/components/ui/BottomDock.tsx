@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Button, Glass } from 'glisse'
 import { getAudienceProfile, registry } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
 import type { Pov, ScaleJumpLevel } from '../../schemas/scene'
@@ -52,16 +53,18 @@ function DockButton({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant={pressed ? 'filled' : 'glass'}
+      size="sm"
       aria-pressed={pressed}
-      aria-label={ariaLabel}
-      title={title}
       onClick={onClick}
-      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-panel border border-hairline liquid-glass-control px-2.5 py-1.5 font-mono text-[10px] uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink aria-pressed:border-signal/45 aria-pressed:bg-signal/15 aria-pressed:text-ink sm:px-3 sm:text-micro ${className}`}
+      className={`shrink-0 whitespace-nowrap font-mono text-[10px] uppercase sm:text-micro ${className}`}
+      {...(pressed ? { tint: '#244b8f' } : {})}
+      {...(ariaLabel !== undefined ? { 'aria-label': ariaLabel } : {})}
+      {...(title !== undefined ? { title } : {})}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
@@ -89,42 +92,44 @@ export function BottomDock() {
   }))
 
   return (
-    <div className="pointer-events-auto border-t border-hairline liquid-glass-bar pb-[env(safe-area-inset-bottom)]">
-      <BodyBar />
-      <div
-        className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-3 py-1.5 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:px-6 sm:py-2"
-        role="toolbar"
-        aria-label="View controls"
-      >
-        <div className="shrink-0">
-          <Segmented label="Camera point of view" value={pov} options={povOptions} onChange={setPov} />
-        </div>
-        {pov === 'scaleJump' && (
+    <div className="pointer-events-auto">
+      <Glass variant="regular" className="border-t border-hairline pb-[env(safe-area-inset-bottom)]">
+        <BodyBar />
+        <div
+          className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-3 py-1.5 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:px-6 sm:py-2"
+          role="toolbar"
+          aria-label="View controls"
+        >
           <div className="shrink-0">
-            <Segmented label="Scale level" value={level} options={levelOptions} onChange={setLevel} />
+            <Segmented label="Camera point of view" value={pov} options={povOptions} onChange={setPov} />
+          </div>
+          {pov === 'scaleJump' && (
+            <div className="shrink-0">
+              <Segmented label="Scale level" value={level} options={levelOptions} onChange={setLevel} />
+            </div>
+          )}
+          {compact ? (
+            <DockButton pressed={timeOpen} onClick={() => setTimeOpen(!timeOpen)}>
+              Time
+            </DockButton>
+          ) : (
+            <TimeScrubber />
+          )}
+          <div className="ml-auto flex shrink-0 gap-2">
+            <DockButton pressed={panel === 'explore'} onClick={() => setPanel(panel === 'explore' ? null : 'explore')}>
+              {dockLabels.explore}
+            </DockButton>
+            <DockButton pressed={panel === 'gallery'} onClick={() => setPanel(panel === 'gallery' ? null : 'gallery')}>
+              {compact ? dockLabels.galleryCompact : dockLabels.gallery}
+            </DockButton>
+          </div>
+        </div>
+        {compact && timeOpen && (
+          <div className="border-t border-hairline px-3 py-2">
+            <TimeScrubber />
           </div>
         )}
-        {compact ? (
-          <DockButton pressed={timeOpen} onClick={() => setTimeOpen(!timeOpen)}>
-            Time
-          </DockButton>
-        ) : (
-          <TimeScrubber />
-        )}
-        <div className="ml-auto flex shrink-0 gap-2">
-          <DockButton pressed={panel === 'explore'} onClick={() => setPanel(panel === 'explore' ? null : 'explore')}>
-            {dockLabels.explore}
-          </DockButton>
-          <DockButton pressed={panel === 'gallery'} onClick={() => setPanel(panel === 'gallery' ? null : 'gallery')}>
-            {compact ? dockLabels.galleryCompact : dockLabels.gallery}
-          </DockButton>
-        </div>
-      </div>
-      {compact && timeOpen && (
-        <div className="border-t border-hairline px-3 py-2">
-          <TimeScrubber />
-        </div>
-      )}
+      </Glass>
     </div>
   )
 }

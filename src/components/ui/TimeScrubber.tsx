@@ -1,3 +1,4 @@
+import { Button, Select } from 'glisse'
 import { sceneConfig } from '../../config'
 import { formatSimDate } from '../../lib/format'
 import { usePolled } from '../../hooks/usePolled'
@@ -18,29 +19,27 @@ export function TimeScrubber() {
   const date = usePolled(simDateNow, [])
   const paused = timeRate === 0
   const shownRate = paused ? resumeRate : timeRate
+  const rateItems = ratePresets.map((p) => ({ value: String(p.rate), label: p.label }))
 
   return (
     <div role="group" aria-label="Simulation time" className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
+      <Button
+        variant="glass"
+        size="sm"
         onClick={togglePause}
         aria-label={paused ? 'Play' : 'Pause'}
-        className="w-16 rounded-panel border border-hairline liquid-glass-control px-2 py-1.5 font-mono text-micro uppercase text-ink hover:border-hairline-strong"
+        className="w-16 font-mono text-micro uppercase"
       >
         {paused ? 'Play' : 'Pause'}
-      </button>
-      <select
+      </Button>
+      <Select
+        size="sm"
         aria-label="Time rate"
-        value={shownRate}
-        onChange={(e) => setTimeRate(Number(e.target.value))}
-        className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink [color-scheme:dark]"
-      >
-        {ratePresets.map((p) => (
-          <option key={p.rate} value={p.rate} className="bg-panel text-ink">
-            {p.label}
-          </option>
-        ))}
-      </select>
+        value={String(shownRate)}
+        onValueChange={(v) => setTimeRate(Number(v))}
+        items={rateItems}
+        className="font-mono text-micro uppercase"
+      />
       <input
         type="datetime-local"
         aria-label="Jump to date"
@@ -53,13 +52,9 @@ export function TimeScrubber() {
         }}
         className="rounded-panel border border-hairline liquid-glass-control px-2 py-1 font-mono text-micro text-ink tabular-nums [color-scheme:dark]"
       />
-      <button
-        type="button"
-        onClick={resetToNow}
-        className="rounded-panel border border-hairline liquid-glass-control px-2 py-1.5 font-mono text-micro uppercase text-ink-muted hover:border-hairline-strong hover:text-ink"
-      >
+      <Button variant="glass" size="sm" onClick={resetToNow} className="font-mono text-micro uppercase">
         Now
-      </button>
+      </Button>
       <output aria-live="off" className="sr-only">
         {formatSimDate(date)}
       </output>

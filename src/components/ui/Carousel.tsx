@@ -1,4 +1,5 @@
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Glass } from 'glisse'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import './Carousel.css'
@@ -769,7 +770,7 @@ export function Carousel({
       aria-label="How it works steps"
       tabIndex={0}
     >
-      <div ref={stageRef} className="carousel-stage">
+      <Glass ref={stageRef} variant="regular" className="carousel-stage">
         <div
           ref={viewportRef}
           className="carousel-viewport"
@@ -830,7 +831,7 @@ export function Carousel({
 
         {inside && controlsNode}
         {frame && <span className="carousel-frame-rim" />}
-      </div>
+      </Glass>
 
       {!inside && controlsNode}
     </div>

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
+import { Button } from 'glisse'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AiChat02Icon } from '@hugeicons/core-free-icons'
 import { getAudienceProfile } from '../../config'
@@ -111,19 +112,25 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
           </ErrorBoundary>
         )}
         {panel !== 'guide' && !(compact && (sidebarOpen || panel === 'explore')) && (
-          <button
-            type="button"
-            aria-label="AI guide"
-            title={dockLabels.guideTitle}
-            onClick={() => setPanel('guide')}
-            className="ai-fab-glow pointer-events-auto absolute right-3 bottom-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-signal/70 liquid-glass-signal px-3.5 py-2.5 text-ink transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal sm:right-6 sm:bottom-5 sm:px-4 sm:py-2.5"
-          >
-            <span className="relative flex items-center justify-center text-signal">
-              <HugeiconsIcon icon={AiChat02Icon} size={19} strokeWidth={1.9} />
-              <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-signal shadow-[0_0_8px_#9cc3ff]" />
-            </span>
-            <span className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink">Ask AI</span>
-          </button>
+          <div className="pointer-events-auto absolute right-3 bottom-3 z-20 sm:right-6 sm:bottom-5">
+            <Button
+              variant="filled"
+              tint="#1e4fa3"
+              size="lg"
+              aria-label="AI guide"
+              title={dockLabels.guideTitle}
+              onClick={() => setPanel('guide')}
+              icon={
+                <span className="relative flex items-center justify-center text-white">
+                  <HugeiconsIcon icon={AiChat02Icon} size={19} strokeWidth={1.9} />
+                  <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-signal shadow-[0_0_8px_#9cc3ff]" />
+                </span>
+              }
+              className="ai-fab-glow font-mono text-[11px] font-medium tracking-[0.12em] uppercase"
+            >
+              Ask AI
+            </Button>
+          </div>
         )}
       </div>
       <BottomDock />

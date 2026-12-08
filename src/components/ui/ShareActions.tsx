@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from 'glisse'
 import { getBody, getCraft, getExoplanet, getStarVantage, lightEchoesConfig, sceneConfig } from '../../config'
 import { LY_PER_PC, lightEcho } from '../../lib/lightEcho'
 import { magnification } from '../../lib/photometry'
@@ -91,15 +92,14 @@ export function ShareActions() {
     }
   }
 
-  const btn = 'rounded-panel border border-hairline liquid-glass-control px-2.5 py-1.5 font-mono text-[10px] uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink sm:px-3 sm:text-micro'
   return (
     <div className="flex items-center gap-2">
-      <button type="button" onClick={share} className={btn}>
+      <Button variant="glass" size="sm" onClick={share} className="font-mono text-[10px] uppercase sm:text-micro">
         Share
-      </button>
-      <button type="button" onClick={photo} className={btn}>
+      </Button>
+      <Button variant="glass" size="sm" onClick={photo} className="font-mono text-[10px] uppercase sm:text-micro">
         Photo
-      </button>
+      </Button>
       {status && (
         <span role="status" aria-live="polite" className="font-mono text-micro text-signal">
           {status}

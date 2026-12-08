@@ -1,3 +1,4 @@
+import { Glass } from 'glisse'
 import { usePolled } from '../../hooks/usePolled'
 import { useAskStore } from '../../store/useAskStore'
 import { useSpaceStore } from '../../store/useSpaceStore'
@@ -24,10 +25,8 @@ export default function FdeInspector() {
   ]
 
   return (
-    <section
-      aria-label="Diagnostics"
-      className="pointer-events-auto max-h-full w-full max-w-72 overflow-y-auto rounded-panel border border-hairline liquid-glass-elevated p-3 font-mono text-[11px] text-ink-muted"
-    >
+    <Glass variant="regular" className="pointer-events-auto max-h-full w-full max-w-72 overflow-y-auto rounded-panel border border-hairline p-3 font-mono text-[11px] text-ink-muted">
+      <section aria-label="Diagnostics">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-micro uppercase text-ink-faint">Diagnostics</h2>
         <button
@@ -69,6 +68,7 @@ export default function FdeInspector() {
       <pre className="max-h-48 overflow-auto rounded-panel border border-hairline p-2 text-[10px] leading-4 whitespace-pre-wrap text-ink">
         {meta ? JSON.stringify(meta.injected, null, 2) : 'Ask the guide a question to see the grounding payload.'}
       </pre>
-    </section>
+      </section>
+    </Glass>
   )
 }

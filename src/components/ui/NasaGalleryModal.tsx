@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Button, Glass } from 'glisse'
 import { z } from 'zod'
 import { getBody } from '../../config'
 import { useSpaceStore } from '../../store/useSpaceStore'
@@ -81,13 +82,14 @@ export default function NasaGalleryModal() {
 
   return (
     <div className="pointer-events-auto fixed inset-0 z-20 grid place-items-center bg-void/55 p-4 backdrop-blur-md" onClick={() => setPanel(null)}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="gallery-title"
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-4xl flex-col rounded-panel border border-hairline liquid-glass-elevated liquid-glass-sheen"
-      >
+      <Glass variant="regular" className="flex max-h-full w-full max-w-4xl flex-col rounded-panel border border-hairline">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gallery-title"
+          onClick={(e) => e.stopPropagation()}
+          className="flex min-h-0 flex-1 flex-col"
+        >
         <header className="flex flex-wrap items-center gap-3 border-b border-hairline px-4 py-3">
           <h2 id="gallery-title" className="mr-auto text-sm font-semibold text-ink">
             NASA mission gallery · {body.name}
@@ -105,9 +107,9 @@ export default function NasaGalleryModal() {
               </button>
             ))}
           </div>
-          <button ref={closeRef} type="button" onClick={() => setPanel(null)} aria-label="Close gallery" className="hud-button text-xs">
-            Esc
-          </button>
+            <Button ref={closeRef} variant="glass" size="sm" onClick={() => setPanel(null)} aria-label="Close gallery" className="font-mono text-xs uppercase">
+              Esc
+            </Button>
         </header>
         <div className="min-h-0 overflow-y-auto p-4">
           <Apod />
@@ -131,7 +133,8 @@ export default function NasaGalleryModal() {
           </ul>
           <p className="mt-4 text-[10px] text-ink-faint">Images: NASA Image and Video Library. NASA content is generally not subject to copyright in the US.</p>
         </div>
-      </div>
+        </div>
+      </Glass>
     </div>
   )
 }

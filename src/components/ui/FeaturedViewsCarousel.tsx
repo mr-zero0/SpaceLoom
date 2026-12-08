@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button, Glass } from 'glisse'
 import { getBody, getCraft, getExoplanet, getStarVantage, landingConfig } from '../../config'
 import { decodeView } from '../../lib/shareState'
 import { FlexCarousel, type FlexCarouselItem } from './FlexCarousel'
@@ -66,13 +67,17 @@ export function FeaturedViewsCarousel({ heading, moments, onOpenView }: Featured
           <h2 id="featured-views-heading" className="font-mono text-micro uppercase text-ink-faint">
             {heading}
           </h2>
-          <span className="rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-micro text-signal tabular-nums">
-            {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-          </span>
+          <Glass variant="clear" className="rounded-full border border-hairline px-3 py-1">
+            <span className="font-mono text-micro text-signal tabular-nums">
+              {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+            </span>
+          </Glass>
         </div>
-        <span className="hidden rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-[10px] uppercase text-ink-faint sm:inline-block">
-          Drag or click a side card to center · click centered card to open
-        </span>
+        <Glass variant="clear" className="hidden rounded-full border border-hairline px-3 py-1 sm:inline-block">
+          <span className="font-mono text-[10px] uppercase text-ink-faint">
+            Drag or click a side card to center · click centered card to open
+          </span>
+        </Glass>
       </div>
 
       <div className="relative h-[380px] w-full sm:h-[470px]">
@@ -96,16 +101,18 @@ export function FeaturedViewsCarousel({ heading, moments, onOpenView }: Featured
         />
       </div>
 
-      <div className="mx-auto mt-2 flex max-w-xl flex-col items-center gap-3 rounded-panel border border-hairline liquid-glass px-5 py-3.5 text-center">
+      <Glass variant="regular" className="mx-auto mt-2 flex max-w-xl flex-col items-center gap-3 rounded-panel border border-hairline px-5 py-3.5 text-center">
         <p className="text-xs leading-relaxed text-ink-muted">{currentMoment.blurb}</p>
-        <button
-          type="button"
+        <Button
+          variant="filled"
+          tint="#2f66c4"
+          size="md"
           onClick={() => onOpenView(currentMoment.view)}
-          className="liquid-glass-signal cursor-pointer rounded-panel border border-signal/60 px-4 py-1.5 font-mono text-micro uppercase text-ink transition-all hover:border-signal focus-visible:outline-1 focus-visible:outline-signal"
+          className="font-mono text-micro uppercase"
         >
           Open {currentMoment.title} →
-        </button>
-      </div>
+        </Button>
+      </Glass>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button, Glass } from 'glisse'
 import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSpaceStore } from '../../store/useSpaceStore'
@@ -52,18 +53,22 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
   return (
     <div className="relative min-h-full bg-void text-ink flex flex-col">
       <ObservatoryBackdrop />
-      <header className="sticky top-0 z-20 border-b border-hairline liquid-glass-bar px-3 py-2.5 sm:px-8 sm:py-3">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 sm:gap-4">
-          <BrandLogo labelAsSpan />
-          <span className="hidden font-mono text-micro uppercase text-ink-faint sm:inline">{landingConfig.tagline}</span>
-          <button
-            type="button"
-            onClick={onLaunch}
-            className="liquid-glass-signal ml-auto shrink-0 cursor-pointer rounded-panel border border-signal/55 px-3 py-1.5 font-mono text-[10px] uppercase text-ink transition-all hover:border-signal focus-visible:outline-1 focus-visible:outline-signal sm:ml-0 sm:px-3.5 sm:text-micro"
-          >
-            {landingConfig.primaryCtaLabel}
-          </button>
-        </div>
+      <header className="sticky top-0 z-20">
+        <Glass variant="regular" className="border-b border-hairline px-3 py-2.5 sm:px-8 sm:py-3">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 sm:gap-4">
+            <BrandLogo labelAsSpan />
+            <span className="hidden font-mono text-micro uppercase text-ink-faint sm:inline">{landingConfig.tagline}</span>
+            <Button
+              variant="filled"
+              tint="#2f66c4"
+              size="sm"
+              onClick={onLaunch}
+              className="ml-auto shrink-0 font-mono text-[10px] uppercase sm:ml-0 sm:text-micro"
+            >
+              {landingConfig.primaryCtaLabel}
+            </Button>
+          </div>
+        </Glass>
       </header>
 
       <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-8 px-3 py-6 sm:space-y-12 sm:px-8 sm:py-12">
@@ -73,50 +78,43 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
             <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-4xl">{landingConfig.tagline}</h1>
             <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{landingConfig.subtitle}</p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onLaunch}
-                className="liquid-glass-signal cursor-pointer rounded-panel border border-signal/65 px-4 py-2.5 text-sm font-medium text-ink transition-all hover:border-signal focus-visible:outline-1 focus-visible:outline-signal"
-              >
+              <Button variant="filled" tint="#2f66c4" size="lg" onClick={onLaunch} className="font-medium">
                 {landingConfig.primaryCtaLabel} →
-              </button>
-              <a
-                href="#walkthrough"
-                onClick={(e) => {
-                  e.preventDefault()
+              </Button>
+              <Button
+                variant="glass"
+                size="lg"
+                onClick={() => {
                   const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
                   document.getElementById('walkthrough')?.scrollIntoView({ behavior })
                 }}
-                className="hud-button text-sm transition-colors hover:border-hairline-strong"
               >
                 {landingConfig.secondaryCtaLabel}
-              </a>
+              </Button>
             </div>
-            <div className="liquid-glass liquid-glass-sheen rounded-panel border border-hairline p-3.5">
+            <Glass variant="regular" className="rounded-panel border border-hairline p-3.5">
               <p className="font-mono text-micro uppercase text-ink-faint">{audienceUiConfig.landingHeading}</p>
               <div role="radiogroup" aria-label="Audience level" className="mt-2 flex flex-wrap gap-1.5">
                 {aiConfig.tiers.map((t) => (
-                  <button
+                  <Button
                     key={t.id}
-                    type="button"
+                    variant={ageTierId === t.id ? 'filled' : 'glass'}
+                    size="sm"
                     role="radio"
                     aria-checked={ageTierId === t.id}
                     onClick={() => setAgeTier(t.id)}
-                    className={`cursor-pointer rounded-panel border px-2.5 py-1 font-mono text-micro uppercase transition-all ${
-                      ageTierId === t.id
-                        ? 'liquid-glass-signal border-signal text-ink'
-                        : 'liquid-glass-control border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink'
-                    }`}
+                    className="font-mono text-[10px] uppercase sm:text-micro"
+                    {...(ageTierId === t.id ? { tint: '#2f66c4' } : {})}
                   >
                     {t.label} · {t.ages}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <p className="mt-2 text-xs text-ink-muted">{activeProfile.summary}</p>
-            </div>
+            </Glass>
           </div>
 
-          <div id="walkthrough" className="liquid-glass-elevated liquid-glass-sheen overflow-hidden rounded-panel border border-hairline lg:col-span-7">
+          <Glass id="walkthrough" variant="regular" className="overflow-hidden rounded-panel border border-hairline lg:col-span-7">
             <button
               type="button"
               onClick={toggleVideo}
@@ -153,7 +151,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
               <span className="font-mono text-micro uppercase text-signal">{landingConfig.video.label}</span>
               <span className="text-xs leading-relaxed text-ink-muted">{landingConfig.video.caption}</span>
             </div>
-          </div>
+          </Glass>
         </section>
 
         <HowItWorksStack
@@ -169,11 +167,13 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
         />
       </main>
 
-      <footer className="relative z-10 border-t border-hairline liquid-glass-bar px-4 py-5 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-          <span className="shrink-0">SpaceLoom · {landingConfig.tagline}</span>
-          <span>{landingConfig.dataCredits.join(' · ')}</span>
-        </div>
+      <footer className="relative z-10">
+        <Glass variant="regular" className="border-t border-hairline px-4 py-5 sm:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+            <span className="shrink-0">SpaceLoom · {landingConfig.tagline}</span>
+            <span>{landingConfig.dataCredits.join(' · ')}</span>
+          </div>
+        </Glass>
       </footer>
     </div>
   )
