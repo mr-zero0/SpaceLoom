@@ -28,10 +28,10 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
             aria-label="Audience level"
             value={ageTierId}
             onChange={(e) => setAgeTier(e.target.value)}
-            className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-[10px] uppercase text-ink sm:text-micro"
+            className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-[10px] uppercase text-ink [color-scheme:dark] sm:text-micro"
           >
             {aiConfig.tiers.map((t) => (
-              <option key={t.id} value={t.id}>
+              <option key={t.id} value={t.id} className="bg-panel text-ink">
                 {t.label} · {t.ages}
               </option>
             ))}

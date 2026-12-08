@@ -33,10 +33,10 @@ export function TimeScrubber() {
         aria-label="Time rate"
         value={shownRate}
         onChange={(e) => setTimeRate(Number(e.target.value))}
-        className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink"
+        className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink [color-scheme:dark]"
       >
         {ratePresets.map((p) => (
-          <option key={p.rate} value={p.rate}>
+          <option key={p.rate} value={p.rate} className="bg-panel text-ink">
             {p.label}
           </option>
         ))}

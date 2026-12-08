@@ -43,10 +43,20 @@
 }
 
 .liquid-glass-control {
-  background: var(--glass-bg-control);
+  background-color: rgb(14 21 35 / 0.72);
+  background-image: var(--glass-bg-control);
   backdrop-filter: var(--glass-blur-control);
   -webkit-backdrop-filter: var(--glass-blur-control);
   box-shadow: var(--glass-specular-control), var(--glass-shadow-control);
+}
+
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: var(--color-panel);
+  color: var(--color-ink);
 }
 
 .liquid-glass-signal {
