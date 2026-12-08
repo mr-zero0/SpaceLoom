@@ -1,8 +1,8 @@
-// SideraDeck service worker: offline textures, star catalog and app shell. Hand-written (see docs/DECISIONS.md).
+// UniAtlas service worker: offline textures, star catalog and app shell. Hand-written (see docs/DECISIONS.md).
 // Bump VERSION when cached asset formats change; old caches are deleted on activate.
 const VERSION = 'v2'
-const STATIC_CACHE = `sideradeck-static-${VERSION}`
-const SHELL_CACHE = `sideradeck-shell-${VERSION}`
+const STATIC_CACHE = `uniatlas-static-${VERSION}`
+const SHELL_CACHE = `uniatlas-shell-${VERSION}`
 
 // Immutable, large, slow to re-download: cache-first.
 const CACHE_FIRST = [/^\/textures\//, /^\/data\//, /^\/models\//, /^\/assets\//]

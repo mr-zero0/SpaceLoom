@@ -40,7 +40,7 @@ Each entry records what changed from the spec and why. Update this file whenever
 | NASA "Mars" API | NASA Image and Video Library search (`images-api.nasa.gov`) | The image library covers every mission in the registry (rover imagery included) with no API key. APOD and NeoWs stay on `api.nasa.gov`. |
 | Pre-generated overviews | Hand-written `src/data/overviews.json`, 10 bodies x 4 tiers | No API keys were available to generate them. Every number is checked against the registry by Vitest and by `run_evals.py --static`. |
 | Prompt budget & tier tuning | `maxOutputTokens: 650`, `temperature: 0.1`, numbered grounding rules `(1)-(5)` in `config/ai-config.json` | Keeps live responses within each tier's reading-grade band and avoids invented numbers on factual and trap prompts. |
-| Config-fingerprinted AI cache | `cacheKey` hashes `sha256Hex` of resolved config/models (`src/shared/ask.ts`, `functions/api/ask.ts`) | Prompt or model updates automatically invalidate stale cached answers; `x-sideradeck-bypass-cache` is honored only when `EVAL_MODE=1` (`run_evals.py --no-cache`). |
+| Config-fingerprinted AI cache | `cacheKey` hashes `sha256Hex` of resolved config/models (`src/shared/ask.ts`, `functions/api/ask.ts`) | Prompt or model updates automatically invalidate stale cached answers; `x-uniatlas-bypass-cache` is honored only when `EVAL_MODE=1` (`run_evals.py --no-cache`). |
 | Workers AI numeric chunk repair | `deltas()` converts numeric `response` chunks (`typeof t === 'number'`) and repairs missing leading spaces (`functions/_lib/providers.ts`) | Prevents dropped numeric tokens and concatenated words across streamed Workers AI SSE deltas. |
 
 ## Phase 4: evals, PWA, deploy
@@ -54,6 +54,7 @@ Each entry records what changed from the spec and why. Update this file whenever
 | Trap refusal grade floor | `trap-*` questions exempt from the Flesch-Kincaid minimum-grade floor (`evals/checks.py`) | Honest short refusals naturally score below the tier FK floor while still being checked against the tier ceiling, grounding, slop, and sentence length. |
 | GitHub auto-deploy | `.github/workflows/deploy.yml` runs checks, `pytest` / `--static` evals, cached `data:textures`, and `wrangler pages deploy` targeting `main` | Preserves the existing `sideradeck` Direct Upload project, encrypted runtime secrets, and `[ai]` binding while keeping `main` and production automatically in sync. |
 | Single-command local launcher | `npm start` / `start.bat` -> `scripts/dev.mjs` auto-bootstraps deps, `.dev.vars`, missing core assets, `dist/`, and falls back from `dev:api:ai` to `dev:api` if Wrangler isn't logged in | Eliminates multi-step setup friction locally while keeping separate frontend/Functions dev servers (`:5173` + `:8788`). |
+| Product rebrand (`UniAtlas`) | Renamed app UI, PWA manifest/caches, AI prompt refusal phrase, internal API/eval headers, npm package, launcher, and docs to `UniAtlas` / `uniatlas` | Keeps the Cloudflare Pages project (`sideradeck` / `sideradeck.pages.dev`) and GitHub repository slug intact so live secrets, `[ai]` binding, and CI remain unbroken. |
 
 ## Feature: first-person views, telescope, stars, spacecraft, galaxies
 

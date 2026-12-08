@@ -1,4 +1,4 @@
-// Single-command local launcher for SideraDeck: ensures dependencies, .dev.vars, core assets,
+// Single-command local launcher for UniAtlas: ensures dependencies, .dev.vars, core assets,
 // and dist/ exist, selects Workers AI when signed into Wrangler (falling back to --no-ai),
 // starts the Pages Functions API (:8788) and Vite dev server (:5173), and opens the browser.
 //
@@ -228,7 +228,7 @@ try {
   await waitForPort(WEB_PORT, 'Vite dev server', () => web.exitCode === null && web.signalCode === null)
 
   const url = `http://localhost:${WEB_PORT}/`
-  console.log(`\nSideraDeck ready at ${url} (API proxy -> 127.0.0.1:${API_PORT}). Press Ctrl+C to stop.\n`)
+  console.log(`\nUniAtlas ready at ${url} (API proxy -> 127.0.0.1:${API_PORT}). Press Ctrl+C to stop.\n`)
   if (!flags.has('--no-open')) openBrowser(url)
 } catch (err) {
   console.error(err instanceof Error ? err.message : err)

@@ -1,6 +1,6 @@
-# SideraDeck
+# UniAtlas
 
-**Stand anywhere in the real sky.** SideraDeck is a 3D space explorer that runs in the browser. Land on
+**Stand anywhere in the real sky.** UniAtlas is a 3D space explorer that runs in the browser. Land on
 Mars, ride along with Voyager 1, park beside Betelgeuse or stand on the exoplanet TRAPPIST-1e, and see
 the sky as it would really look from there: planets, stars and spacecraft at their true positions,
 sizes and brightness for any date. An AI guide explains what you see at your reading level, and every
@@ -8,7 +8,7 @@ number it gives is checked against NASA data.
 
 **Live app:** [sideradeck.pages.dev](https://sideradeck.pages.dev)
 
-![SideraDeck walkthrough teaser](docs/media/teaser.gif)
+![UniAtlas walkthrough teaser](docs/media/teaser.gif)
 
 **[Watch the full walkthrough (MP4, 2½ minutes, captioned, no sound)](docs/media/walkthrough.mp4)**:
 Mars and Earth through a telescope, tap-to-identify, Earth over the Moon, Betelgeuse, TRAPPIST-1e,

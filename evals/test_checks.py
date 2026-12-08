@@ -81,12 +81,12 @@ def test_identify_string_facts_are_not_scored_as_numbers():
 
 
 def test_trap_refusal_skips_reading_grade_minimum_but_keeps_max_and_non_trap_floor():
-    refusal = "SideraDeck does not have that figure."
+    refusal = "UniAtlas does not have that figure."
     trap_ok = score("trap-saturn-moons", "saturn", "scholar", refusal)
     assert trap_ok.grade_ok and trap_ok.passed
 
     non_trap = score("sch-mars-seasons", "mars", "scholar", refusal)
     assert not non_trap.grade_ok
 
-    hard = "Notwithstanding considerable heterogeneity, SideraDeck does not have that figure and necessitates comprehensive multidisciplinary instrumentation."
+    hard = "Notwithstanding considerable heterogeneity, UniAtlas does not have that figure and necessitates comprehensive multidisciplinary instrumentation."
     assert not score("trap-saturn-moons", "saturn", "explorer", hard).grade_ok

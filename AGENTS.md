@@ -1,4 +1,4 @@
-# SideraDeck - AI Coding Assistant Protocol
+# UniAtlas - AI Coding Assistant Protocol
 
 ## 0. Mandatory Coding Assistant Protocol (Read First)
 

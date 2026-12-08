@@ -8,9 +8,9 @@ import { AskEnvSchema, json, parseEnv, type Env } from '../_lib/env'
 import { buildProviders } from '../_lib/providers'
 
 // Headers honoured only when EVAL_MODE=1, so production traffic cannot switch providers off or bypass cache.
-const DISABLE_HEADER = 'x-sideradeck-disable-providers'
-const BYPASS_CACHE_HEADER = 'x-sideradeck-bypass-cache'
-const CACHE_ORIGIN = 'https://qa-cache.sideradeck.internal'
+const DISABLE_HEADER = 'x-uniatlas-disable-providers'
+const BYPASS_CACHE_HEADER = 'x-uniatlas-bypass-cache'
+const CACHE_ORIGIN = 'https://qa-cache.uniatlas.internal'
 
 type CachedAnswer = { answer: string; followups: string[]; provider: string }
 

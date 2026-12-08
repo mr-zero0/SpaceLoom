@@ -1,4 +1,4 @@
-"""Pure scoring functions for SideraDeck answers. Mirrors src/shared/grounding.ts so the TS unit
+"""Pure scoring functions for UniAtlas answers. Mirrors src/shared/grounding.ts so the TS unit
 tests and this harness agree on what counts as a hallucinated number."""
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ AI_CONFIG = json.loads((ROOT / "config" / "ai-config.json").read_text(encoding="
 BODIES = {b["id"]: b for b in REGISTRY["bodies"]}
 TIERS = {t["id"]: t for t in AI_CONFIG["tiers"]}
 FOLLOWUP_MARKER = "FOLLOWUPS:"
-REFUSAL_PHRASE = "sideradeck does not have"
+REFUSAL_PHRASE = "uniatlas does not have"
 
 # Same pattern as src/shared/grounding.ts: "1.898 × 10^27", "5.97 × 10²⁴", "5.68e+26", "6,378.1", "-65".
 THOUSANDS_CHARS = ",\u00a0\u202f\u2009"
