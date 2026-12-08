@@ -60,6 +60,7 @@
     "caption": "Earth live, Mars & Earth through a telescope, tap-to-identify, Earthrise over the Moon, Betelgeuse, TRAPPIST-1e, and the NASA-grounded AI guide."
   },
   "stepsHeading": "How it works",
+  "stepCarouselIntervalMs": 5500,
   "steps": [
     {
       "index": "01",
@@ -82,7 +83,9 @@
     "mars-blue-sunset",
     "earthrise",
     "pale-blue-dot",
-    "betelgeuse"
+    "betelgeuse",
+    "sun-from-alpha-centauri",
+    "jwst-home"
   ],
   "dataCredits": [
     "astronomy-engine",

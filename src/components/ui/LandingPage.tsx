@@ -1,8 +1,9 @@
 import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
+import { FeaturedViewsCarousel } from './FeaturedViewsCarousel'
+import { HowItWorksStack } from './HowItWorksStack'
 import { ObservatoryBackdrop } from './ObservatoryBackdrop'
-import { SpotlightCard } from './primitives/SpotlightCard'
 
 type LandingPageProps = {
   onLaunch: () => void
@@ -102,42 +103,17 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
           </div>
         </section>
 
-        <section aria-labelledby="how-it-works-heading" className="border-t border-hairline pt-8">
-          <h2 id="how-it-works-heading" className="mb-4 font-mono text-micro uppercase text-ink-faint">
-            {landingConfig.stepsHeading}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {landingConfig.steps.map((step) => (
-              <SpotlightCard key={step.index} className="p-4">
-                <span className="font-mono text-micro text-signal tabular-nums">{step.index}</span>
-                <h3 className="mt-1.5 text-sm font-semibold text-ink">{step.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{step.detail}</p>
-              </SpotlightCard>
-            ))}
-          </div>
-        </section>
+        <HowItWorksStack
+          heading={landingConfig.stepsHeading}
+          steps={landingConfig.steps}
+          intervalMs={landingConfig.stepCarouselIntervalMs}
+        />
 
-        <section aria-labelledby="featured-views-heading" className="border-t border-hairline pt-8">
-          <h2 id="featured-views-heading" className="mb-4 font-mono text-micro uppercase text-ink-faint">
-            {landingConfig.featuredHeading}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredMoments.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => onOpenView(m.view)}
-                className="group flex cursor-pointer flex-col justify-between rounded-panel border border-hairline bg-panel/90 p-4 text-left transition-colors hover:border-hairline-strong hover:bg-panel focus-visible:border-signal focus-visible:outline-none"
-              >
-                <div>
-                  <span className="block text-sm font-semibold text-ink group-hover:text-signal">{m.title}</span>
-                  <span className="mt-1.5 block text-xs leading-relaxed text-ink-muted">{m.blurb}</span>
-                </div>
-                <span className="mt-3 block font-mono text-micro uppercase text-ink-faint group-hover:text-signal">Open view →</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        <FeaturedViewsCarousel
+          heading={landingConfig.featuredHeading}
+          moments={featuredMoments}
+          onOpenView={onOpenView}
+        />
       </main>
 
       <footer className="relative z-10 border-t border-hairline bg-void/80 px-4 py-5 sm:px-8">

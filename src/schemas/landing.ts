@@ -50,6 +50,7 @@ export const LandingConfigSchema = z.object({
     caption: NonEmpty,
   }),
   stepsHeading: NonEmpty,
+  stepCarouselIntervalMs: z.number().int().min(0),
   steps: z
     .array(
       z.object({
