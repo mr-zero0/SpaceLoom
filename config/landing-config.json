@@ -5,6 +5,13 @@
   "subtitle": "Stand on Mars, ride along with Voyager 1, park beside Betelgeuse, or walk an exoplanet—every world, star, and spacecraft rendered at its real position, size, and brightness.",
   "primaryCtaLabel": "Launch Explorer",
   "secondaryCtaLabel": "Watch Walkthrough",
+  "backdrop": {
+    "starCount": 420,
+    "driftDegPerSec": 0.25,
+    "zenithGlowHex": "#12233E",
+    "reticleHex": "#8AB8FF",
+    "spectralColors": ["#CFE2FF", "#E8EEF8", "#FFF7E8", "#F5C26B", "#F09E7A"]
+  },
   "video": {
     "src": "/media/walkthrough.mp4",
     "poster": "/media/walkthrough-poster.jpg",

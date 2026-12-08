@@ -1,6 +1,7 @@
 import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
+import { ObservatoryBackdrop } from './ObservatoryBackdrop'
 import { SpotlightCard } from './primitives/SpotlightCard'
 
 type LandingPageProps = {
@@ -18,8 +19,9 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
     .filter((m): m is NonNullable<typeof m> => Boolean(m))
 
   return (
-    <div className="min-h-full bg-void text-ink flex flex-col">
-      <header className="border-b border-hairline bg-void/90 px-4 py-3 sm:px-8">
+    <div className="relative min-h-full bg-void text-ink flex flex-col">
+      <ObservatoryBackdrop />
+      <header className="relative z-10 border-b border-hairline bg-void/85 px-4 py-3 sm:px-8">
         <div className="mx-auto flex max-w-6xl items-center gap-4">
           <BrandLogo labelAsSpan />
           <span className="hidden font-mono text-micro uppercase text-ink-faint sm:inline">{landingConfig.tagline}</span>
@@ -33,7 +35,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-4 py-8 sm:space-y-12 sm:px-8 sm:py-12">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-10 px-4 py-8 sm:space-y-12 sm:px-8 sm:py-12">
         <section className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-5 lg:col-span-5">
             <p className="font-mono text-micro uppercase text-signal">{landingConfig.kicker}</p>
@@ -59,7 +61,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                 {landingConfig.secondaryCtaLabel}
               </a>
             </div>
-            <div className="rounded-panel border border-hairline bg-panel/70 p-3">
+            <div className="rounded-panel border border-hairline bg-panel/90 p-3">
               <p className="font-mono text-micro uppercase text-ink-faint">{audienceUiConfig.landingHeading}</p>
               <div role="radiogroup" aria-label="Audience level" className="mt-2 flex flex-wrap gap-1.5">
                 {aiConfig.tiers.map((t) => (
@@ -83,7 +85,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
             </div>
           </div>
 
-          <div id="walkthrough" className="overflow-hidden rounded-panel border border-hairline bg-panel lg:col-span-7">
+          <div id="walkthrough" className="overflow-hidden rounded-panel border border-hairline bg-panel/95 lg:col-span-7">
             <video
               src={landingConfig.video.src}
               poster={landingConfig.video.poster}
@@ -125,7 +127,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                 key={m.id}
                 type="button"
                 onClick={() => onOpenView(m.view)}
-                className="group flex cursor-pointer flex-col justify-between rounded-panel border border-hairline bg-panel/75 p-4 text-left transition-colors hover:border-hairline-strong hover:bg-panel focus-visible:border-signal focus-visible:outline-none"
+                className="group flex cursor-pointer flex-col justify-between rounded-panel border border-hairline bg-panel/90 p-4 text-left transition-colors hover:border-hairline-strong hover:bg-panel focus-visible:border-signal focus-visible:outline-none"
               >
                 <div>
                   <span className="block text-sm font-semibold text-ink group-hover:text-signal">{m.title}</span>
@@ -138,7 +140,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
         </section>
       </main>
 
-      <footer className="border-t border-hairline px-4 py-5 sm:px-8">
+      <footer className="relative z-10 border-t border-hairline bg-void/80 px-4 py-5 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <span className="shrink-0">UniAtlas · {landingConfig.tagline}</span>
           <span>{landingConfig.dataCredits.join(' · ')}</span>
