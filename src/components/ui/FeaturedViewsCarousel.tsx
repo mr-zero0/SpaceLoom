@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { getBody, getCraft, getExoplanet, getStarVantage } from '../../config'
-import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useMemo, useState } from 'react'
+import { getBody, getCraft, getExoplanet, getStarVantage, landingConfig } from '../../config'
 import { decodeView } from '../../lib/shareState'
-import { SpotlightCard } from './primitives/SpotlightCard'
+import { DepthCarousel, type DepthCarouselItem } from './DepthCarousel'
 
 export type MomentItem = {
   id: string
@@ -39,138 +38,67 @@ function momentTelemetryBadge(viewHash: string): string {
 }
 
 /**
- * Horizontal snap-scroll showcase carousel for curated moments.
- * Contrasts cleanly with the stacked card deck in HowItWorksStack.
+ * 3D perspective showcase for curated moments powered by React Bits <DepthCarousel />.
  */
 export function FeaturedViewsCarousel({ heading, moments, onOpenView }: FeaturedViewsCarouselProps) {
-  const trackRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
-  const reducedMotion = useReducedMotion()
-  const count = moments.length
+  const dc = landingConfig.depthCarousel
+  const thumbs = landingConfig.momentThumbnails
 
-  const syncActive = useCallback(() => {
-    const el = trackRef.current
-    if (!el || count === 0) return
-    if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) {
-      setActive(count - 1)
-      return
-    }
-    let bestIdx = 0
-    let bestDist = Infinity
-    for (let i = 0; i < el.children.length; i++) {
-      const child = el.children[i] as HTMLElement | undefined
-      if (!child) continue
-      const d = Math.abs(child.offsetLeft - el.scrollLeft)
-      if (d < bestDist) {
-        bestDist = d
-        bestIdx = i
-      }
-    }
-    setActive(bestIdx)
-  }, [count])
+  const items = useMemo<DepthCarouselItem[]>(
+    () =>
+      moments.map((m) => ({
+        id: m.id,
+        image: thumbs[m.id] ?? '',
+        alt: m.title,
+        badge: momentTelemetryBadge(m.view),
+        title: m.title,
+        blurb: m.blurb,
+        actionLabel: 'Open view →',
+      })),
+    [moments, thumbs],
+  )
 
-  useEffect(() => {
-    window.addEventListener('resize', syncActive)
-    return () => window.removeEventListener('resize', syncActive)
-  }, [syncActive])
-
-  const scrollToIndex = (index: number) => {
-    const el = trackRef.current
-    if (!el) return
-    const clamped = Math.min(count - 1, Math.max(0, index))
-    const card = el.children[clamped] as HTMLElement | undefined
-    if (card) {
-      el.scrollTo({
-        left: card.offsetLeft,
-        behavior: reducedMotion ? 'auto' : 'smooth',
-      })
-    }
-    setActive(clamped)
-  }
-
-  if (count === 0) return null
+  if (items.length === 0) return null
 
   return (
     <section aria-labelledby="featured-views-heading" className="border-t border-hairline pt-8">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h2 id="featured-views-heading" className="font-mono text-micro uppercase text-ink-faint">
             {heading}
           </h2>
           <span className="font-mono text-micro text-signal tabular-nums">
-            {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scrollToIndex(active - 1)}
-            disabled={active === 0}
-            aria-label="Scroll featured views left"
-            className="hud-button cursor-pointer px-2.5 py-1 font-mono text-xs transition-colors hover:border-hairline-strong disabled:cursor-default disabled:opacity-35"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToIndex(active + 1)}
-            disabled={active >= count - 1}
-            aria-label="Scroll featured views right"
-            className="hud-button cursor-pointer px-2.5 py-1 font-mono text-xs transition-colors hover:border-hairline-strong disabled:cursor-default disabled:opacity-35"
-          >
-            →
-          </button>
-        </div>
+        <span className="font-mono text-[10px] uppercase text-ink-faint">Drag, scroll, or click front card to launch</span>
       </div>
 
-      <div className="relative">
-        <div
-          ref={trackRef}
-          onScroll={syncActive}
-          className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {moments.map((m, idx) => (
-            <SpotlightCard
-              key={m.id}
-              className="group flex w-[82vw] shrink-0 snap-start flex-col justify-between bg-panel/90 p-0 sm:w-[330px]"
-            >
-              <button
-                type="button"
-                onClick={() => onOpenView(m.view)}
-                className="flex h-full w-full cursor-pointer flex-col justify-between p-4 text-left focus-visible:outline-1 focus-visible:outline-signal"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-mono text-[10px] uppercase text-signal">{momentTelemetryBadge(m.view)}</span>
-                    <span className="shrink-0 font-mono text-[10px] text-ink-faint tabular-nums">#{String(idx + 1).padStart(2, '0')}</span>
-                  </div>
-                  <h3 className="mt-2 text-base font-semibold text-ink group-hover:text-signal">{m.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{m.blurb}</p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-hairline pt-2.5">
-                  <span className="font-mono text-[10px] uppercase text-ink-faint">First-person vantage</span>
-                  <span className="font-mono text-micro uppercase text-ink-muted group-hover:text-signal">Open view →</span>
-                </div>
-              </button>
-            </SpotlightCard>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center justify-center gap-1.5" role="tablist" aria-label="Featured view pages">
-        {moments.map((m, idx) => (
-          <button
-            key={m.id}
-            type="button"
-            role="tab"
-            aria-selected={idx === active}
-            aria-label={`Jump to ${m.title}`}
-            onClick={() => scrollToIndex(idx)}
-            className={`h-1.5 cursor-pointer rounded-full ${reducedMotion ? '' : 'transition-all duration-200'} ${
-              idx === active ? 'w-7 bg-signal' : 'w-2.5 bg-hairline-strong hover:bg-ink-muted'
-            }`}
-          />
-        ))}
+      <div className="relative h-[430px] w-full sm:h-[450px]">
+        <DepthCarousel
+          items={items}
+          cardWidth={dc.cardWidth}
+          cardHeight={dc.cardHeight}
+          radius={dc.radius}
+          tint={dc.tint}
+          depth={dc.depth}
+          spread={dc.spread}
+          tilt={dc.tilt}
+          tiltDirection={dc.tiltDirection}
+          perspective={dc.perspective}
+          visibleCards={dc.visibleCards}
+          falloff={dc.falloff}
+          blur={dc.blur}
+          duration={dc.duration}
+          ease={dc.ease}
+          loop
+          onChange={(idx) => setActive(idx)}
+          onActivate={(idx) => {
+            const m = moments[idx]
+            if (m) onOpenView(m.view)
+          }}
+        />
       </div>
     </section>
   )

@@ -1,4 +1,6 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
 import { FeaturedViewsCarousel } from './FeaturedViewsCarousel'
@@ -15,6 +17,34 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
   const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setAgeTier = useSpaceStore((s) => s.setAgeTier)
   const activeProfile = getAudienceProfile(ageTierId)
+  const reducedMotion = useReducedMotion()
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [videoPaused, setVideoPaused] = useState(() => reducedMotion)
+
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (reducedMotion) {
+      v.pause()
+      setVideoPaused(true)
+      return
+    }
+    void v.play().catch(() => {
+      setVideoPaused(true)
+    })
+  }, [reducedMotion])
+
+  const toggleVideo = useCallback(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (v.paused) {
+      void v.play().then(() => setVideoPaused(false)).catch(() => setVideoPaused(true))
+    } else {
+      v.pause()
+      setVideoPaused(true)
+    }
+  }, [])
+
   const featuredMoments = landingConfig.featuredMomentIds
     .map((id) => momentsConfig.moments.find((m) => m.id === id))
     .filter((m): m is NonNullable<typeof m> => Boolean(m))
@@ -87,15 +117,38 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
           </div>
 
           <div id="walkthrough" className="overflow-hidden rounded-panel border border-hairline bg-panel/95 lg:col-span-7">
-            <video
-              src={landingConfig.video.src}
-              poster={landingConfig.video.poster}
-              controls
-              playsInline
-              preload="metadata"
-              aria-label="SpaceLoom walkthrough video"
-              className="block aspect-video w-full bg-void object-cover"
-            />
+            <button
+              type="button"
+              onClick={toggleVideo}
+              aria-label={videoPaused ? 'Play walkthrough video' : 'Pause walkthrough video'}
+              aria-pressed={!videoPaused}
+              className="group relative block w-full cursor-pointer bg-void text-left focus-visible:outline-1 focus-visible:outline-signal"
+            >
+              <video
+                ref={videoRef}
+                src={landingConfig.video.src}
+                poster={landingConfig.video.poster}
+                autoPlay={!reducedMotion}
+                muted
+                loop
+                playsInline
+                preload="auto"
+                onPlay={() => setVideoPaused(false)}
+                onPause={() => setVideoPaused(true)}
+                aria-label="SpaceLoom walkthrough video"
+                className="block aspect-video w-full bg-void object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute right-3 bottom-3 rounded-panel border px-2.5 py-1 font-mono text-[10px] uppercase transition-opacity ${
+                  videoPaused
+                    ? 'border-signal/65 bg-panel/90 text-ink opacity-100'
+                    : 'border-hairline bg-panel/80 text-ink-muted opacity-0 group-hover:opacity-100'
+                }`}
+              >
+                {videoPaused ? 'Paused · Click to play' : 'Click to pause'}
+              </span>
+            </button>
             <div className="flex flex-col gap-1 border-t border-hairline px-3.5 py-2.5">
               <span className="font-mono text-micro uppercase text-signal">{landingConfig.video.label}</span>
               <span className="text-xs leading-relaxed text-ink-muted">{landingConfig.video.caption}</span>

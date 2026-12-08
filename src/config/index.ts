@@ -68,6 +68,7 @@ getBody(sceneConfig.vantage.earthId)
 getBody(sceneConfig.vantage.earthVantageTargetId)
 for (const id of landingConfig.featuredMomentIds) {
   if (!momentsConfig.moments.some((m) => m.id === id)) throw new Error(`Landing config references unknown moment "${id}"`)
+  if (!landingConfig.momentThumbnails[id]) throw new Error(`Landing config missing thumbnail for moment "${id}"`)
 }
 for (const tier of aiConfig.tiers) {
   if (!audienceProfileMap.has(tier.id)) throw new Error(`Audience UI config missing profile for tier "${tier.id}"`)

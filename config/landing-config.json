@@ -87,6 +87,30 @@
     "sun-from-alpha-centauri",
     "jwst-home"
   ],
+  "momentThumbnails": {
+    "mars-blue-sunset": "/media/moments/mars-blue-sunset.jpg",
+    "earthrise": "/media/moments/earthrise.jpg",
+    "pale-blue-dot": "/media/moments/pale-blue-dot.jpg",
+    "betelgeuse": "/media/moments/betelgeuse.jpg",
+    "sun-from-alpha-centauri": "/media/moments/sun-from-alpha-centauri.jpg",
+    "jwst-home": "/media/moments/jwst-home.jpg"
+  },
+  "depthCarousel": {
+    "cardWidth": 300,
+    "cardHeight": 380,
+    "radius": 10,
+    "tint": "#05060a",
+    "depth": 220,
+    "spread": 95,
+    "tilt": 22,
+    "tiltDirection": "right",
+    "perspective": 1400,
+    "visibleCards": 4,
+    "falloff": 0.2,
+    "blur": 6,
+    "duration": 700,
+    "ease": "power3.out"
+  },
   "dataCredits": [
     "astronomy-engine",
     "NASA NSSDCA Fact Sheets",
