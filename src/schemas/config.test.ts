@@ -93,6 +93,14 @@ describe('landing config schema', () => {
     bad.steps = []
     expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
   })
+
+  it('rejects a constellation edge referencing a missing star', () => {
+    const bad = clone(landingJson)
+    const first = bad.backdrop.constellations[0]
+    if (!first) throw new Error('fixture missing constellation')
+    first.edges.push([0, 99])
+    expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
+  })
 })
 
 describe('audience ui config schema', () => {
