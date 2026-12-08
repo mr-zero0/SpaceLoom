@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { registry } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
 import type { Pov, ScaleJumpLevel } from '../../schemas/scene'
@@ -36,13 +36,45 @@ function BodyBar() {
   )
 }
 
-function DockButton({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
+      <path
+        d="M4.5 4.25h11a1.75 1.75 0 0 1 1.75 1.75v6.75a1.75 1.75 0 0 1-1.75 1.75H9.25L5.75 17v-2.5H4.5a1.75 1.75 0 0 1-1.75-1.75V6a1.75 1.75 0 0 1 1.75-1.75Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="7.25" cy="9.4" r="0.9" fill="currentColor" />
+      <circle cx="10" cy="9.4" r="0.9" fill="currentColor" />
+      <circle cx="12.75" cy="9.4" r="0.9" fill="currentColor" />
+    </svg>
+  )
+}
+
+function DockButton({
+  pressed,
+  onClick,
+  ariaLabel,
+  title,
+  className = '',
+  children,
+}: {
+  pressed: boolean
+  onClick: () => void
+  ariaLabel?: string | undefined
+  title?: string | undefined
+  className?: string
+  children: ReactNode
+}) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
+      aria-label={ariaLabel}
+      title={title}
       onClick={onClick}
-      className="rounded-panel border border-hairline px-3 py-1.5 font-mono text-micro uppercase text-ink-muted hover:text-ink aria-pressed:bg-hairline aria-pressed:text-ink"
+      className={`cursor-pointer rounded-panel border border-hairline px-3 py-1.5 font-mono text-micro uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink aria-pressed:bg-hairline aria-pressed:text-ink ${className}`}
     >
       {children}
     </button>
@@ -86,8 +118,14 @@ export function BottomDock() {
           <DockButton pressed={panel === 'gallery'} onClick={() => setPanel(panel === 'gallery' ? null : 'gallery')}>
             {compact ? 'Gallery' : 'Mission gallery'}
           </DockButton>
-          <DockButton pressed={panel === 'guide'} onClick={() => setPanel(panel === 'guide' ? null : 'guide')}>
-            {compact ? 'Guide' : 'AI guide'}
+          <DockButton
+            pressed={panel === 'guide'}
+            onClick={() => setPanel(panel === 'guide' ? null : 'guide')}
+            ariaLabel="AI guide"
+            title="AI guide"
+            className="flex items-center justify-center px-2.5 text-ink hover:border-signal/60 hover:text-signal aria-pressed:border-signal aria-pressed:bg-signal/15 aria-pressed:text-signal"
+          >
+            <ChatIcon />
           </DockButton>
         </div>
         {compact && timeOpen && (
