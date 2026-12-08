@@ -1,15 +1,17 @@
 import { usePolled } from '../../hooks/usePolled'
 import { useAskStore } from '../../store/useAskStore'
+import { useSpaceStore } from '../../store/useSpaceStore'
 import { frameStats } from '../canvas/simContext'
 
 const ms = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${Math.round(v)} ms`)
 
-/** Engineering overlay: render stats plus the full trace of the last AI request. Off by default. */
+/** Engineering diagnostics overlay: render stats plus the trace of the last AI request. Enabled via `?debug=1`. */
 export default function FdeInspector() {
   const stats = usePolled(() => ({ ...frameStats }), [])
   const meta = useAskStore((s) => s.lastMeta)
   const attempts = useAskStore((s) => s.lastAttempts)
   const clientTtft = useAskStore((s) => s.clientTtftMs)
+  const toggleFde = useSpaceStore((s) => s.toggleFde)
 
   const rows: [string, string][] = [
     ['FPS', stats.fps.toFixed(0)],
@@ -23,10 +25,20 @@ export default function FdeInspector() {
 
   return (
     <section
-      aria-label="FDE telemetry inspector"
+      aria-label="Diagnostics"
       className="pointer-events-auto max-h-full w-full max-w-72 overflow-y-auto rounded-panel border border-hairline bg-panel/90 p-3 font-mono text-[11px] text-ink-muted"
     >
-      <h2 className="mb-2 text-micro uppercase text-ink-faint">FDE inspector</h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-micro uppercase text-ink-faint">Diagnostics</h2>
+        <button
+          type="button"
+          onClick={toggleFde}
+          aria-label="Close diagnostics"
+          className="rounded-panel border border-hairline px-1.5 py-0.5 text-[10px] uppercase text-ink-muted hover:border-hairline-strong hover:text-ink"
+        >
+          Close
+        </button>
+      </div>
       <table className="w-full">
         <tbody>
           {rows.map(([k, v]) => (

@@ -83,7 +83,7 @@ export function Hud() {
           </ErrorBoundary>
         )}
         {fdeOpen && (
-          <ErrorBoundary label="fde" fallback={panelFailed('FDE inspector')}>
+          <ErrorBoundary label="fde" fallback={panelFailed('Diagnostics')}>
             <Suspense fallback={null}>
               <FdeInspector />
             </Suspense>

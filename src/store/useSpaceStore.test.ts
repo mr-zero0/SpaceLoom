@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { sceneConfig } from '../config'
-import { useSpaceStore } from './useSpaceStore'
+import { hasDebugParam, useSpaceStore } from './useSpaceStore'
 
 const s = () => useSpaceStore.getState()
 const initial = useSpaceStore.getState()
@@ -68,5 +68,15 @@ describe('first-person store transitions', () => {
     expect(s().sidebarOpen).toBe(false)
     s().setSidebarOpen(true)
     expect(s().sidebarOpen).toBe(true)
+  })
+
+  it('enables diagnostics only when ?debug=1 is present', () => {
+    expect(s().fdeOpen).toBe(false)
+    expect(hasDebugParam('?debug=1')).toBe(true)
+    expect(hasDebugParam('?foo=bar&debug=1')).toBe(true)
+    expect(hasDebugParam('?debug=0')).toBe(false)
+    expect(hasDebugParam('')).toBe(false)
+    s().toggleFde()
+    expect(s().fdeOpen).toBe(true)
   })
 })

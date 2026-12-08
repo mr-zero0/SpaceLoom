@@ -74,6 +74,7 @@ const { optics, vantage: vantageCfg } = sceneConfig
 
 export const hasSurfacePov = (id: string): boolean => getBody(id).kind !== 'star'
 export const clampFov = (deg: number) => Math.min(optics.maxFovDeg, Math.max(optics.minFovDeg, deg))
+export const hasDebugParam = (search: string): boolean => new URLSearchParams(search).get('debug') === '1'
 
 export function defaultLookTarget(v: Vantage): string {
   if (v.kind === 'star') return rootBody.id
@@ -91,7 +92,7 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
   scaleJumpLevel: 'planetary',
   ageTierId: aiConfig.defaultTierId,
   panel: null,
-  fdeOpen: false,
+  fdeOpen: typeof window !== 'undefined' ? hasDebugParam(window.location.search) : false,
   sidebarOpen: typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? !window.matchMedia(COMPACT_QUERY).matches : true,
   vantage: { kind: 'body', id: sceneConfig.vantage.earthId },
   lookTargetId: null,

@@ -57,6 +57,7 @@ Each entry records what changed from the spec and why. Update this file whenever
 | Product rebrand (`UniAtlas`) | Renamed app UI, PWA manifest/caches, AI prompt refusal phrase, internal API/eval headers, npm package, launcher, and docs to `UniAtlas` / `uniatlas` | Keeps the Cloudflare Pages project (`sideradeck` / `sideradeck.pages.dev`) and GitHub repository slug intact so live secrets, `[ai]` binding, and CI remain unbroken. |
 | Brand emblem | Geometric SVG vector mark in `public/icon.svg`, shared by favicon, PWA manifest, `TopBar.tsx`, and `README.md` (with `sw.js` cache bump to `v3`) | Single SVG source keeps `16px` favicon, HUD badge, and GitHub emblem crisp without raster duplication. |
 | Collapsible telemetry sidebar | `PanelSheet` slides/fades smoothly (`240ms cubic-bezier`, zero motion under `prefers-reduced-motion`), driven by `sidebarOpen` + `[` shortcut (`useSpaceStore.ts`, `PanelSheet.tsx`, `Hud.tsx`) | Lets laptop/tablet users clear the left telemetry card smoothly to inspect the full 3D sky, while starting collapsed on phones. |
+| URL-gated diagnostics overlay | Removed `FDE` toggle from `TopBar.tsx`; renamed inspector heading to `Diagnostics` and open it only when `?debug=1` is in the URL (`useSpaceStore.ts`, `FdeInspector.tsx`) | Keeps the header clean for general users while preserving the lazy-loaded FPS/AI-trace debugger on demand. |
 
 ## Feature: first-person views, telescope, stars, spacecraft, galaxies
 

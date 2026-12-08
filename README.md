@@ -137,7 +137,7 @@ flowchart LR
 - **Time:** play/pause, -30 to +30 days per second, jump to any date, live distance and light-time readouts.
 - **AI guide:** SSE streaming, Groq -> Gemini -> Workers AI failover, edge cache, 4 age tiers,
   3 follow-up chips per answer, zero-token static overviews for every body x tier.
-- **FDE inspector:** FPS, draw calls, active provider, edge and browser TTFT, cache status,
+- **Diagnostics (`?debug=1`):** FPS, draw calls, active provider, edge and browser TTFT, cache status,
   failover trace and the exact JSON injected into the prompt.
 - **Offline:** service worker caches textures, the star catalog and the app shell.
 
@@ -233,7 +233,7 @@ Static baseline (`python evals/run_evals.py --static`), 40 shipped overviews = 1
 
 ### Annotated request trace
 
-What the FDE inspector shows for one question, as produced by the `/api/ask` integration test
+What the diagnostics overlay (`?debug=1`) shows for one question, as produced by the `/api/ask` integration test
 (`functions/api/ask.test.ts`), where Groq is rate-limited:
 
 ```text

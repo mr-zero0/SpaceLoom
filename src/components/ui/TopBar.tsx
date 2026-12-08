@@ -14,8 +14,6 @@ export function TopBar() {
   const setScaleMode = useSpaceStore((s) => s.setScaleMode)
   const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setAgeTier = useSpaceStore((s) => s.setAgeTier)
-  const fdeOpen = useSpaceStore((s) => s.fdeOpen)
-  const toggleFde = useSpaceStore((s) => s.toggleFde)
   const firstPerson = useSpaceStore((s) => s.pov === 'vantage')
 
   return (
@@ -55,17 +53,6 @@ export function TopBar() {
       />
 
       <ShareActions />
-
-      <button
-        type="button"
-        aria-pressed={fdeOpen}
-        onClick={toggleFde}
-        title="Engineering telemetry: FPS, draw calls, LLM provider, latency, injected data"
-        // Engineering inspector: a laptop tool; on phones it would push the bar to a third row.
-        className="hidden rounded-panel border border-hairline px-3 py-1.5 sm:inline-block font-mono text-micro uppercase text-ink-muted hover:text-ink aria-pressed:bg-hairline aria-pressed:text-ink"
-      >
-        FDE
-      </button>
     </header>
   )
 }
