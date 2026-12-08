@@ -1,6 +1,6 @@
 // UniAtlas service worker: offline textures, star catalog and app shell. Hand-written (see docs/DECISIONS.md).
 // Bump VERSION when cached asset formats change; old caches are deleted on activate.
-const VERSION = 'v2'
+const VERSION = 'v3'
 const STATIC_CACHE = `uniatlas-static-${VERSION}`
 const SHELL_CACHE = `uniatlas-shell-${VERSION}`
 

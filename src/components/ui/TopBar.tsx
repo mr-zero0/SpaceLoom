@@ -20,7 +20,17 @@ export function TopBar() {
 
   return (
     <header className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-void/40 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 sm:gap-x-4 sm:px-6">
-      <h1 className="mr-auto font-sans text-sm font-semibold tracking-[0.18em] text-ink uppercase">UniAtlas</h1>
+      <div className="mr-auto flex items-center gap-2.5">
+        <img
+          src="/icon.svg"
+          alt=""
+          width={22}
+          height={22}
+          aria-hidden="true"
+          className="h-[22px] w-[22px] shrink-0 rounded-[5px]"
+        />
+        <h1 className="font-sans text-sm font-semibold tracking-[0.18em] text-ink uppercase">UniAtlas</h1>
+      </div>
 
       <label className="flex items-center gap-2 font-mono text-micro uppercase text-ink-faint">
         <span className="sr-only sm:not-sr-only">Audience</span>

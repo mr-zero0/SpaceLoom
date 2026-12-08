@@ -55,6 +55,7 @@ Each entry records what changed from the spec and why. Update this file whenever
 | GitHub auto-deploy | `.github/workflows/deploy.yml` runs checks, `pytest` / `--static` evals, cached `data:textures`, and `wrangler pages deploy` targeting `main` | Preserves the existing `sideradeck` Direct Upload project, encrypted runtime secrets, and `[ai]` binding while keeping `main` and production automatically in sync. |
 | Single-command local launcher | `npm start` / `start.bat` -> `scripts/dev.mjs` auto-bootstraps deps, `.dev.vars`, missing core assets, `dist/`, and falls back from `dev:api:ai` to `dev:api` if Wrangler isn't logged in | Eliminates multi-step setup friction locally while keeping separate frontend/Functions dev servers (`:5173` + `:8788`). |
 | Product rebrand (`UniAtlas`) | Renamed app UI, PWA manifest/caches, AI prompt refusal phrase, internal API/eval headers, npm package, launcher, and docs to `UniAtlas` / `uniatlas` | Keeps the Cloudflare Pages project (`sideradeck` / `sideradeck.pages.dev`) and GitHub repository slug intact so live secrets, `[ai]` binding, and CI remain unbroken. |
+| Brand emblem | Geometric SVG vector mark in `public/icon.svg`, shared by favicon, PWA manifest, `TopBar.tsx`, and `README.md` (with `sw.js` cache bump to `v3`) | Single SVG source keeps `16px` favicon, HUD badge, and GitHub emblem crisp without raster duplication. |
 
 ## Feature: first-person views, telescope, stars, spacecraft, galaxies
 

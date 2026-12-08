@@ -1,3 +1,5 @@
+<img src="public/icon.svg" alt="UniAtlas emblem" width="64" height="64" />
+
 # UniAtlas
 
 **Stand anywhere in the real sky.** UniAtlas is a 3D space explorer that runs in the browser. Land on
