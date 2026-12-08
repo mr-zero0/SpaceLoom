@@ -50,16 +50,30 @@ export const LandingConfigSchema = z.object({
     caption: NonEmpty,
   }),
   stepsHeading: NonEmpty,
-  stepCarouselIntervalMs: z.number().int().min(0),
   steps: z
     .array(
       z.object({
         index: NonEmpty,
+        icon: z.enum(['orbit', 'telescope', 'ai-chat']),
         title: NonEmpty,
         detail: NonEmpty,
       }),
     )
     .min(1),
+  howItWorksCarousel: z.object({
+    baseWidth: z.number().positive(),
+    aspectRatio: z.number().positive(),
+    effect: z.enum(['tilt', 'slide', 'scale', 'fade', 'cube']),
+    indicator: z.enum(['dots', 'bars', 'counter', 'none']),
+    arrows: z.boolean(),
+    loop: z.boolean(),
+    autoplay: z.boolean(),
+    autoplayDelay: z.number().int().positive(),
+    pauseOnHover: z.boolean(),
+    gap: z.number().nonnegative(),
+    radius: z.number().nonnegative(),
+    frame: z.boolean(),
+  }),
   featuredHeading: NonEmpty,
   featuredMomentIds: z.array(NonEmpty).min(1),
   momentThumbnails: z.record(NonEmpty, LocalAsset),

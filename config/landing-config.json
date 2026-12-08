@@ -60,24 +60,40 @@
     "caption": "Earth live, Mars & Earth through a telescope, tap-to-identify, Earthrise over the Moon, Betelgeuse, TRAPPIST-1e, and the NASA-grounded AI guide."
   },
   "stepsHeading": "How it works",
-  "stepCarouselIntervalMs": 5500,
   "steps": [
     {
       "index": "01",
+      "icon": "orbit",
       "title": "Pick a world or moment",
       "detail": "Orbit any Solar System body with live NASA fact sheets, or open Explore for curated moments, eclipses, and oppositions."
     },
     {
       "index": "02",
+      "icon": "telescope",
       "title": "Stand in first person",
       "detail": "Step onto a surface, park near 8 real stars, or ride a spacecraft. Walk with WASD and zoom from naked eye to 1000× optics."
     },
     {
       "index": "03",
+      "icon": "ai-chat",
       "title": "Tap & ask the AI guide",
       "detail": "Tap anything in the sky for live distance, magnitude, and light-travel time. Every figure in the AI guide is checked against NASA data."
     }
   ],
+  "howItWorksCarousel": {
+    "baseWidth": 580,
+    "aspectRatio": 1.85,
+    "effect": "tilt",
+    "indicator": "bars",
+    "arrows": true,
+    "loop": true,
+    "autoplay": true,
+    "autoplayDelay": 4500,
+    "pauseOnHover": true,
+    "gap": 16,
+    "radius": 10,
+    "frame": true
+  },
   "featuredHeading": "Jump straight to a view",
   "featuredMomentIds": [
     "mars-blue-sunset",

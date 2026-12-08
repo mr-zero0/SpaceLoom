@@ -159,7 +159,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
         <HowItWorksStack
           heading={landingConfig.stepsHeading}
           steps={landingConfig.steps}
-          intervalMs={landingConfig.stepCarouselIntervalMs}
+          carousel={landingConfig.howItWorksCarousel}
         />
 
         <FeaturedViewsCarousel
