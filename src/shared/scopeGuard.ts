@@ -149,9 +149,9 @@ export function evaluateQuestionScope(question: string, guard: ScopeGuardConfig,
     return { allowed: false, reason: 'off_topic', maskedQuestion, reply: guard.messages.offTopicBlocked }
   }
 
-  // Long non-astronomy queries with zero space/SpaceLoom signal are rejected before calling any LLM.
+  // Multi-word non-astronomy queries with zero space/SpaceLoom signal are rejected before calling any LLM.
   const words = maskedQuestion.trim().split(/\s+/).filter(Boolean)
-  if (!hasDomain && words.length > 4) {
+  if (!hasDomain && words.length >= 3) {
     return { allowed: false, reason: 'off_topic', maskedQuestion, reply: guard.messages.offTopicBlocked }
   }
 
