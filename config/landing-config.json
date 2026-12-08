@@ -65,24 +65,30 @@
       "index": "01",
       "icon": "orbit",
       "title": "Pick a world or moment",
-      "detail": "Orbit any Solar System body with live NASA fact sheets, or open Explore for curated moments, eclipses, and oppositions."
+      "detail": "Orbit any Solar System body with live NASA fact sheets, or open Explore for curated moments, eclipses, and oppositions.",
+      "image": "/media/steps/step-01.jpg",
+      "imageAlt": "SpaceLoom orbital view around Saturn and its rings with live telemetry"
     },
     {
       "index": "02",
       "icon": "telescope",
       "title": "Stand in first person",
-      "detail": "Step onto a surface, park near 8 real stars, or ride a spacecraft. Walk with WASD and zoom from naked eye to 1000× optics."
+      "detail": "Step onto a surface, park near 8 real stars, or ride a spacecraft. Walk with WASD and zoom from naked eye to 1000× optics.",
+      "image": "/media/steps/step-02.jpg",
+      "imageAlt": "First-person twilight horizon view from the surface of Mars"
     },
     {
       "index": "03",
       "icon": "ai-chat",
       "title": "Tap & ask the AI guide",
-      "detail": "Tap anything in the sky for live distance, magnitude, and light-travel time. Every figure in the AI guide is checked against NASA data."
+      "detail": "Tap anything in the sky for live distance, magnitude, and light-travel time. Every figure in the AI guide is checked against NASA data.",
+      "image": "/media/steps/step-03.jpg",
+      "imageAlt": "Live celestial target telemetry and SpaceLoom AI Guide drawer"
     }
   ],
   "howItWorksCarousel": {
     "baseWidth": 580,
-    "aspectRatio": 1.85,
+    "aspectRatio": 1.72,
     "effect": "tilt",
     "indicator": "bars",
     "arrows": true,

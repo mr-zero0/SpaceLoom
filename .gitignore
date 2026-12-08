@@ -11,6 +11,7 @@ __pycache__
 .venv
 # Local working notes, never committed
 COMMIT_PLAN.md
+AGENTS.md
 .DS_Store
 .claude
 .cache

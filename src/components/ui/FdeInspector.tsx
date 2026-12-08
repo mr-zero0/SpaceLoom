@@ -26,7 +26,7 @@ export default function FdeInspector() {
   return (
     <section
       aria-label="Diagnostics"
-      className="pointer-events-auto max-h-full w-full max-w-72 overflow-y-auto rounded-panel border border-hairline bg-panel/90 p-3 font-mono text-[11px] text-ink-muted"
+      className="pointer-events-auto max-h-full w-full max-w-72 overflow-y-auto rounded-panel border border-hairline liquid-glass-elevated p-3 font-mono text-[11px] text-ink-muted"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-micro uppercase text-ink-faint">Diagnostics</h2>

@@ -91,7 +91,7 @@ export function ShareActions() {
     }
   }
 
-  const btn = 'rounded-panel border border-hairline px-3 py-1.5 font-mono text-micro uppercase text-ink-muted hover:text-ink'
+  const btn = 'rounded-panel border border-hairline liquid-glass-control px-3 py-1.5 font-mono text-micro uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink'
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={share} className={btn}>

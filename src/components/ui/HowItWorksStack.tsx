@@ -10,6 +10,8 @@ export type HowItWorksStep = {
   readonly icon: StepIconKey
   readonly title: string
   readonly detail: string
+  readonly image: string
+  readonly imageAlt: string
 }
 
 export type HowItWorksCarouselConfig = {
@@ -60,25 +62,25 @@ export function HowItWorksStack({ heading, steps, carousel }: HowItWorksStackPro
     badge: `Step ${step.index}`,
     title: step.title,
     description: step.detail,
+    image: step.image,
+    alt: step.imageAlt,
     icon: <HugeiconsIcon icon={STEP_ICONS[step.icon]} size={18} strokeWidth={1.8} />,
   }))
 
   return (
-    <section aria-label={heading} className="space-y-5">
-      <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3">
-        <h2 className="text-[11px] font-medium tracking-[0.22em] uppercase text-[#7f90aa]">
-          {heading}
-        </h2>
+    <section aria-label={heading} className="space-y-5 border-t border-hairline pt-8">
+      <div className="flex items-center justify-between gap-4 border-b border-hairline pb-3">
+        <h2 className="font-mono text-micro uppercase text-ink-faint">{heading}</h2>
         <span
           aria-live="polite"
-          className="font-mono text-[11px] tracking-[0.18em] text-[#9cc3ff]"
+          className="rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-[11px] tracking-[0.18em] text-signal tabular-nums"
         >
           {formatCounter(active, steps.length)}
         </span>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center">
-        <div role="tablist" aria-label={heading} className="flex flex-col gap-2.5">
+        <div role="tablist" aria-label={heading} className="flex flex-col gap-3">
           {steps.map((step, index) => {
             const isActive = index === active
             const Icon = STEP_ICONS[step.icon]
@@ -90,18 +92,18 @@ export function HowItWorksStack({ heading, steps, carousel }: HowItWorksStackPro
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActive(index)}
-                className={`group relative flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9cc3ff]/60 ${
+                className={`group relative flex w-full cursor-pointer items-start gap-3.5 rounded-panel border px-4 py-3.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 ${
                   isActive
-                    ? 'border-[#9cc3ff]/45 bg-[#121a28]'
-                    : 'border-white/10 bg-[#0b0f17]/90 hover:border-white/20 hover:bg-[#0e1420]'
+                    ? 'liquid-glass-elevated liquid-glass-sheen border-signal/55'
+                    : 'liquid-glass border-hairline hover:border-hairline-strong'
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                     isActive
-                      ? 'border-[#9cc3ff]/40 bg-[#9cc3ff]/12 text-[#9cc3ff]'
-                      : 'border-white/10 bg-white/[0.03] text-[#7f90aa] group-hover:text-[#c7d3e6]'
+                      ? 'liquid-glass-signal border-signal/55 text-signal'
+                      : 'liquid-glass-control border-hairline text-ink-muted group-hover:text-ink'
                   }`}
                 >
                   <HugeiconsIcon icon={Icon} size={16} strokeWidth={1.8} />
@@ -109,12 +111,12 @@ export function HowItWorksStack({ heading, steps, carousel }: HowItWorksStackPro
 
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium tracking-[-0.01em] text-[#eef2f9]">
+                    <span className="text-sm font-medium tracking-[-0.01em] text-ink">
                       {step.title}
                     </span>
                     <span
                       className={`font-mono text-[10px] tracking-[0.18em] ${
-                        isActive ? 'text-[#9cc3ff]' : 'text-[#5b6b84]'
+                        isActive ? 'text-signal' : 'text-ink-faint'
                       }`}
                     >
                       {step.index}
@@ -123,7 +125,7 @@ export function HowItWorksStack({ heading, steps, carousel }: HowItWorksStackPro
 
                   <span
                     className={`line-clamp-1 text-xs leading-relaxed transition-colors ${
-                      isActive ? 'text-[#9fb0c8]' : 'text-[#6c7d96]'
+                      isActive ? 'text-ink-muted' : 'text-ink-faint'
                     }`}
                   >
                     {step.detail}

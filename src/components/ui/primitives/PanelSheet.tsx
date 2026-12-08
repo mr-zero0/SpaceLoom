@@ -24,7 +24,7 @@ export function PanelSheet({ title, children }: { title: string; children: React
   if (compact) {
     return (
       // relative z-10: an open sheet covers the walk pad instead of the pad covering its controls.
-      <div className="pointer-events-auto relative z-10 w-full rounded-panel border border-hairline bg-panel/95">
+      <div className="pointer-events-auto relative z-10 w-full rounded-panel border border-hairline liquid-glass-elevated">
         <button
           type="button"
           aria-expanded={open}
@@ -54,7 +54,7 @@ export function PanelSheet({ title, children }: { title: string; children: React
   }
 
   return (
-    <div className="flex max-h-full items-start">
+    <div className="flex h-full min-h-0 items-start">
       <button
         type="button"
         aria-expanded={open}
@@ -63,7 +63,7 @@ export function PanelSheet({ title, children }: { title: string; children: React
         tabIndex={open ? -1 : undefined}
         onClick={() => setOpen(true)}
         title={`Show ${title.toLowerCase()} ([)`}
-        className={`panel-sheet-motion flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-panel border border-hairline bg-panel/85 font-mono text-micro uppercase tracking-wider text-ink hover:border-hairline-strong ${
+        className={`panel-sheet-motion flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-panel border border-hairline liquid-glass-control font-mono text-micro uppercase tracking-wider text-ink hover:border-hairline-strong ${
           open ? 'pointer-events-none max-w-0 -translate-x-2 border-0 px-0 py-0 opacity-0' : 'pointer-events-auto max-w-60 translate-x-0 px-3 py-1.5 opacity-100'
         }`}
       >
@@ -86,7 +86,7 @@ export function PanelSheet({ title, children }: { title: string; children: React
             aria-label={`Hide ${title.toLowerCase()}`}
             title={`Hide ${title.toLowerCase()} ([)`}
             onClick={() => setOpen(false)}
-            className="pointer-events-auto absolute top-3.5 right-3.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-panel border border-hairline bg-panel/90 text-ink-muted hover:border-hairline-strong hover:text-ink"
+            className="pointer-events-auto absolute top-3.5 right-3.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-panel border border-hairline liquid-glass-control text-ink-muted hover:border-hairline-strong hover:text-ink"
           >
             <Chevron dir="left" />
           </button>

@@ -80,13 +80,13 @@ export default function NasaGalleryModal() {
       : []
 
   return (
-    <div className="pointer-events-auto fixed inset-0 z-20 grid place-items-center bg-void/70 p-4" onClick={() => setPanel(null)}>
+    <div className="pointer-events-auto fixed inset-0 z-20 grid place-items-center bg-void/55 p-4 backdrop-blur-md" onClick={() => setPanel(null)}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="gallery-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-4xl flex-col rounded-panel border border-hairline bg-panel"
+        className="flex max-h-full w-full max-w-4xl flex-col rounded-panel border border-hairline liquid-glass-elevated liquid-glass-sheen"
       >
         <header className="flex flex-wrap items-center gap-3 border-b border-hairline px-4 py-3">
           <h2 id="gallery-title" className="mr-auto text-sm font-semibold text-ink">
@@ -99,7 +99,7 @@ export default function NasaGalleryModal() {
                 type="button"
                 aria-pressed={mission === m}
                 onClick={() => setMission(m)}
-                className="rounded-panel px-2 py-1 font-mono text-micro uppercase text-ink-muted hover:text-ink aria-pressed:bg-hairline aria-pressed:text-ink"
+                className="rounded-panel border border-transparent px-2.5 py-1 font-mono text-micro uppercase text-ink-muted hover:text-ink aria-pressed:border-signal/40 aria-pressed:liquid-glass-signal aria-pressed:text-ink"
               >
                 {m}
               </button>

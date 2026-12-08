@@ -18,7 +18,7 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
   ]
 
   return (
-    <header className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-void/40 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 sm:gap-x-4 sm:px-6">
+    <header className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline liquid-glass-bar px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 sm:gap-x-4 sm:px-6">
       <BrandLogo onClick={onHome} />
 
       <label className="flex items-center gap-2 font-mono text-micro uppercase text-ink-faint">
@@ -26,7 +26,7 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
         <select
           value={ageTierId}
           onChange={(e) => setAgeTier(e.target.value)}
-          className="rounded-panel border border-hairline bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink"
+          className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink"
         >
           {aiConfig.tiers.map((t) => (
             <option key={t.id} value={t.id}>

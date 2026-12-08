@@ -49,11 +49,11 @@ export function TouchWalkPad() {
       onPointerMove={move}
       onPointerUp={release}
       onPointerCancel={release}
-      className="pointer-events-auto absolute right-3 bottom-20 rounded-full sm:bottom-3 border border-hairline-strong bg-panel/60 touch-none"
+      className="pointer-events-auto absolute right-3 bottom-20 touch-none rounded-full border border-hairline-strong liquid-glass-control sm:bottom-3"
       style={{ width: PAD_PX, height: PAD_PX }}
     >
       <span
-        className="absolute rounded-full border border-hairline-strong bg-hairline"
+        className="absolute rounded-full border border-hairline-strong liquid-glass-signal"
         style={{ width: KNOB_PX, height: KNOB_PX, left: (PAD_PX - KNOB_PX) / 2 + knob.x, top: (PAD_PX - KNOB_PX) / 2 + knob.y }}
       />
     </div>

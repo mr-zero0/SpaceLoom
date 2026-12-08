@@ -25,7 +25,7 @@ export function TimeScrubber() {
         type="button"
         onClick={togglePause}
         aria-label={paused ? 'Play' : 'Pause'}
-        className="w-16 rounded-panel border border-hairline px-2 py-1.5 font-mono text-micro uppercase text-ink hover:bg-hairline"
+        className="w-16 rounded-panel border border-hairline liquid-glass-control px-2 py-1.5 font-mono text-micro uppercase text-ink hover:border-hairline-strong"
       >
         {paused ? 'Play' : 'Pause'}
       </button>
@@ -33,7 +33,7 @@ export function TimeScrubber() {
         aria-label="Time rate"
         value={shownRate}
         onChange={(e) => setTimeRate(Number(e.target.value))}
-        className="rounded-panel border border-hairline bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink"
+        className="rounded-panel border border-hairline liquid-glass-control bg-panel px-2 py-1.5 font-mono text-micro uppercase text-ink"
       >
         {ratePresets.map((p) => (
           <option key={p.rate} value={p.rate}>
@@ -51,12 +51,12 @@ export function TimeScrubber() {
           const ms = Date.parse(e.target.value)
           if (Number.isFinite(ms)) jumpTo(ms)
         }}
-        className="rounded-panel border border-hairline bg-panel px-2 py-1 font-mono text-micro text-ink tabular-nums [color-scheme:dark]"
+        className="rounded-panel border border-hairline liquid-glass-control px-2 py-1 font-mono text-micro text-ink tabular-nums [color-scheme:dark]"
       />
       <button
         type="button"
         onClick={resetToNow}
-        className="rounded-panel border border-hairline px-2 py-1.5 font-mono text-micro uppercase text-ink-muted hover:text-ink"
+        className="rounded-panel border border-hairline liquid-glass-control px-2 py-1.5 font-mono text-micro uppercase text-ink-muted hover:border-hairline-strong hover:text-ink"
       >
         Now
       </button>

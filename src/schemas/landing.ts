@@ -57,6 +57,8 @@ export const LandingConfigSchema = z.object({
         icon: z.enum(['orbit', 'telescope', 'ai-chat']),
         title: NonEmpty,
         detail: NonEmpty,
+        image: LocalAsset,
+        imageAlt: NonEmpty,
       }),
     )
     .min(1),

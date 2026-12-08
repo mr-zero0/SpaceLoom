@@ -15,7 +15,7 @@ function Chips({ items, onPick, disabled }: { items: string[]; onPick: (q: strin
             type="button"
             disabled={disabled}
             onClick={() => onPick(q)}
-            className="rounded-panel border border-hairline px-2.5 py-1 text-left text-xs text-ink-muted hover:border-hairline-strong hover:text-ink disabled:opacity-40"
+            className="rounded-panel border border-hairline liquid-glass-control px-2.5 py-1 text-left text-xs text-ink-muted hover:border-hairline-strong hover:text-ink disabled:opacity-40"
           >
             {q}
           </button>
@@ -58,7 +58,7 @@ export default function AiGuideDrawer() {
   return (
     <aside
       aria-label="AI guide"
-      className="pointer-events-auto ml-auto flex max-h-full w-full max-w-md flex-col rounded-panel border border-hairline bg-panel/95"
+      className="pointer-events-auto ml-auto flex max-h-full w-full max-w-md flex-col rounded-panel border border-hairline liquid-glass-elevated liquid-glass-sheen"
     >
       <header className="flex items-center justify-between border-b border-hairline px-4 py-3">
         <div>
@@ -112,7 +112,7 @@ export default function AiGuideDrawer() {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder={`Ask about ${body.name}`}
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-panel border border-hairline bg-void px-3 py-2 text-sm text-ink placeholder:text-ink-faint"
+          className="min-w-0 flex-1 rounded-panel border border-hairline liquid-glass-control px-3 py-2 text-sm text-ink placeholder:text-ink-faint"
         />
         {streaming ? (
           <button type="button" onClick={cancel} className="hud-button text-xs">

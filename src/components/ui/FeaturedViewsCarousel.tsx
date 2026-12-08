@@ -66,11 +66,13 @@ export function FeaturedViewsCarousel({ heading, moments, onOpenView }: Featured
           <h2 id="featured-views-heading" className="font-mono text-micro uppercase text-ink-faint">
             {heading}
           </h2>
-          <span className="font-mono text-micro text-signal tabular-nums">
+          <span className="rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-micro text-signal tabular-nums">
             {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
           </span>
         </div>
-        <span className="font-mono text-[10px] uppercase text-ink-faint">Drag or click a side card to center · click centered card to open</span>
+        <span className="rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-[10px] uppercase text-ink-faint">
+          Drag or click a side card to center · click centered card to open
+        </span>
       </div>
 
       <div className="relative h-[430px] w-full sm:h-[470px]">
@@ -94,12 +96,12 @@ export function FeaturedViewsCarousel({ heading, moments, onOpenView }: Featured
         />
       </div>
 
-      <div className="mt-2 flex flex-col items-center gap-3 text-center">
-        <p className="max-w-xl text-xs leading-relaxed text-ink-muted">{currentMoment.blurb}</p>
+      <div className="mx-auto mt-2 flex max-w-xl flex-col items-center gap-3 rounded-panel border border-hairline liquid-glass px-5 py-3.5 text-center">
+        <p className="text-xs leading-relaxed text-ink-muted">{currentMoment.blurb}</p>
         <button
           type="button"
           onClick={() => onOpenView(currentMoment.view)}
-          className="cursor-pointer rounded-panel border border-signal/60 bg-signal/15 px-4 py-1.5 font-mono text-micro uppercase text-ink transition-colors hover:border-signal hover:bg-signal/25 focus-visible:outline-1 focus-visible:outline-signal"
+          className="liquid-glass-signal cursor-pointer rounded-panel border border-signal/60 px-4 py-1.5 font-mono text-micro uppercase text-ink transition-all hover:border-signal focus-visible:outline-1 focus-visible:outline-signal"
         >
           Open {currentMoment.title} →
         </button>

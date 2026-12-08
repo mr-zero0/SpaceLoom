@@ -52,14 +52,14 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
   return (
     <div className="relative min-h-full bg-void text-ink flex flex-col">
       <ObservatoryBackdrop />
-      <header className="relative z-10 border-b border-hairline bg-void/85 px-4 py-3 sm:px-8">
+      <header className="sticky top-0 z-20 border-b border-hairline liquid-glass-bar px-4 py-3 sm:px-8">
         <div className="mx-auto flex max-w-6xl items-center gap-4">
           <BrandLogo labelAsSpan />
           <span className="hidden font-mono text-micro uppercase text-ink-faint sm:inline">{landingConfig.tagline}</span>
           <button
             type="button"
             onClick={onLaunch}
-            className="cursor-pointer rounded-panel border border-signal/55 bg-signal/15 px-3.5 py-1.5 font-mono text-micro uppercase text-ink transition-colors hover:border-signal hover:bg-signal/25 focus-visible:outline-1 focus-visible:outline-signal"
+            className="liquid-glass-signal ml-auto cursor-pointer rounded-panel border border-signal/55 px-3.5 py-1.5 font-mono text-micro uppercase text-ink transition-all hover:border-signal focus-visible:outline-1 focus-visible:outline-signal sm:ml-0"
           >
             {landingConfig.primaryCtaLabel}
           </button>
@@ -76,7 +76,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
               <button
                 type="button"
                 onClick={onLaunch}
-                className="cursor-pointer rounded-panel border border-signal/65 bg-signal/20 px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-signal hover:bg-signal/30 focus-visible:outline-1 focus-visible:outline-signal"
+                className="liquid-glass-signal cursor-pointer rounded-panel border border-signal/65 px-4 py-2.5 text-sm font-medium text-ink transition-all hover:border-signal focus-visible:outline-1 focus-visible:outline-signal"
               >
                 {landingConfig.primaryCtaLabel} →
               </button>
@@ -92,7 +92,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                 {landingConfig.secondaryCtaLabel}
               </a>
             </div>
-            <div className="rounded-panel border border-hairline bg-panel/90 p-3">
+            <div className="liquid-glass liquid-glass-sheen rounded-panel border border-hairline p-3.5">
               <p className="font-mono text-micro uppercase text-ink-faint">{audienceUiConfig.landingHeading}</p>
               <div role="radiogroup" aria-label="Audience level" className="mt-2 flex flex-wrap gap-1.5">
                 {aiConfig.tiers.map((t) => (
@@ -102,10 +102,10 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                     role="radio"
                     aria-checked={ageTierId === t.id}
                     onClick={() => setAgeTier(t.id)}
-                    className={`cursor-pointer rounded-panel border px-2.5 py-1 font-mono text-micro uppercase ${
+                    className={`cursor-pointer rounded-panel border px-2.5 py-1 font-mono text-micro uppercase transition-all ${
                       ageTierId === t.id
-                        ? 'border-signal bg-signal/15 text-ink'
-                        : 'border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink'
+                        ? 'liquid-glass-signal border-signal text-ink'
+                        : 'liquid-glass-control border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink'
                     }`}
                   >
                     {t.label} · {t.ages}
@@ -116,7 +116,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
             </div>
           </div>
 
-          <div id="walkthrough" className="overflow-hidden rounded-panel border border-hairline bg-panel/95 lg:col-span-7">
+          <div id="walkthrough" className="liquid-glass-elevated liquid-glass-sheen overflow-hidden rounded-panel border border-hairline lg:col-span-7">
             <button
               type="button"
               onClick={toggleVideo}
@@ -142,8 +142,8 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                 aria-hidden="true"
                 className={`pointer-events-none absolute right-3 bottom-3 rounded-panel border px-2.5 py-1 font-mono text-[10px] uppercase transition-opacity ${
                   videoPaused
-                    ? 'border-signal/65 bg-panel/90 text-ink opacity-100'
-                    : 'border-hairline bg-panel/80 text-ink-muted opacity-0 group-hover:opacity-100'
+                    ? 'liquid-glass-signal border-signal/65 text-ink opacity-100'
+                    : 'liquid-glass-control border-hairline text-ink-muted opacity-0 group-hover:opacity-100'
                 }`}
               >
                 {videoPaused ? 'Paused · Click to play' : 'Click to pause'}
@@ -169,7 +169,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
         />
       </main>
 
-      <footer className="relative z-10 border-t border-hairline bg-void/80 px-4 py-5 sm:px-8">
+      <footer className="relative z-10 border-t border-hairline liquid-glass-bar px-4 py-5 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <span className="shrink-0">SpaceLoom · {landingConfig.tagline}</span>
           <span>{landingConfig.dataCredits.join(' · ')}</span>

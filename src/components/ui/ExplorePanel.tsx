@@ -14,7 +14,7 @@ const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeSt
 function Card({ title, meta, blurb, onGo }: { title: string; meta?: string; blurb: string; onGo: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onGo} className="block w-full rounded-panel border border-hairline p-3 text-left hover:border-hairline-strong focus-visible:border-hairline-strong">
+      <button type="button" onClick={onGo} className="block w-full rounded-panel border border-hairline liquid-glass p-3 text-left transition-colors hover:border-hairline-strong focus-visible:border-hairline-strong">
         <span className="block text-sm font-semibold text-ink">{title}</span>
         {meta && <span className="mt-0.5 block font-mono text-micro text-signal tabular-nums">{meta}</span>}
         <span className="mt-1 block text-xs leading-5 text-ink-muted">{blurb}</span>
@@ -39,7 +39,7 @@ export default function ExplorePanel() {
   }
 
   return (
-    <aside aria-label="Explore" className="pointer-events-auto ml-auto flex max-h-full w-full max-w-md flex-col rounded-panel border border-hairline bg-panel/95">
+    <aside aria-label="Explore" className="pointer-events-auto ml-auto flex max-h-full w-full max-w-md flex-col rounded-panel border border-hairline liquid-glass-elevated liquid-glass-sheen">
       <header className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
         <Segmented
           label="Explore section"

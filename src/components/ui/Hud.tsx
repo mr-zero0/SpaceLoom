@@ -20,7 +20,7 @@ const FdeInspector = lazy(() => import('./FdeInspector'))
 const ExplorePanel = lazy(() => import('./ExplorePanel'))
 
 const panelFailed = (name: string) => (
-  <p role="alert" className="pointer-events-auto rounded-panel border border-hairline bg-panel p-3 text-xs text-ink-muted">
+  <p role="alert" className="pointer-events-auto rounded-panel border border-hairline liquid-glass p-3 text-xs text-ink-muted">
     {name} failed to load. The 3D view still works.
   </p>
 )

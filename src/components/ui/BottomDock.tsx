@@ -25,7 +25,7 @@ function BodyBar() {
               type="button"
               aria-pressed={selected === b.id}
               onClick={() => select(b.id)}
-              className="rounded-panel px-3 py-2 font-mono text-micro uppercase text-ink-muted hover:text-ink aria-pressed:bg-hairline aria-pressed:text-ink"
+              className="rounded-panel px-3 py-2 font-mono text-micro uppercase text-ink-muted transition-colors hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink"
             >
               {b.name}
             </button>
@@ -74,7 +74,7 @@ function DockButton({
       aria-label={ariaLabel}
       title={title}
       onClick={onClick}
-      className={`cursor-pointer rounded-panel border border-hairline px-3 py-1.5 font-mono text-micro uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink aria-pressed:bg-hairline aria-pressed:text-ink ${className}`}
+      className={`cursor-pointer rounded-panel border border-hairline liquid-glass-control px-3 py-1.5 font-mono text-micro uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink aria-pressed:border-signal/45 aria-pressed:bg-signal/15 aria-pressed:text-ink ${className}`}
     >
       {children}
     </button>
@@ -105,7 +105,7 @@ export function BottomDock() {
   }))
 
   return (
-    <div className="pointer-events-auto border-t border-hairline bg-void/70 pb-[env(safe-area-inset-bottom)]">
+    <div className="pointer-events-auto border-t border-hairline liquid-glass-bar pb-[env(safe-area-inset-bottom)]">
       <BodyBar />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline px-3 py-2 sm:px-6" role="toolbar" aria-label="View controls">
         <Segmented label="Camera point of view" value={pov} options={povOptions} onChange={setPov} />

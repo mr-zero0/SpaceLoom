@@ -14,7 +14,7 @@ export function SpotlightCard({ className = '', children, ...rest }: HTMLAttribu
     el.style.setProperty('--spot-y', `${e.clientY - r.top}px`)
   }
   return (
-    <section ref={ref} onPointerMove={onMove} className={`spotlight-card rounded-panel border border-hairline bg-panel/85 ${className}`} {...rest}>
+    <section ref={ref} onPointerMove={onMove} className={`spotlight-card liquid-glass liquid-glass-sheen rounded-panel border border-hairline ${className}`} {...rest}>
       {children}
     </section>
   )

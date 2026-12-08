@@ -19,7 +19,7 @@ export function Segmented<T extends string>({
     if (next) onChange(next.value)
   }
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-panel border border-hairline">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap overflow-hidden rounded-panel border border-hairline liquid-glass-control">
       {options.map((o, i) => (
         <button
           key={o.value}

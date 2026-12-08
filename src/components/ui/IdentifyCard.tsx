@@ -70,7 +70,7 @@ export function IdentifyCard() {
   return (
     <section
       aria-label={`Identified: ${facts.subject}`}
-      className="pointer-events-auto absolute top-3 left-1/2 w-[min(22rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-panel border border-hairline-strong bg-panel/95 p-3 sm:top-auto sm:bottom-3"
+      className="pointer-events-auto absolute top-3 left-1/2 w-[min(22rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-panel border border-hairline-strong liquid-glass-elevated liquid-glass-sheen p-3.5 sm:top-auto sm:bottom-3"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
