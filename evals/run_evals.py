@@ -1,4 +1,4 @@
-"""UniAtlas FDE eval harness.
+"""Skyloom FDE eval harness.
 
   python evals/run_evals.py --static                      # score the shipped overviews (no network)
   python evals/run_evals.py --live --base-url http://localhost:8788
@@ -21,8 +21,8 @@ from pathlib import Path
 from checks import AI_CONFIG, BODIES, ROOT, TIERS, Score, score
 
 HERE = Path(__file__).resolve().parent
-DISABLE_HEADER = "x-uniatlas-disable-providers"
-BYPASS_CACHE_HEADER = "x-uniatlas-bypass-cache"
+DISABLE_HEADER = "x-skyloom-disable-providers"
+BYPASS_CACHE_HEADER = "x-skyloom-bypass-cache"
 REQUEST_TIMEOUT_S = 60
 
 
@@ -130,7 +130,7 @@ def report(scores: list[Score], mode: str, failover: dict | None, min_pass: floa
         for t in AI_CONFIG["tiers"]
     ]
     lines = [
-        "# UniAtlas eval report",
+        "# Skyloom eval report",
         "",
         f"Mode: **{mode}** · generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by `evals/run_evals.py`",
         "",

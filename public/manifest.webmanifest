@@ -1,6 +1,6 @@
 {
-  "name": "UniAtlas",
-  "short_name": "UniAtlas",
+  "name": "Skyloom",
+  "short_name": "Skyloom",
   "description": "Atlas of everywhere. A physically accurate 3D space explorer with an age-adaptive AI guide.",
   "start_url": "/",
   "display": "standalone",

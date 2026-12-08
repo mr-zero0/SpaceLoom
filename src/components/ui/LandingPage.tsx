@@ -92,7 +92,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
               controls
               playsInline
               preload="metadata"
-              aria-label="UniAtlas walkthrough video"
+              aria-label="Skyloom walkthrough video"
               className="block aspect-video w-full bg-void object-cover"
             />
             <div className="flex flex-col gap-1 border-t border-hairline px-3.5 py-2.5">
@@ -142,7 +142,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
 
       <footer className="relative z-10 border-t border-hairline bg-void/80 px-4 py-5 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-          <span className="shrink-0">UniAtlas · {landingConfig.tagline}</span>
+          <span className="shrink-0">Skyloom · {landingConfig.tagline}</span>
           <span>{landingConfig.dataCredits.join(' · ')}</span>
         </div>
       </footer>

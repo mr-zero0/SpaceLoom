@@ -1,4 +1,4 @@
-# UniAtlas - AI Coding Assistant Protocol
+# Skyloom - AI Coding Assistant Protocol
 
 ## 0. Mandatory Coding Assistant Protocol (Read First)
 

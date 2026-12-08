@@ -1,4 +1,4 @@
-# UniAtlas — Master Engineering Specification & AI Assistant Protocol
+# Skyloom — Master Engineering Specification & AI Assistant Protocol
 
 ## 0. Mandatory Coding Assistant Protocol (Read First)
 
@@ -19,7 +19,7 @@ Any AI coding assistant working on this repository **must** obey these rules on 
 
 ## 1. Product Vision & Core Constraints
 
-**UniAtlas** is an age-adaptive, physically accurate 3D space explorer and AI telemetry guide. It enables users of any age to navigate the Solar System and beyond, inspect real-time planetary positions, view multiple camera POVs, and ask context-aware astronomy questions on the go.
+**Skyloom** is an age-adaptive, physically accurate 3D space explorer and AI telemetry guide. It enables users of any age to navigate the Solar System and beyond, inspect real-time planetary positions, view multiple camera POVs, and ask context-aware astronomy questions on the go.
 
 * **Aesthetic Direction:** *NASA Eyes* meets *SpaceX flight telemetry*. Matte deep charcoal (`#06080D`), `1px` hairline borders (`rgba(255,255,255,0.1)`), crisp sans-serif copy, and `tabular-nums` monospace telemetry.
 * **Factual Grounding:** The LLM is strictly a **translator of verified NASA/JPL data**, never an encyclopedia. Every numerical claim must originate from verified local JSON or live NASA/JPL APIs.
@@ -92,7 +92,7 @@ Smooth, damped transitions (respecting `prefers-reduced-motion`):
 ### 4.5 Restrained UI Layout & FDE Telemetry Overlay
 
 * **Full-Bleed 3D Canvas (`z-0`)**
-* **Top Bar (`z-10`):** `UniAtlas` wordmark | Age Tier Switcher | Navigable vs. True Scale Toggle | **FDE Inspector Toggle** (off by default).
+* **Top Bar (`z-10`):** `Skyloom` wordmark | Age Tier Switcher | Navigable vs. True Scale Toggle | **FDE Inspector Toggle** (off by default).
 * **Left Telemetry Panel (`z-10`):** React Bits `Spotlight Card` (subtle hairline border) with `tabular-nums` live metrics.
 * **Bottom Toolbar (`z-10`):** React Bits `Dock` for POV switching, Time Scrubber, NASA Mission Gallery (`Chroma Grid`), and AI Guide Drawer.
 * **Built-In FDE Telemetry Overlay (Optional Toggle):** Shows live FPS, WebGL draw calls, active LLM provider, TTFT latency, cache hit/miss status, and the exact verified JSON injected into the last prompt.
@@ -116,7 +116,7 @@ Smooth, damped transitions (respecting `prefers-reduced-motion`):
 ## 6. Project Folder Structure
 
 ```text
-uniatlas/
+skyloom/
 ├── AGENTS.md                        # Copy Section 0 here for coding assistants
 ├── config/
 │   ├── celestial-registry.json      # Zod-validated planetary & rendering config

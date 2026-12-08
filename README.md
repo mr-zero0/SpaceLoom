@@ -1,16 +1,16 @@
-<img src="public/icon.svg" alt="UniAtlas emblem" width="64" height="64" />
+<img src="public/icon.svg" alt="Skyloom emblem" width="64" height="64" />
 
-# UniAtlas
+# Skyloom
 
-**Atlas of everywhere.** UniAtlas is a 3D space explorer that runs in the browser. Land on
+**Atlas of everywhere.** Skyloom is a 3D space explorer that runs in the browser. Land on
 Mars, ride along with Voyager 1, park beside Betelgeuse or stand on the exoplanet TRAPPIST-1e, and see
 the sky as it would really look from there: planets, stars and spacecraft at their true positions,
 sizes and brightness for any date. An AI guide explains what you see at your reading level, and every
 number it gives is checked against NASA data.
 
-**Live app:** [uniatlas-sky.pages.dev](https://uniatlas-sky.pages.dev)
+**Live app:** [skyloom-sky.pages.dev](https://skyloom-sky.pages.dev)
 
-![UniAtlas walkthrough teaser](docs/media/teaser.gif)
+![Skyloom walkthrough teaser](docs/media/teaser.gif)
 
 **[Watch the full walkthrough (MP4, 2½ minutes, captioned, no sound)](docs/media/walkthrough.mp4)**:
 Mars and Earth through a telescope, tap-to-identify, Earth over the Moon, Betelgeuse, TRAPPIST-1e,
@@ -35,7 +35,7 @@ It works on phones, tablets and laptops.
 
 ## Try these views
 
-Open [uniatlas-sky.pages.dev](https://uniatlas-sky.pages.dev/) (or run locally via [Run](#run) at
+Open [skyloom-sky.pages.dev](https://skyloom-sky.pages.dev/) (or run locally via [Run](#run) at
 `http://localhost:5173/`) followed by one of these:
 
 | View | Add to the URL |
@@ -270,7 +270,7 @@ Clips are kept in `.cache/walkthrough/`. Set `GUIDE_CUT_S` (seconds) to end the 
 
 ## Deploy (free tier)
 
-Live deployment: [https://uniatlas-sky.pages.dev](https://uniatlas-sky.pages.dev) (`main` branch).
+Live deployment: [https://skyloom-sky.pages.dev](https://skyloom-sky.pages.dev) (`main` branch).
 
 Pushes to `main` automatically run `typecheck`, `lint`, `test`, `evals`, `data:textures`, and
 `build`, then deploy via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) (pull requests
@@ -281,7 +281,7 @@ Manual setup and CLI deploy:
 
 ```powershell
 npx wrangler login
-npx wrangler pages project create uniatlas-sky --production-branch main
+npx wrangler pages project create skyloom-sky --production-branch main
 npx wrangler pages secret put GROQ_API_KEY
 npx wrangler pages secret put GEMINI_API_KEY
 npx wrangler pages secret put NASA_API_KEY

@@ -8,7 +8,7 @@ import { useSpaceStore } from '../../store/useSpaceStore'
 import { captureView } from '../../store/viewActions'
 import { liveStarVantage, snapshot, VANTAGE_STAR_TARGET } from '../canvas/simContext'
 
-const CREDIT = 'UniAtlas · positions: astronomy-engine, JPL Horizons · textures: Solar System Scope (CC BY 4.0) · stars: HYG (CC BY-SA 4.0)'
+const CREDIT = 'Skyloom · positions: astronomy-engine, JPL Horizons · textures: Solar System Scope (CC BY 4.0) · stars: HYG (CC BY-SA 4.0)'
 const STATUS_MS = 2500
 
 function targetName(id: string | null | undefined, vantageStarName: string | null): string | null {
@@ -59,7 +59,7 @@ export function ShareActions() {
   const share = async () => {
     const url = shareUrl()
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'UniAtlas view', url })
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Skyloom view', url })
       else {
         await navigator.clipboard.writeText(url)
         flash('Link copied')
@@ -74,10 +74,10 @@ export function ShareActions() {
     if (!shot) return flash('View not ready')
     try {
       const blob = await makePostcard({ ...shot, caption: caption(), credit: CREDIT })
-      const name = `uniatlas-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`
+      const name = `skyloom-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`
       const file = new File([blob], name, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ files: [file], title: 'UniAtlas postcard' })
+        await navigator.share({ files: [file], title: 'Skyloom postcard' })
         return
       }
       const a = document.createElement('a')
