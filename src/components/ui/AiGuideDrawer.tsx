@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { aiConfig, getBody } from '../../config'
 import { getOverview } from '../../data/overviews'
 import { splitFollowups } from '../../shared/ask'
+import { sanitizeUserQuestion } from '../../shared/scopeGuard'
 import { useAskStore } from '../../store/useAskStore'
 import { useSpaceStore } from '../../store/useSpaceStore'
 
@@ -109,8 +110,12 @@ export default function AiGuideDrawer() {
           ref={inputRef}
           value={question}
           maxLength={aiConfig.limits.maxQuestionChars}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder={`Ask about ${body.name}`}
+          onChange={(e) => {
+            const raw = e.target.value
+            setQuestion(/[^\p{L}\p{N}]$/u.test(raw) ? sanitizeUserQuestion(raw, aiConfig.scopeGuard).maskedQuestion : raw)
+          }}
+          onBlur={() => setQuestion((q) => sanitizeUserQuestion(q, aiConfig.scopeGuard).maskedQuestion)}
+          placeholder={`Ask about ${body.name} (astronomy & SpaceLoom only)`}
           autoComplete="off"
           className="min-w-0 flex-1 rounded-panel border border-hairline liquid-glass-control px-3 py-2 text-sm text-ink placeholder:text-ink-faint"
         />

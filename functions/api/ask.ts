@@ -1,6 +1,8 @@
 import { aiConfig, registry } from '../../src/config'
+import { getOverview } from '../../src/data/overviews'
 import { AskRequestSchema, buildMessages, cacheKey, sha256Hex, splitFollowups, verifiedTelemetry, type AskDone, type AskMeta, type Subject } from '../../src/shared/ask'
 import { identifyFacts } from '../../src/shared/identify'
+import { evaluateQuestionScope } from '../../src/shared/scopeGuard'
 import { identifyDeps } from '../_lib/identifyDeps'
 import { AllProvidersFailed, streamWithFailover } from '../../src/shared/failover'
 import { encodeSse } from '../../src/shared/sse'
@@ -33,6 +35,32 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     subject = { name: `${facts.subject} (seen ${facts.observer.toLowerCase()})`, data: { subject: facts.subject, observer: facts.observer, ...facts.facts } }
   }
   const injected = subject.data
+  const scope = evaluateQuestionScope(req.question, aiConfig.scopeGuard, body.name)
+  const sanitizedReq = { ...req, question: scope.maskedQuestion }
+
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>()
+  const writer = writable.getWriter()
+  const enc = new TextEncoder()
+  const send = (event: string, payload: unknown) => writer.write(enc.encode(encodeSse(event, payload)))
+
+  if (!scope.allowed) {
+    const scopeFollowups = getOverview(body.id, tier.id)?.followups ?? []
+    waitUntil(
+      (async () => {
+        try {
+          await send('meta', { provider: aiConfig.scopeGuard.providerId, cache: 'miss', ttftMs: 0, attempts: [], injected } satisfies AskMeta)
+          await send('token', { t: scope.reply })
+          await send('done', { followups: scopeFollowups } satisfies AskDone)
+        } finally {
+          await writer.close()
+        }
+      })(),
+    )
+    return new Response(readable, {
+      headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+    })
+  }
+
   const configHash = (
     await sha256Hex(
       JSON.stringify({
@@ -43,13 +71,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   ).slice(0, 12)
   const bypassCache = cfg.EVAL_MODE === '1' && request.headers.get(BYPASS_CACHE_HEADER) === '1'
   const cache = caches.default
-  const cacheReq = new Request(`${CACHE_ORIGIN}/qa/${await cacheKey(req, `${registry.version}-${configHash}`)}`)
+  const cacheReq = new Request(`${CACHE_ORIGIN}/qa/${await cacheKey(sanitizedReq, `${registry.version}-${configHash}`)}`)
   const hit = bypassCache ? undefined : await cache.match(cacheReq)
-
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>()
-  const writer = writable.getWriter()
-  const enc = new TextEncoder()
-  const send = (event: string, payload: unknown) => writer.write(enc.encode(encodeSse(event, payload)))
 
   const run = async () => {
     try {
@@ -62,7 +85,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       }
       const disabled = cfg.EVAL_MODE === '1' ? (request.headers.get(DISABLE_HEADER) ?? '').split(',').map((s) => s.trim()) : []
       const { providers, skipped } = buildProviders(env, cfg.LLM_PROVIDER_ORDER, tier.excludedProviders, disabled)
-      const messages = buildMessages(aiConfig, tier, subject, req.activePov, req.question)
+      const messages = buildMessages(aiConfig, tier, subject, req.activePov, sanitizedReq.question)
       const r = await streamWithFailover(providers, messages, {
         ttftTimeoutMs: cfg.LLM_TTFT_TIMEOUT_MS,
         maxTokens: aiConfig.limits.maxOutputTokens,

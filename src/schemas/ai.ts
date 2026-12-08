@@ -12,6 +12,23 @@ const TierSchema = z.object({
   style: z.string().min(1),
 })
 
+const ScopeGuardSchema = z.object({
+  providerId: z.string().min(1),
+  maskChar: z.string().length(1),
+  safePhrases: z.array(z.string().min(1)),
+  profanityTerms: z.array(z.string().min(1)).min(1),
+  explicitTerms: z.array(z.string().min(1)).min(1),
+  injectionPatterns: z.array(z.string().min(1)).min(1),
+  offTopicPatterns: z.array(z.string().min(1)).min(1),
+  domainTerms: z.array(z.string().min(1)).min(1),
+  messages: z.object({
+    profanityBlocked: z.string().min(1),
+    explicitBlocked: z.string().min(1),
+    offTopicBlocked: z.string().min(1),
+    injectionBlocked: z.string().min(1),
+  }),
+})
+
 export const AiConfigSchema = z
   .object({
     version: z.literal(1),
@@ -24,6 +41,7 @@ export const AiConfigSchema = z
     }),
     tiers: z.array(TierSchema).min(1),
     bannedPhrases: z.array(z.string().min(1)),
+    scopeGuard: ScopeGuardSchema,
     promptTemplates: z.object({ system: z.string().min(1), context: z.string().min(1) }),
   })
   .refine((c) => c.tiers.some((t) => t.id === c.defaultTierId), {
@@ -33,3 +51,4 @@ export const AiConfigSchema = z
 
 export type AiConfig = z.infer<typeof AiConfigSchema>
 export type AgeTier = AiConfig['tiers'][number]
+export type ScopeGuardConfig = AiConfig['scopeGuard']

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
+import { aiConfig } from '../config'
 import { splitFollowups, type AskDone, type AskMeta, type AskRequest, type ProviderAttempt } from '../shared/ask'
+import { sanitizeUserQuestion } from '../shared/scopeGuard'
 import { readSse } from '../shared/sse'
 
 export type Turn = {
@@ -41,13 +43,15 @@ export const useAskStore = create<AskState>()((set, get) => {
       controller?.abort()
       controller = new AbortController()
       const id = nextId++
-      set({ turns: [...get().turns, { id, question: req.question, bodyId: req.selectedBodyId, raw: '', followups: [], status: 'streaming' }], clientTtftMs: null })
+      const { maskedQuestion } = sanitizeUserQuestion(req.question, aiConfig.scopeGuard)
+      const payload: AskRequest = { ...req, question: maskedQuestion }
+      set({ turns: [...get().turns, { id, question: maskedQuestion, bodyId: req.selectedBodyId, raw: '', followups: [], status: 'streaming' }], clientTtftMs: null })
       const t0 = performance.now()
       try {
         const res = await fetch('/api/ask', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(req),
+          body: JSON.stringify(payload),
           signal: controller.signal,
         })
         if (!res.ok || !res.body) {
