@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { getBody, getCraft, getExoplanet, getStarVantage, landingConfig } from '../../config'
 import { decodeView } from '../../lib/shareState'
-import { DepthCarousel, type DepthCarouselItem } from './DepthCarousel'
+import { FlexCarousel, type FlexCarouselItem } from './FlexCarousel'
 
 export type MomentItem = {
   id: string
@@ -38,32 +38,30 @@ function momentTelemetryBadge(viewHash: string): string {
 }
 
 /**
- * 3D perspective showcase for curated moments powered by React Bits <DepthCarousel />.
+ * Curated moments showcase powered by React Bits <FlexCarousel /> (ogl WebGL2 liquid lens).
  */
 export function FeaturedViewsCarousel({ heading, moments, onOpenView }: FeaturedViewsCarouselProps) {
   const [active, setActive] = useState(0)
-  const dc = landingConfig.depthCarousel
+  const fc = landingConfig.flexCarousel
   const thumbs = landingConfig.momentThumbnails
 
-  const items = useMemo<DepthCarouselItem[]>(
+  const items = useMemo<FlexCarouselItem[]>(
     () =>
       moments.map((m) => ({
-        id: m.id,
-        image: thumbs[m.id] ?? '',
+        src: thumbs[m.id] ?? '',
         alt: m.title,
-        badge: momentTelemetryBadge(m.view),
         title: m.title,
-        blurb: m.blurb,
-        actionLabel: 'Open view →',
+        subtitle: momentTelemetryBadge(m.view),
       })),
     [moments, thumbs],
   )
 
-  if (items.length === 0) return null
+  const currentMoment = moments[active] ?? moments[0]
+  if (items.length === 0 || !currentMoment) return null
 
   return (
     <section aria-labelledby="featured-views-heading" className="border-t border-hairline pt-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h2 id="featured-views-heading" className="font-mono text-micro uppercase text-ink-faint">
             {heading}
@@ -72,33 +70,39 @@ export function FeaturedViewsCarousel({ heading, moments, onOpenView }: Featured
             {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
           </span>
         </div>
-        <span className="font-mono text-[10px] uppercase text-ink-faint">Drag, scroll, or click front card to launch</span>
+        <span className="font-mono text-[10px] uppercase text-ink-faint">Drag or click a side card to center · click centered card to open</span>
       </div>
 
-      <div className="relative h-[430px] w-full sm:h-[450px]">
-        <DepthCarousel
+      <div className="relative h-[430px] w-full sm:h-[470px]">
+        <FlexCarousel
           items={items}
-          cardWidth={dc.cardWidth}
-          cardHeight={dc.cardHeight}
-          radius={dc.radius}
-          tint={dc.tint}
-          depth={dc.depth}
-          spread={dc.spread}
-          tilt={dc.tilt}
-          tiltDirection={dc.tiltDirection}
-          perspective={dc.perspective}
-          visibleCards={dc.visibleCards}
-          falloff={dc.falloff}
-          blur={dc.blur}
-          duration={dc.duration}
-          ease={dc.ease}
-          loop
+          preset={fc.preset}
+          intro={fc.intro}
+          fit={fc.fit}
+          cardHeight={fc.cardHeight}
+          gap={fc.gap}
+          radius={fc.radius}
+          squeeze={fc.squeeze}
+          focusOnClick={fc.focusOnClick}
+          captions={fc.captions}
+          captureWheel={fc.captureWheel}
           onChange={(idx) => setActive(idx)}
-          onActivate={(idx) => {
+          onSelect={(idx) => {
             const m = moments[idx]
             if (m) onOpenView(m.view)
           }}
         />
+      </div>
+
+      <div className="mt-2 flex flex-col items-center gap-3 text-center">
+        <p className="max-w-xl text-xs leading-relaxed text-ink-muted">{currentMoment.blurb}</p>
+        <button
+          type="button"
+          onClick={() => onOpenView(currentMoment.view)}
+          className="cursor-pointer rounded-panel border border-signal/60 bg-signal/15 px-4 py-1.5 font-mono text-micro uppercase text-ink transition-colors hover:border-signal hover:bg-signal/25 focus-visible:outline-1 focus-visible:outline-signal"
+        >
+          Open {currentMoment.title} →
+        </button>
       </div>
     </section>
   )
