@@ -153,15 +153,16 @@ npm run dev             # http://localhost:5173
 
 ### With the AI guide and NASA gallery
 
-Copy `.dev.vars.example` to `.dev.vars`, add your free Groq / Gemini / NASA keys, sign in once with `npx wrangler login` (for the Workers AI binding), and launch Vite + Wrangler with one command:
+Launch everything with one command (or double-click `start.bat` on Windows). It automatically installs
+missing dependencies, copies `.dev.vars.example` to `.dev.vars` if missing, fetches missing core assets,
+builds `dist/`, uses Workers AI when `npx wrangler login` is active (falling back to `dev:api` otherwise),
+and starts `:8788` + `:5173`:
 
 ```powershell
-Copy-Item .dev.vars.example .dev.vars
-npx wrangler login
-node scripts/dev.mjs                           # builds if dist/ is missing, starts :8788 + :5173
+npm start                                      # or `node scripts/dev.mjs`, or double-click `start.bat`
 ```
 
-Optional launcher flags: `--build` (rebuild `dist` first), `--host` (LAN preview), `--no-ai` (skip `--ai` binding), `--no-open`.
+Optional launcher flags: `--build` (rebuild `dist` first), `--host` (LAN preview), `--no-ai` (skip `--ai` binding), `--no-open`. Add your free Groq / Gemini / NASA keys to `.dev.vars` for live AI & NASA gallery responses.
 
 To run the two processes manually:
 
