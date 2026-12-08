@@ -59,4 +59,14 @@ describe('first-person store transitions', () => {
     s().setFov(1e9)
     expect(s().fovDeg).toBe(sceneConfig.optics.maxFovDeg)
   })
+
+  it('toggles the sidebar and keeps open/closed preference when switching bodies', () => {
+    expect(s().sidebarOpen).toBe(true)
+    s().toggleSidebar()
+    expect(s().sidebarOpen).toBe(false)
+    s().select('mars')
+    expect(s().sidebarOpen).toBe(false)
+    s().setSidebarOpen(true)
+    expect(s().sidebarOpen).toBe(true)
+  })
 })

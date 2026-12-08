@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { aiConfig, getBody, registry, rootBody, sceneConfig } from '../config'
+import { COMPACT_QUERY } from '../hooks/useMediaQuery'
 import type { Pov, ScaleJumpLevel, ScaleMode } from '../schemas/scene'
 import { anchorAt, simTimeMs, type SimClock } from '../lib/simClock'
 import { VANTAGE_STAR_TARGET } from '../components/canvas/simContext'
@@ -28,6 +29,7 @@ type SpaceState = SimClock & {
   ageTierId: string
   panel: Panel
   fdeOpen: boolean
+  sidebarOpen: boolean
   /** Rate to restore when un-pausing. */
   resumeRate: number
   vantage: Vantage
@@ -54,6 +56,8 @@ type SpaceState = SimClock & {
   setAgeTier: (id: string) => void
   setPanel: (panel: Panel) => void
   toggleFde: () => void
+  toggleSidebar: () => void
+  setSidebarOpen: (open: boolean) => void
   setTimeRate: (rate: number) => void
   togglePause: () => void
   jumpTo: (ms: number) => void
@@ -88,6 +92,7 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
   ageTierId: aiConfig.defaultTierId,
   panel: null,
   fdeOpen: false,
+  sidebarOpen: typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? !window.matchMedia(COMPACT_QUERY).matches : true,
   vantage: { kind: 'body', id: sceneConfig.vantage.earthId },
   lookTargetId: null,
   fovDeg: optics.eyeFovDeg,
@@ -151,6 +156,8 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
   setAgeTier: (ageTierId) => set({ ageTierId }),
   setPanel: (panel) => set({ panel }),
   toggleFde: () => set({ fdeOpen: !get().fdeOpen }),
+  toggleSidebar: () => set({ sidebarOpen: !get().sidebarOpen }),
+  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   setTimeRate: (rate) => set({ ...anchorAt(simTimeMs(get(), now()), rate, now()), resumeRate: rate === 0 ? get().resumeRate : rate }),
   togglePause: () => {
     const s = get()

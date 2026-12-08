@@ -44,6 +44,10 @@ export function Hud() {
       }
       // Target can be window or document, not only an Element.
       if (e.target instanceof Element && e.target.closest(TYPING_TARGETS)) return
+      if (e.key === '[') {
+        useSpaceStore.getState().toggleSidebar()
+        return
+      }
       // In first person the arrow keys walk (handled by the camera rig).
       if (useSpaceStore.getState().pov === 'vantage') return
       if (e.key === 'ArrowRight') cycle(1)

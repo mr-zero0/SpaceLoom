@@ -1,29 +1,98 @@
-import { useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useCompact } from '../../../hooks/useMediaQuery'
+import { useSpaceStore } from '../../../store/useSpaceStore'
+
+function Chevron({ dir }: { dir: 'left' | 'right' | 'down' }) {
+  const rotate = dir === 'left' ? 'rotate-90' : dir === 'right' ? '-rotate-90' : 'rotate-0'
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className={`panel-sheet-motion h-3.5 w-3.5 shrink-0 ${rotate}`}>
+      <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 /**
- * Side panel on tablets and laptops; on phones a bottom sheet that starts collapsed to one line,
- * so the 3D view keeps the screen until you ask for details.
+ * Collapsible side panel on tablets and laptops; on phones a smooth bottom sheet
+ * starting collapsed so the 3D view keeps the screen until requested.
  */
 export function PanelSheet({ title, children }: { title: string; children: ReactNode }) {
   const compact = useCompact()
-  const [open, setOpen] = useState(false)
-  if (!compact) return <div className="max-h-full overflow-y-auto">{children}</div>
+  const open = useSpaceStore((s) => s.sidebarOpen)
+  const setOpen = useSpaceStore((s) => s.setSidebarOpen)
+  const panelId = useId()
+
+  if (compact) {
+    return (
+      // relative z-10: an open sheet covers the walk pad instead of the pad covering its controls.
+      <div className="pointer-events-auto relative z-10 w-full rounded-panel border border-hairline bg-panel/95">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(!open)}
+          className="flex w-full items-center justify-between px-4 py-3 font-mono text-micro uppercase text-ink"
+        >
+          {title}
+          <span className="inline-flex items-center gap-1.5 text-ink-muted">
+            {open ? 'Hide' : 'Show'}
+            <Chevron dir={open ? 'down' : 'right'} />
+          </span>
+        </button>
+        <div
+          id={panelId}
+          inert={!open}
+          className={`panel-sheet-motion grid ${open ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
+        >
+          <div className="overflow-hidden">
+            <div className="max-h-[45vh] overflow-y-auto border-t border-hairline [&>section]:max-w-none [&>section]:border-0">
+              {children}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    // relative z-10: an open sheet covers the walk pad instead of the pad covering its controls.
-    <div className="pointer-events-auto relative z-10 w-full rounded-panel border border-hairline bg-panel/95">
+    <div className="flex max-h-full items-start">
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-4 py-3 font-mono text-micro uppercase text-ink"
+        aria-controls={panelId}
+        aria-hidden={open}
+        tabIndex={open ? -1 : undefined}
+        onClick={() => setOpen(true)}
+        title={`Show ${title.toLowerCase()} ([)`}
+        className={`panel-sheet-motion flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-panel border border-hairline bg-panel/85 font-mono text-micro uppercase tracking-wider text-ink hover:border-hairline-strong ${
+          open ? 'pointer-events-none max-w-0 -translate-x-2 border-0 px-0 py-0 opacity-0' : 'pointer-events-auto max-w-60 translate-x-0 px-3 py-1.5 opacity-100'
+        }`}
       >
-        {title}
-        <span aria-hidden="true" className="text-ink-muted">
-          {open ? 'Hide' : 'Show'}
-        </span>
+        <span>{title}</span>
+        <Chevron dir="right" />
       </button>
-      {open && <div className="max-h-[45vh] overflow-y-auto border-t border-hairline [&>section]:max-w-none [&>section]:border-0">{children}</div>}
+
+      <div
+        id={panelId}
+        inert={!open}
+        className={`panel-sheet-motion max-h-full ${
+          open ? 'pointer-events-auto max-w-[22rem] translate-x-0 overflow-x-hidden overflow-y-auto opacity-100' : 'pointer-events-none max-w-0 -translate-x-6 overflow-hidden opacity-0'
+        }`}
+      >
+        <div className="relative w-[min(20rem,calc(100vw-3rem))] [&>section]:max-w-none [&>section>h2]:pr-8 [&>section>p:first-of-type]:pr-8">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={`Hide ${title.toLowerCase()}`}
+            title={`Hide ${title.toLowerCase()} ([)`}
+            onClick={() => setOpen(false)}
+            className="pointer-events-auto absolute top-3.5 right-3.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-panel border border-hairline bg-panel/90 text-ink-muted hover:border-hairline-strong hover:text-ink"
+          >
+            <Chevron dir="left" />
+          </button>
+          {children}
+        </div>
+      </div>
     </div>
   )
 }

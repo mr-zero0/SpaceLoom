@@ -42,8 +42,16 @@ body,
 .chroma-grid a:focus-visible img {
   filter: none;
 }
+
+.panel-sheet-motion {
+  transition-property: transform, opacity, max-width, grid-template-rows;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .chroma-grid img {
+  .chroma-grid img,
+  .panel-sheet-motion {
     transition: none;
   }
 }
