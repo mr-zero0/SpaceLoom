@@ -10,7 +10,7 @@ const SCALE_OPTIONS = [
   { value: 'true', label: 'True scale' },
 ] as const satisfies readonly { value: ScaleMode; label: string }[]
 
-export function TopBar() {
+export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
   const scaleMode = useSpaceStore((s) => s.scaleMode)
   const setScaleMode = useSpaceStore((s) => s.setScaleMode)
   const ageTierId = useSpaceStore((s) => s.ageTierId)
@@ -19,7 +19,7 @@ export function TopBar() {
 
   return (
     <header className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-void/40 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 sm:gap-x-4 sm:px-6">
-      <BrandLogo />
+      <BrandLogo onClick={onHome} />
 
       <label className="flex items-center gap-2 font-mono text-micro uppercase text-ink-faint">
         <span className="sr-only sm:not-sr-only">Audience</span>

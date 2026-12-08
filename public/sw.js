@@ -1,6 +1,6 @@
 // UniAtlas service worker: offline textures, star catalog and app shell. Hand-written (see docs/DECISIONS.md).
 // Bump VERSION when cached asset formats change; old caches are deleted on activate.
-const VERSION = 'v4'
+const VERSION = 'v5'
 const STATIC_CACHE = `uniatlas-static-${VERSION}`
 const SHELL_CACHE = `uniatlas-shell-${VERSION}`
 
@@ -24,8 +24,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request
   const url = new URL(req.url)
-  // Never cache API calls (streaming answers, live NASA data) or cross-origin requests.
-  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
+  // Never cache API calls, cross-origin requests, media files, or byte-range video requests.
+  if (
+    req.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/media/') ||
+    req.headers.has('range')
+  )
+    return
 
   if (CACHE_FIRST.some((re) => re.test(url.pathname))) {
     event.respondWith(

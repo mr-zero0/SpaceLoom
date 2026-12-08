@@ -2,7 +2,7 @@
 
 # UniAtlas
 
-**Stand anywhere in the real sky.** UniAtlas is a 3D space explorer that runs in the browser. Land on
+**Atlas of everywhere.** UniAtlas is a 3D space explorer that runs in the browser. Land on
 Mars, ride along with Voyager 1, park beside Betelgeuse or stand on the exoplanet TRAPPIST-1e, and see
 the sky as it would really look from there: planets, stars and spacecraft at their true positions,
 sizes and brightness for any date. An AI guide explains what you see at your reading level, and every

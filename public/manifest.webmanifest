@@ -1,7 +1,7 @@
 {
   "name": "UniAtlas",
   "short_name": "UniAtlas",
-  "description": "A physically accurate 3D Solar System explorer with an age-adaptive AI guide.",
+  "description": "Atlas of everywhere. A physically accurate 3D space explorer with an age-adaptive AI guide.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#06080D",

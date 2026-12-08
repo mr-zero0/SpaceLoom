@@ -11,7 +11,9 @@ import galaxiesJson from '../../config/galaxies.json'
 import momentsJson from '../../config/moments.json'
 import lightEchoesJson from '../../config/light-echoes.json'
 import exoplanetsJson from '../../config/exoplanets.json'
+import landingJson from '../../config/landing-config.json'
 import { ExoplanetsSchema, GalaxiesSchema, LightEchoesSchema, MomentsSchema, SpacecraftConfigSchema, StarVantagesSchema } from '../schemas/explore'
+import { LandingConfigSchema } from '../schemas/landing'
 
 function parseConfig<T extends z.ZodType>(name: string, schema: T, data: unknown): z.infer<T> {
   const result = schema.safeParse(data)
@@ -42,6 +44,7 @@ export const galaxiesConfig = parseConfig('config/galaxies.json', GalaxiesSchema
 export const momentsConfig = parseConfig('config/moments.json', MomentsSchema, momentsJson)
 export const exoplanetsConfig = parseConfig('config/exoplanets.json', ExoplanetsSchema, exoplanetsJson)
 export const lightEchoesConfig = parseConfig('config/light-echoes.json', LightEchoesSchema, lightEchoesJson)
+export const landingConfig = parseConfig('config/landing-config.json', LandingConfigSchema, landingJson)
 
 export const getStarVantage = (id: string) => starVantages.stars.find((s) => s.id === id)
 export const getExoplanet = (id: string) => exoplanetsConfig.planets.find((p) => p.id === id)
@@ -51,3 +54,6 @@ export const getCraft = (id: string) => spacecraftConfig.craft.find((c) => c.id 
 getBody(sceneConfig.camera.initialBodyId)
 getBody(sceneConfig.vantage.earthId)
 getBody(sceneConfig.vantage.earthVantageTargetId)
+for (const id of landingConfig.featuredMomentIds) {
+  if (!momentsConfig.moments.some((m) => m.id === id)) throw new Error(`Landing config references unknown moment "${id}"`)
+}

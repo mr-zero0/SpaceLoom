@@ -26,7 +26,7 @@ const panelFailed = (name: string) => (
 
 const TYPING_TARGETS = 'input, textarea, select, [contenteditable="true"], [role="radiogroup"]'
 
-export function Hud() {
+export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
   const cycle = useSpaceStore((s) => s.cycleSelection)
   const panel = useSpaceStore((s) => s.panel)
   const fdeOpen = useSpaceStore((s) => s.fdeOpen)
@@ -70,7 +70,7 @@ export function Hud() {
 
   return (
     <div className="hud pointer-events-none absolute inset-0 z-hud flex flex-col">
-      <TopBar />
+      <TopBar onHome={onHome} />
       <div className="relative flex min-h-0 flex-1 items-end gap-4 p-3 sm:items-start sm:p-6">
         <TouchWalkPad />
         {pov === 'vantage' && <IdentifyCard />}

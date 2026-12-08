@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kicker": "3D Space Explorer · Real Ephemerides · NASA Telemetry",
+  "tagline": "Atlas of everywhere.",
+  "subtitle": "Stand on Mars, ride along with Voyager 1, park beside Betelgeuse, or walk an exoplanet—every world, star, and spacecraft rendered at its real position, size, and brightness.",
+  "primaryCtaLabel": "Launch Explorer",
+  "secondaryCtaLabel": "Watch Walkthrough",
+  "video": {
+    "src": "/media/walkthrough.mp4",
+    "poster": "/media/walkthrough-poster.jpg",
+    "label": "2 min walkthrough · GPU capture · captioned, no audio",
+    "caption": "Earth live, Mars & Earth through a telescope, tap-to-identify, Earthrise over the Moon, Betelgeuse, TRAPPIST-1e, and the NASA-grounded AI guide."
+  },
+  "stepsHeading": "How it works",
+  "steps": [
+    {
+      "index": "01",
+      "title": "Pick a world or moment",
+      "detail": "Orbit any Solar System body with live NASA fact sheets, or open Explore for curated moments, eclipses, and oppositions."
+    },
+    {
+      "index": "02",
+      "title": "Stand in first person",
+      "detail": "Step onto a surface, park near 8 real stars, or ride a spacecraft. Walk with WASD and zoom from naked eye to 1000× optics."
+    },
+    {
+      "index": "03",
+      "title": "Tap & ask the AI guide",
+      "detail": "Tap anything in the sky for live distance, magnitude, and light-travel time. Every figure in the AI guide is checked against NASA data."
+    }
+  ],
+  "featuredHeading": "Jump straight to a view",
+  "featuredMomentIds": [
+    "mars-blue-sunset",
+    "earthrise",
+    "pale-blue-dot",
+    "betelgeuse"
+  ],
+  "dataCredits": [
+    "astronomy-engine",
+    "NASA NSSDCA Fact Sheets",
+    "JPL Horizons",
+    "HYG v4.1 (24,943 stars)",
+    "NASA Exoplanet Archive",
+    "Solar System Scope (CC BY 4.0)"
+  ]
+}

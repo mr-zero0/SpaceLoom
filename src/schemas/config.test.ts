@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import registryJson from '../../config/celestial-registry.json'
 import sceneJson from '../../config/scene-config.json'
 import aiJson from '../../config/ai-config.json'
+import landingJson from '../../config/landing-config.json'
 import { CelestialRegistrySchema } from './celestial'
 import { SceneConfigSchema } from './scene'
 import { AiConfigSchema } from './ai'
+import { LandingConfigSchema } from './landing'
 
 const clone = <T>(v: T): T => structuredClone(v)
 
@@ -76,5 +78,17 @@ describe('ai config schema', () => {
     const bad = clone(aiJson)
     bad.defaultTierId = 'wizard'
     expect(AiConfigSchema.safeParse(bad).success).toBe(false)
+  })
+})
+
+describe('landing config schema', () => {
+  it('accepts the shipped landing config', () => {
+    expect(LandingConfigSchema.safeParse(landingJson).success).toBe(true)
+  })
+
+  it('rejects an empty steps list', () => {
+    const bad = clone(landingJson)
+    bad.steps = []
+    expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
   })
 })

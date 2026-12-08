@@ -1,10 +1,16 @@
+type BrandLogoProps = {
+  onClick?: (() => void) | undefined
+  labelAsSpan?: boolean
+}
+
 /**
  * Animated vector emblem + custom geometric wordmark for UniAtlas.
  * Orbital motion and light sweep are pure CSS and pause cleanly under `prefers-reduced-motion: reduce`.
  */
-export function BrandLogo() {
-  return (
-    <div className="uniatlas-brand group mr-auto flex items-center gap-2.5 select-none">
+export function BrandLogo({ onClick, labelAsSpan = false }: BrandLogoProps = {}) {
+  const cls = 'uniatlas-brand group mr-auto flex items-center gap-2.5 select-none'
+  const inner = (
+    <>
       <svg viewBox="0 0 156 32" fill="none" aria-hidden="true" className="h-7 w-auto shrink-0 overflow-visible">
         <defs>
           <g id="uniatlas-letters" strokeWidth="2.05" strokeLinecap="round" strokeLinejoin="round">
@@ -107,7 +113,21 @@ export function BrandLogo() {
         <circle cx="74.8" cy="16" r="1.45" fill="#F5C26B" className="uniatlas-pip" />
         <line x1="80.5" y1="25.5" x2="145" y2="25.5" stroke="#8AB8FF" strokeOpacity="0.25" strokeWidth="0.9" />
       </svg>
-      <h1 className="sr-only">UniAtlas</h1>
-    </div>
+      {labelAsSpan ? <span className="sr-only">UniAtlas</span> : <h1 className="sr-only">UniAtlas</h1>}
+    </>
   )
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label="UniAtlas home"
+        title="Back to overview"
+        className={`${cls} cursor-pointer rounded-panel focus-visible:outline-1 focus-visible:outline-signal`}
+      >
+        {inner}
+      </button>
+    )
+  }
+  return <div className={cls}>{inner}</div>
 }
