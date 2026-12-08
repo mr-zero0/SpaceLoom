@@ -267,11 +267,18 @@ Clips are kept in `.cache/walkthrough/`. Set `GUIDE_CUT_S` (seconds) to end the 
 
 ## Deploy (free tier)
 
-Live deployment: [https://sideradeck.pages.dev](https://sideradeck.pages.dev) (`develop` branch).
+Live deployment: [https://sideradeck.pages.dev](https://sideradeck.pages.dev) (`main` branch).
+
+Pushes to `main` automatically run `typecheck`, `lint`, `test`, `evals`, `data:textures`, and
+`build`, then deploy via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) (pull requests
+targeting `main` deploy preview URLs). Add `CLOUDFLARE_API_TOKEN` (`Account -> Cloudflare Pages: Edit`)
+and `CLOUDFLARE_ACCOUNT_ID` under GitHub repository **Settings -> Secrets and variables -> Actions**.
+
+Manual setup and CLI deploy:
 
 ```powershell
 npx wrangler login
-npx wrangler pages project create sideradeck --production-branch develop
+npx wrangler pages project create sideradeck --production-branch main
 npx wrangler pages secret put GROQ_API_KEY
 npx wrangler pages secret put GEMINI_API_KEY
 npx wrangler pages secret put NASA_API_KEY
@@ -310,6 +317,7 @@ Decisions and deviations from `SPEC.md` are logged in `docs/DECISIONS.md`.
 | `src/shared/` | Code used by both browser and server: grounding check, identify facts, SSE, failover |
 | `functions/` | Cloudflare Pages Functions: `/api/ask` and the NASA proxy |
 | `evals/` | Python eval harness: dataset, readability and grounding checks, report |
+| `.github/workflows/` | CI verification gates and Cloudflare Pages auto-deploy on push to `main` |
 | `config/` | All Zod-validated configuration |
 
 ## Data and attribution

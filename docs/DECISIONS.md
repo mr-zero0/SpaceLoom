@@ -52,6 +52,7 @@ Each entry records what changed from the spec and why. Update this file whenever
 | Tier grade bands 1-3 / 4-7 / 8-12 / college | 0-3.5 / 3-7.5 / 7-12.5 / 11-20 | Flesch-Kincaid is noisy on 3-sentence answers; half-grade overlaps stop correct answers flapping between pass and fail. |
 | Grounding parser normalization | Strips `On/Aboard/Near` observer prefixes, normalizes Unicode superscripts/exponents/braces/spaces, unit exponents (`m/s^2`, `s^-1`), chemical formulas (`CO2`, `H2O`, etc.), and mission name separators (`src/shared/grounding.ts`, `evals/checks.py`) | Eliminates false ungrounded-number alerts on valid scientific notation, chemical formulas, and spaced spacecraft/mission names. |
 | Trap refusal grade floor | `trap-*` questions exempt from the Flesch-Kincaid minimum-grade floor (`evals/checks.py`) | Honest short refusals naturally score below the tier FK floor while still being checked against the tier ceiling, grounding, slop, and sentence length. |
+| GitHub auto-deploy | `.github/workflows/deploy.yml` runs checks, `pytest` / `--static` evals, cached `data:textures`, and `wrangler pages deploy` targeting `main` | Preserves the existing `sideradeck` Direct Upload project, encrypted runtime secrets, and `[ai]` binding while keeping `main` and production automatically in sync. |
 
 ## Feature: first-person views, telescope, stars, spacecraft, galaxies
 

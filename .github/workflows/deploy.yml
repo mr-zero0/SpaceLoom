@@ -1,0 +1,110 @@
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: evals/requirements.txt
+
+      - name: Install eval dependencies
+        run: python -m pip install -r evals/requirements.txt
+
+      - name: Run eval harness tests
+        run: python -m pytest evals -q
+
+      - name: Run static overview eval gate
+        run: python evals/run_evals.py --static --out "$RUNNER_TEMP/static-report.md"
+
+      - name: Cache hires zoom textures
+        uses: actions/cache@v4
+        with:
+          path: public/textures/hires
+          key: hires-textures-${{ hashFiles('config/celestial-registry.json', 'scripts/fetch-textures.mjs') }}
+
+      - name: Fetch hires zoom textures
+        run: npm run data:textures
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Sync Pages production branch to main
+        if: |
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID in repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          PROJECT=$(python -c "import tomllib; print(tomllib.load(open('wrangler.toml', 'rb'))['name'])")
+          resp=$(curl -sS -w "\n%{http_code}" -X PATCH \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PROJECT}" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d '{"production_branch":"main"}')
+          code=$(printf '%s' "$resp" | tail -n1)
+          body=$(printf '%s' "$resp" | sed '$d')
+          if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+            echo "::error::Failed to update Cloudflare Pages production_branch to main (HTTP $code): $body"
+            exit 1
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID in repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          DEPLOY_BRANCH="${{ github.head_ref || github.ref_name }}"
+          DEPLOY_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          npx wrangler pages deploy \
+            --branch="$DEPLOY_BRANCH" \
+            --commit-hash="$DEPLOY_SHA" \
+            --commit-dirty=false
