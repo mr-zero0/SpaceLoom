@@ -1,4 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <style>
+      @keyframes ua-spin { to { transform: rotate(360deg); } }
+      @keyframes ua-counter { to { transform: rotate(-360deg); } }
+      .ua-orbit { transform-origin: 0 0; animation: ua-spin 6s linear infinite; }
+      .ua-counter { transform-origin: 0 0; animation: ua-counter 6s linear infinite; }
+      @media (prefers-reduced-motion: reduce) { .ua-orbit, .ua-counter { animation: none; } }
+    </style>
+    <clipPath id="ua-back">
+      <rect x="-32" y="-32" width="64" height="32" />
+    </clipPath>
+    <clipPath id="ua-front">
+      <rect x="-32" y="0" width="64" height="32" />
+    </clipPath>
+  </defs>
+
   <rect width="64" height="64" rx="14" fill="#06080D" />
   <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5" />
 
@@ -10,25 +26,51 @@
     <line x1="51.5" y1="32" x2="55" y2="32" />
   </g>
 
-  <!-- Celestial sphere + meridian + back orbit arc -->
+  <!-- Celestial sphere + meridian -->
   <circle cx="32" cy="32" r="17.5" stroke="#E8EEF8" stroke-opacity="0.9" stroke-width="2" />
   <ellipse cx="32" cy="32" rx="8.2" ry="17.5" stroke="#8AB8FF" stroke-opacity="0.45" stroke-width="1.5" />
   <line x1="14.5" y1="32" x2="49.5" y2="32" stroke="#8AB8FF" stroke-opacity="0.28" stroke-width="1.2" />
 
-  <g transform="rotate(-26 32 32)">
-    <path d="M 9 32 A 23 8 0 0 1 55 32" stroke="#8AB8FF" stroke-opacity="0.38" stroke-width="1.8" />
+  <!-- Back orbit half -->
+  <g transform="translate(32 32) rotate(-26)">
+    <path d="M -23 0 A 23 8 0 0 1 23 0" stroke="#8AB8FF" stroke-opacity="0.38" stroke-width="1.8" />
+    <g clip-path="url(#ua-back)">
+      <g transform="scale(1 0.347826)">
+        <g class="ua-orbit">
+          <g transform="translate(23 0)">
+            <g class="ua-counter">
+              <g transform="scale(1 2.875)">
+                <circle cx="0" cy="0" r="3.1" fill="#6F9FE8" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
   </g>
 
   <!-- Solar core -->
   <circle cx="32" cy="32" r="4.8" fill="#F5C26B" />
   <circle cx="32" cy="32" r="2.1" fill="#FFE8B8" />
 
-  <!-- Front orbital sweep: butt-capped interior mask avoids vertex notches -->
-  <g transform="rotate(-26 32 32)">
-    <path d="M 52.8 35.5 A 23 8 0 0 1 11.2 35.5" stroke="#06080D" stroke-width="4.4" stroke-linecap="butt" />
-    <path d="M 55 32 A 23 8 0 0 1 9 32" stroke="#8AB8FF" stroke-width="2.2" stroke-linecap="round" />
-    <circle cx="54.65" cy="33.39" r="4.6" fill="#06080D" />
-    <circle cx="54.65" cy="33.39" r="3.1" fill="#8AB8FF" />
-    <circle cx="53.85" cy="32.55" r="1" fill="#E8EEF8" />
+  <!-- Front orbit sweep + orbiting planet -->
+  <g transform="translate(32 32) rotate(-26)">
+    <path d="M 20.8 3.42 A 23 8 0 0 1 -20.8 3.42" stroke="#06080D" stroke-width="4.4" stroke-linecap="butt" />
+    <path d="M 23 0 A 23 8 0 0 1 -23 0" stroke="#8AB8FF" stroke-width="2.2" stroke-linecap="round" />
+    <g clip-path="url(#ua-front)">
+      <g transform="scale(1 0.347826)">
+        <g class="ua-orbit">
+          <g transform="translate(23 0)">
+            <g class="ua-counter">
+              <g transform="scale(1 2.875)">
+                <circle cx="0" cy="0" r="4.6" fill="#06080D" />
+                <circle cx="0" cy="0" r="3.1" fill="#8AB8FF" />
+                <circle cx="-0.8" cy="-0.84" r="1" fill="#E8EEF8" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
   </g>
 </svg>
