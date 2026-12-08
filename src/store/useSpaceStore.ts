@@ -76,7 +76,7 @@ export const hasSurfacePov = (id: string): boolean => getBody(id).kind !== 'star
 export const clampFov = (deg: number) => Math.min(optics.maxFovDeg, Math.max(optics.minFovDeg, deg))
 export const hasDebugParam = (search: string): boolean => new URLSearchParams(search).get('debug') === '1'
 
-const TIER_STORAGE_KEY = 'skyloom.ageTierId'
+const TIER_STORAGE_KEY = 'spaceloom.ageTierId'
 function readStoredTier(): string {
   try {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem(TIER_STORAGE_KEY) : null

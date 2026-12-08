@@ -1,7 +1,7 @@
 {
-  "name": "Skyloom",
-  "short_name": "Skyloom",
-  "description": "Atlas of everywhere. A physically accurate 3D space explorer with an age-adaptive AI guide.",
+  "name": "SpaceLoom",
+  "short_name": "SpaceLoom",
+  "description": "See the cosmos from another world. A physically accurate 3D space explorer with an age-adaptive AI guide.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#06080D",

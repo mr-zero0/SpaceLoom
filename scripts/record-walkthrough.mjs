@@ -171,7 +171,7 @@ const scenes = {
     await setHash(page, 'v=orbital&b=earth&r=1')
     await sleep(2500)
     await capture(page, 'intro', async () => {
-      await card(page, 'Skyloom', 'Atlas of everywhere. Stand anywhere in the real sky—planets, stars, spacecraft and exoplanets at their true positions, sizes and brightness.')
+      await card(page, 'SpaceLoom', 'See the cosmos from another world. Stand anywhere in the real sky—planets, stars, spacecraft and exoplanets at their true positions, sizes and brightness.')
       await sleep(4200)
       await card(page)
       await sleep(700)
@@ -349,7 +349,7 @@ const scenes = {
     await capture(page, 'outro', async () => {
       await cap(page)
       await sleep(1500)
-      await card(page, 'Skyloom', 'Works on phones, tablets and laptops. Free to run: every service is on a free tier.', 'React Three Fiber · TypeScript · Zod configs · Cloudflare Pages Functions · NASA, JPL and HYG data')
+      await card(page, 'SpaceLoom', 'Works on phones, tablets and laptops. Free to run: every service is on a free tier.', 'React Three Fiber · TypeScript · Zod configs · Cloudflare Pages Functions · NASA, JPL and HYG data')
       await sleep(5500)
     })
   },

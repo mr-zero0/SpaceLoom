@@ -49,19 +49,19 @@ body,
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes skyloom-spin {
+@keyframes spaceloom-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes skyloom-counter-spin {
+@keyframes spaceloom-counter-spin {
   to {
     transform: rotate(-360deg);
   }
 }
 
-@keyframes skyloom-reticle-breathe {
+@keyframes spaceloom-reticle-breathe {
   0%,
   100% {
     opacity: 0.45;
@@ -71,7 +71,7 @@ body,
   }
 }
 
-@keyframes skyloom-wordmark-sweep {
+@keyframes spaceloom-wordmark-sweep {
   0% {
     transform: translateX(-8px);
     opacity: 0;
@@ -80,40 +80,40 @@ body,
     opacity: 1;
   }
   42% {
-    transform: translateX(142px);
+    transform: translateX(168px);
     opacity: 1;
   }
   48%,
   100% {
-    transform: translateX(142px);
+    transform: translateX(168px);
     opacity: 0;
   }
 }
 
-.skyloom-orbit-spin {
+.spaceloom-orbit-spin {
   transform-box: view-box;
   transform-origin: 0 0;
-  animation: skyloom-spin 5.5s linear infinite;
+  animation: spaceloom-spin 5.5s linear infinite;
 }
 
-.skyloom-orbit-counter {
+.spaceloom-orbit-counter {
   transform-box: view-box;
   transform-origin: 0 0;
-  animation: skyloom-counter-spin 5.5s linear infinite;
+  animation: spaceloom-counter-spin 5.5s linear infinite;
 }
 
-.skyloom-brand:hover .skyloom-orbit-spin,
-.skyloom-brand:hover .skyloom-orbit-counter {
+.spaceloom-brand:hover .spaceloom-orbit-spin,
+.spaceloom-brand:hover .spaceloom-orbit-counter {
   animation-duration: 2.2s;
 }
 
-.skyloom-sweep-rect {
-  animation: skyloom-wordmark-sweep 6s ease-in-out infinite;
+.spaceloom-sweep-rect {
+  animation: spaceloom-wordmark-sweep 6s ease-in-out infinite;
 }
 
-.skyloom-reticle,
-.skyloom-pip {
-  animation: skyloom-reticle-breathe 3.6s ease-in-out infinite;
+.spaceloom-reticle,
+.spaceloom-pip {
+  animation: spaceloom-reticle-breathe 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,14 +121,14 @@ body,
   .panel-sheet-motion {
     transition: none;
   }
-  .skyloom-orbit-spin,
-  .skyloom-orbit-counter,
-  .skyloom-reticle,
-  .skyloom-pip,
-  .skyloom-sweep-rect {
+  .spaceloom-orbit-spin,
+  .spaceloom-orbit-counter,
+  .spaceloom-reticle,
+  .spaceloom-pip,
+  .spaceloom-sweep-rect {
     animation: none;
   }
-  .skyloom-sweep-layer {
+  .spaceloom-sweep-layer {
     display: none;
   }
 }

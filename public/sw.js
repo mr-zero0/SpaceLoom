@@ -1,8 +1,8 @@
-// Skyloom service worker: offline textures, star catalog and app shell. Hand-written (see docs/DECISIONS.md).
+// SpaceLoom service worker: offline textures, star catalog and app shell. Hand-written (see docs/DECISIONS.md).
 // Bump VERSION when cached asset formats change; old caches are deleted on activate.
-const VERSION = 'v6'
-const STATIC_CACHE = `skyloom-static-${VERSION}`
-const SHELL_CACHE = `skyloom-shell-${VERSION}`
+const VERSION = 'v7'
+const STATIC_CACHE = `spaceloom-static-${VERSION}`
+const SHELL_CACHE = `spaceloom-shell-${VERSION}`
 
 // Immutable, large, slow to re-download: cache-first.
 const CACHE_FIRST = [/^\/textures\//, /^\/data\//, /^\/models\//, /^\/assets\//]

@@ -9,7 +9,7 @@ if errorlevel 1 (
 node scripts/dev.mjs %*
 if errorlevel 1 (
   echo.
-  echo Skyloom exited with an error.
+  echo SpaceLoom exited with an error.
   pause
   exit /b 1
 )

@@ -90,14 +90,14 @@ describe('POST /api/ask', () => {
   })
 
   it('lets an eval run disable providers or bypass cache only when EVAL_MODE=1', async () => {
-    const { events } = await call(ask, { 'x-skyloom-disable-providers': 'gemini' })
+    const { events } = await call(ask, { 'x-spaceloom-disable-providers': 'gemini' })
     expect(events.at(-1)?.event).toBe('error')
 
     await call(ask)
-    const bypassed = await call(ask, { 'x-skyloom-bypass-cache': '1' })
+    const bypassed = await call(ask, { 'x-spaceloom-bypass-cache': '1' })
     expect((bypassed.events[0]?.data as { cache: string }).cache).toBe('miss')
 
-    const prod = await call(ask, { 'x-skyloom-bypass-cache': '1' }, { ...env, EVAL_MODE: '0' })
+    const prod = await call(ask, { 'x-spaceloom-bypass-cache': '1' }, { ...env, EVAL_MODE: '0' })
     expect((prod.events[0]?.data as { cache: string }).cache).toBe('hit')
   })
 
