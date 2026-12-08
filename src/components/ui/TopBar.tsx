@@ -1,14 +1,9 @@
-import { aiConfig } from '../../config'
+import { aiConfig, getAudienceProfile } from '../../config'
 import type { ScaleMode } from '../../schemas/scene'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
 import { Segmented } from './primitives/Segmented'
 import { ShareActions } from './ShareActions'
-
-const SCALE_OPTIONS = [
-  { value: 'navigable', label: 'Navigable' },
-  { value: 'true', label: 'True scale' },
-] as const satisfies readonly { value: ScaleMode; label: string }[]
 
 export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
   const scaleMode = useSpaceStore((s) => s.scaleMode)
@@ -16,6 +11,11 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
   const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setAgeTier = useSpaceStore((s) => s.setAgeTier)
   const firstPerson = useSpaceStore((s) => s.pov === 'vantage')
+  const profile = getAudienceProfile(ageTierId)
+  const scaleOptions: readonly { value: ScaleMode; label: string }[] = [
+    { value: 'navigable', label: profile.controls.scaleLabels.navigable },
+    { value: 'true', label: profile.controls.scaleLabels.true },
+  ]
 
   return (
     <header className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-void/40 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 sm:gap-x-4 sm:px-6">
@@ -39,7 +39,11 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
       <Segmented
         label="Scale mode"
         value={scaleMode}
-        options={SCALE_OPTIONS.map((o) => (firstPerson ? { ...o, disabled: o.value !== 'true', title: 'First person is always true scale' } : o))}
+        options={scaleOptions.map((o) =>
+          firstPerson
+            ? { ...o, disabled: o.value !== 'true', title: 'First person is always true scale' }
+            : { ...o, title: profile.controls.scaleTitle[o.value] },
+        )}
         onChange={setScaleMode}
       />
 

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
+import { getAudienceProfile } from '../../config'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { BottomDock } from './BottomDock'
@@ -32,7 +33,9 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
   const fdeOpen = useSpaceStore((s) => s.fdeOpen)
   const pov = useSpaceStore((s) => s.pov)
   const craftFocusId = useSpaceStore((s) => s.craftFocusId)
+  const ageTierId = useSpaceStore((s) => s.ageTierId)
   const compact = useCompact()
+  const panelTitles = getAudienceProfile(ageTierId).controls.panelTitles
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -77,7 +80,7 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
         {/* On phones the guide drawer takes the space; the details sheet steps aside. */}
         {!(compact && (panel === 'guide' || panel === 'explore')) && (
           <ErrorBoundary label="telemetry" fallback={panelFailed('Telemetry')}>
-            <PanelSheet title={pov === 'vantage' ? 'First person controls' : craftFocusId ? 'Spacecraft' : 'Details'}>
+            <PanelSheet title={pov === 'vantage' ? panelTitles.vantage : craftFocusId ? panelTitles.craft : panelTitles.telemetry}>
               {pov === 'vantage' ? <VantagePanel /> : craftFocusId ? <CraftPanel id={craftFocusId} /> : <TelemetryPanel />}
             </PanelSheet>
           </ErrorBoundary>

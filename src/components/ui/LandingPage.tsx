@@ -1,4 +1,5 @@
-import { landingConfig, momentsConfig } from '../../config'
+import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
+import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
 import { SpotlightCard } from './primitives/SpotlightCard'
 
@@ -9,6 +10,9 @@ type LandingPageProps = {
 
 /** Minimalistic observatory overview shown at `/` before launching the 3D WebGL scene. */
 export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
+  const ageTierId = useSpaceStore((s) => s.ageTierId)
+  const setAgeTier = useSpaceStore((s) => s.setAgeTier)
+  const activeProfile = getAudienceProfile(ageTierId)
   const featuredMoments = landingConfig.featuredMomentIds
     .map((id) => momentsConfig.moments.find((m) => m.id === id))
     .filter((m): m is NonNullable<typeof m> => Boolean(m))
@@ -54,6 +58,28 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
               >
                 {landingConfig.secondaryCtaLabel}
               </a>
+            </div>
+            <div className="rounded-panel border border-hairline bg-panel/70 p-3">
+              <p className="font-mono text-micro uppercase text-ink-faint">{audienceUiConfig.landingHeading}</p>
+              <div role="radiogroup" aria-label="Audience level" className="mt-2 flex flex-wrap gap-1.5">
+                {aiConfig.tiers.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={ageTierId === t.id}
+                    onClick={() => setAgeTier(t.id)}
+                    className={`cursor-pointer rounded-panel border px-2.5 py-1 font-mono text-micro uppercase ${
+                      ageTierId === t.id
+                        ? 'border-signal bg-signal/15 text-ink'
+                        : 'border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink'
+                    }`}
+                  >
+                    {t.label} · {t.ages}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-ink-muted">{activeProfile.summary}</p>
             </div>
           </div>
 

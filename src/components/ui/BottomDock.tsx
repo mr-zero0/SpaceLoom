@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { registry } from '../../config'
+import { getAudienceProfile, registry } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
 import type { Pov, ScaleJumpLevel } from '../../schemas/scene'
 import { useSpaceStore } from '../../store/useSpaceStore'
@@ -85,24 +85,31 @@ function DockButton({
 export function BottomDock() {
   const pov = useSpaceStore((s) => s.pov)
   const level = useSpaceStore((s) => s.scaleJumpLevel)
+  const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setPov = useSpaceStore((s) => s.setPov)
   const setLevel = useSpaceStore((s) => s.setScaleJumpLevel)
   const panel = useSpaceStore((s) => s.panel)
   const setPanel = useSpaceStore((s) => s.setPanel)
   const compact = useCompact()
   const [timeOpen, setTimeOpen] = useState(false)
+  const profile = getAudienceProfile(ageTierId)
+  const { povLabels, scaleLevelLabels, dockLabels } = profile.controls
   const povOptions = [
-    { value: 'orbital', label: compact ? 'Orbit' : 'Orbital' },
-    { value: 'vantage', label: 'First person' },
-    { value: 'scaleJump', label: compact ? 'Scale' : 'Scale jump' },
+    { value: 'orbital', label: compact && povLabels.orbital === 'Orbital' ? 'Orbit' : povLabels.orbital },
+    { value: 'vantage', label: povLabels.vantage },
+    { value: 'scaleJump', label: compact && povLabels.scaleJump === 'Scale jump' ? 'Scale' : povLabels.scaleJump },
   ] as const satisfies readonly { value: Pov; label: string }[]
+  const levelOptions = LEVELS.map((l) => ({
+    value: l.value,
+    label: scaleLevelLabels[l.value],
+  }))
 
   return (
     <div className="pointer-events-auto border-t border-hairline bg-void/70 pb-[env(safe-area-inset-bottom)]">
       <BodyBar />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline px-3 py-2 sm:px-6" role="toolbar" aria-label="View controls">
         <Segmented label="Camera point of view" value={pov} options={povOptions} onChange={setPov} />
-        {pov === 'scaleJump' && <Segmented label="Scale level" value={level} options={LEVELS} onChange={setLevel} />}
+        {pov === 'scaleJump' && <Segmented label="Scale level" value={level} options={levelOptions} onChange={setLevel} />}
         {/* Phones: time controls fold into one button to keep the dock to two rows. */}
         {compact ? (
           <DockButton pressed={timeOpen} onClick={() => setTimeOpen(!timeOpen)}>
@@ -113,16 +120,16 @@ export function BottomDock() {
         )}
         <div className="ml-auto flex gap-2">
           <DockButton pressed={panel === 'explore'} onClick={() => setPanel(panel === 'explore' ? null : 'explore')}>
-            Explore
+            {dockLabels.explore}
           </DockButton>
           <DockButton pressed={panel === 'gallery'} onClick={() => setPanel(panel === 'gallery' ? null : 'gallery')}>
-            {compact ? 'Gallery' : 'Mission gallery'}
+            {compact ? dockLabels.galleryCompact : dockLabels.gallery}
           </DockButton>
           <DockButton
             pressed={panel === 'guide'}
             onClick={() => setPanel(panel === 'guide' ? null : 'guide')}
             ariaLabel="AI guide"
-            title="AI guide"
+            title={dockLabels.guideTitle}
             className="flex items-center justify-center px-2.5 text-ink hover:border-signal/60 hover:text-signal aria-pressed:border-signal aria-pressed:bg-signal/15 aria-pressed:text-signal"
           >
             <ChatIcon />

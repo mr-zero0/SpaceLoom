@@ -76,6 +76,24 @@ export const hasSurfacePov = (id: string): boolean => getBody(id).kind !== 'star
 export const clampFov = (deg: number) => Math.min(optics.maxFovDeg, Math.max(optics.minFovDeg, deg))
 export const hasDebugParam = (search: string): boolean => new URLSearchParams(search).get('debug') === '1'
 
+const TIER_STORAGE_KEY = 'uniatlas.ageTierId'
+function readStoredTier(): string {
+  try {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem(TIER_STORAGE_KEY) : null
+    if (saved && aiConfig.tiers.some((t) => t.id === saved)) return saved
+  } catch {
+    // Private browsing or non-DOM test environment.
+  }
+  return aiConfig.defaultTierId
+}
+function writeStoredTier(id: string) {
+  try {
+    if (typeof window !== 'undefined') window.localStorage.setItem(TIER_STORAGE_KEY, id)
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
+}
+
 export function defaultLookTarget(v: Vantage): string {
   if (v.kind === 'star') return rootBody.id
   if (v.kind === 'exoplanet') return VANTAGE_STAR_TARGET
@@ -90,7 +108,7 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
   scaleMode: 'navigable',
   pov: 'orbital',
   scaleJumpLevel: 'planetary',
-  ageTierId: aiConfig.defaultTierId,
+  ageTierId: readStoredTier(),
   panel: null,
   fdeOpen: typeof window !== 'undefined' ? hasDebugParam(window.location.search) : false,
   sidebarOpen: typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? !window.matchMedia(COMPACT_QUERY).matches : true,
@@ -154,7 +172,10 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
     set({ pov: 'scaleJump', scaleJumpLevel, galaxyFocusId: null, craftFocusId: null })
   },
   setGalaxyFocus: (galaxyFocusId) => set({ galaxyFocusId }),
-  setAgeTier: (ageTierId) => set({ ageTierId }),
+  setAgeTier: (ageTierId) => {
+    writeStoredTier(ageTierId)
+    set({ ageTierId })
+  },
   setPanel: (panel) => set({ panel }),
   toggleFde: () => set({ fdeOpen: !get().fdeOpen }),
   toggleSidebar: () => set({ sidebarOpen: !get().sidebarOpen }),

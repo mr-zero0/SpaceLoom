@@ -3,10 +3,12 @@ import registryJson from '../../config/celestial-registry.json'
 import sceneJson from '../../config/scene-config.json'
 import aiJson from '../../config/ai-config.json'
 import landingJson from '../../config/landing-config.json'
+import audienceUiJson from '../../config/audience-ui.json'
 import { CelestialRegistrySchema } from './celestial'
 import { SceneConfigSchema } from './scene'
 import { AiConfigSchema } from './ai'
 import { LandingConfigSchema } from './landing'
+import { AudienceUiConfigSchema } from './audienceUi'
 
 const clone = <T>(v: T): T => structuredClone(v)
 
@@ -90,5 +92,16 @@ describe('landing config schema', () => {
     const bad = clone(landingJson)
     bad.steps = []
     expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
+  })
+})
+
+describe('audience ui config schema', () => {
+  it('accepts the shipped audience ui config', () => {
+    expect(AudienceUiConfigSchema.safeParse(audienceUiJson).success).toBe(true)
+  })
+
+  it('covers every tier declared in ai-config.json', () => {
+    const ids = new Set(audienceUiJson.profiles.map((p) => p.id))
+    for (const tier of aiJson.tiers) expect(ids.has(tier.id)).toBe(true)
   })
 })

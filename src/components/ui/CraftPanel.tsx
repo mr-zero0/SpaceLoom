@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { KM_PER_AU } from 'astronomy-engine'
-import { getCraft, sceneConfig, spacecraftConfig } from '../../config'
+import { getAudienceProfile, getCraft, sceneConfig, spacecraftConfig } from '../../config'
 import { usePolled } from '../../hooks/usePolled'
-import { formatDistance, formatDuration } from '../../lib/format'
+import { formatAudienceDistance } from '../../lib/audience'
+import { formatDuration } from '../../lib/format'
 import { helioEclAu } from '../../lib/observer'
 import { useCraftStore } from '../../store/useCraftStore'
 import { craftKey, simDateNow, useSpaceStore } from '../../store/useSpaceStore'
@@ -14,11 +15,13 @@ const dist = (a: number[], b: number[]) => Math.hypot((a[0] ?? 0) - (b[0] ?? 0),
 /** Outside view of a spacecraft: where it is now and a way back aboard. */
 export function CraftPanel({ id }: { id: string }) {
   const craft = getCraft(id)
+  const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setVantage = useSpaceStore((s) => s.setVantage)
   const tracks = useCraftStore((s) => s.tracks)
   const load = useCraftStore((s) => s.load)
   useEffect(() => void load(), [load])
 
+  const profile = getAudienceProfile(ageTierId)
   const live = usePolled(() => {
     const date = simDateNow()
     const p = helioEclAu(craftKey(id), date, tracks)
@@ -29,12 +32,12 @@ export function CraftPanel({ id }: { id: string }) {
   if (!craft) return null
   const rows: [string, string][] = live
     ? [
-        ['From Sun', formatDistance(live.fromSunKm)],
-        ['From Earth', formatDistance(live.fromEarthKm)],
-        ['Signal time to Earth', formatDuration(live.fromEarthKm / LIGHT_KM_PER_S)],
-        ['Launched', craft.launched],
+        [profile.telemetry.fromSun, formatAudienceDistance(live.fromSunKm, profile.units.distanceMode)],
+        [profile.telemetry.fromEarth, formatAudienceDistance(live.fromEarthKm, profile.units.distanceMode)],
+        [profile.vantage.signalTimeLabel, formatDuration(live.fromEarthKm / LIGHT_KM_PER_S)],
+        [profile.identify.launched, craft.launched],
       ]
-    : [['Launched', craft.launched]]
+    : [[profile.identify.launched, craft.launched]]
 
   return (
     <SpotlightCard aria-labelledby="craft-title" className="pointer-events-auto w-full max-w-76 p-4">
@@ -52,7 +55,7 @@ export function CraftPanel({ id }: { id: string }) {
         ))}
       </dl>
       <button type="button" disabled={!live} onClick={() => setVantage({ kind: 'craft', id })} className="hud-button mt-3 w-full text-xs disabled:opacity-40">
-        Ride along (first person)
+        {profile.vantage.craftRideCta}
       </button>
       <p className="mt-3 border-t border-hairline pt-2 text-[10px] leading-4 text-ink-faint">
         {craft.model

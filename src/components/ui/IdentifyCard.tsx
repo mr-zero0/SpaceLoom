@@ -1,7 +1,15 @@
 import { useMemo } from 'react'
-import { rootBody } from '../../config'
+import { getAudienceProfile, rootBody } from '../../config'
 import { usePolled } from '../../hooks/usePolled'
-import { fmt1, formatDuration } from '../../lib/format'
+import {
+  formatAudienceAngle,
+  formatAudienceAu,
+  formatAudienceBrightness,
+  formatAudienceDistance,
+  formatAudienceKelvin,
+} from '../../lib/audience'
+import { formatDuration } from '../../lib/format'
+import type { AudienceProfile } from '../../schemas/audienceUi'
 import { identifyFacts, type IdentifyRequest } from '../../shared/identify'
 import { useAskStore } from '../../store/useAskStore'
 import { useCraftStore } from '../../store/useCraftStore'
@@ -11,33 +19,38 @@ import { LightEchoLine } from './LightEchoLine'
 
 const n = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 })
 
-/** Facts first, in plain units, from the same code the server uses to ground the AI answer. */
-function rows(f: Record<string, number | string>): [string, string][] {
+/** Facts first, in audience-adapted units, from the same code the server uses to ground the AI answer. */
+function rows(f: Record<string, number | string>, profile: AudienceProfile): [string, string][] {
+  const { identify: lb, units } = profile
   const out: [string, string][] = []
-  if (typeof f.distance_km === 'number') out.push(['Distance', `${n.format(f.distance_km)} km`])
-  if (typeof f.distance_au === 'number') out.push(['Distance', `${n.format(f.distance_au)} AU`])
-  if (typeof f.distance_light_years === 'number') out.push(['Distance', `${n.format(f.distance_light_years)} light-years`])
-  if (typeof f.light_time_seconds === 'number') out.push(['Light travel time', formatDuration(f.light_time_seconds)])
-  if (typeof f.light_time_minutes === 'number') out.push(['Light travel time', formatDuration(f.light_time_minutes * 60)])
-  if (typeof f.light_time_hours === 'number') out.push(['Light travel time', formatDuration(f.light_time_hours * 3600)])
-  if (typeof f.light_time_years === 'number') out.push(['Light left it', `${n.format(f.light_time_years)} years ago`])
-  if (typeof f.apparent_magnitude === 'number') out.push(['Brightness from here', `mag ${fmt1(f.apparent_magnitude)}`])
-  if (typeof f.angular_diameter_arcsec === 'number') out.push(['Apparent size', `${n.format(f.angular_diameter_arcsec)}″`])
-  if (typeof f.illuminated_percent === 'number') out.push(['Lit', `${f.illuminated_percent}%`])
-  if (typeof f.surface_temperature_k_estimate === 'number') out.push(['Surface (est. from colour)', `${n.format(f.surface_temperature_k_estimate)} K`])
-  if (typeof f.launched === 'string') out.push(['Launched', f.launched])
+  if (typeof f.distance_km === 'number') out.push([lb.distance, formatAudienceDistance(f.distance_km, units.distanceMode)])
+  if (typeof f.distance_au === 'number') out.push([lb.distance, formatAudienceAu(f.distance_au, units.distanceMode)])
+  if (typeof f.distance_light_years === 'number') out.push([lb.distance, `${n.format(f.distance_light_years)} light-years`])
+  if (typeof f.light_time_seconds === 'number') out.push([lb.lightTime, formatDuration(f.light_time_seconds)])
+  if (typeof f.light_time_minutes === 'number') out.push([lb.lightTime, formatDuration(f.light_time_minutes * 60)])
+  if (typeof f.light_time_hours === 'number') out.push([lb.lightTime, formatDuration(f.light_time_hours * 3600)])
+  if (typeof f.light_time_years === 'number') out.push([lb.lightLeft, `${n.format(f.light_time_years)} years ago`])
+  if (typeof f.apparent_magnitude === 'number') out.push([lb.brightness, formatAudienceBrightness(f.apparent_magnitude, units.brightnessMode)])
+  if (typeof f.angular_diameter_arcsec === 'number') out.push([lb.size, formatAudienceAngle(f.angular_diameter_arcsec, units.angleMode)])
+  if (typeof f.illuminated_percent === 'number' && profile.vantage.showIllumination) out.push([lb.lit, `${f.illuminated_percent}%`])
+  if (typeof f.surface_temperature_k_estimate === 'number') {
+    out.push([lb.surfaceTemp, formatAudienceKelvin(f.surface_temperature_k_estimate, units.temperatureMode)])
+  }
+  if (typeof f.launched === 'string') out.push([lb.launched, f.launched])
   return out
 }
 
 export function IdentifyCard() {
   const identified = useSpaceStore((s) => s.identified)
   const vantage = useSpaceStore((s) => s.vantage)
+  const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setIdentified = useSpaceStore((s) => s.setIdentified)
   const setLookTarget = useSpaceStore((s) => s.setLookTarget)
   const setPanel = useSpaceStore((s) => s.setPanel)
   const tracks = useCraftStore((s) => s.tracks)
   const star = useStarNames((s) => s.lookup)
   const ask = useAskStore((s) => s.ask)
+  const profile = getAudienceProfile(ageTierId)
 
   const req = useMemo<Omit<IdentifyRequest, 'dateIso'> | null>(
     () => (identified ? { observer: { kind: vantage.kind, id: vantage.id }, target: identified } : null),
@@ -70,7 +83,7 @@ export function IdentifyCard() {
         </button>
       </div>
       <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
-        {rows(facts.facts).map(([k, val]) => (
+        {rows(facts.facts, profile).map(([k, val]) => (
           <div key={k} className="contents">
             <dt className="text-ink-muted">{k}</dt>
             <dd className="text-right font-mono text-ink tabular-nums">{val}</dd>
@@ -81,11 +94,11 @@ export function IdentifyCard() {
       <div className="mt-3 flex gap-2">
         {lookId && (
           <button type="button" onClick={() => setLookTarget(lookId)} className="hud-button flex-1 text-xs">
-            Point telescope
+            {profile.identify.pointCta}
           </button>
         )}
         <button type="button" onClick={explain} className="hud-button flex-1 text-xs">
-          Explain
+          {profile.identify.explainCta}
         </button>
       </div>
     </section>

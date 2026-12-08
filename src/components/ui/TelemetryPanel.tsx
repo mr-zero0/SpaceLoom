@@ -1,7 +1,9 @@
-import { getBody } from '../../config'
-import { computeLiveTelemetry } from '../../lib/liveTelemetry'
-import { fmt1, fmtSci, formatDistance, formatDuration, formatSimDate } from '../../lib/format'
+import { getAudienceProfile, getBody, sceneConfig } from '../../config'
 import { usePolled } from '../../hooks/usePolled'
+import { formatAudienceDistance, formatAudienceMass, formatAudienceOrbitalPeriod } from '../../lib/audience'
+import { fmt1, formatDuration, formatSimDate } from '../../lib/format'
+import { computeLiveTelemetry } from '../../lib/liveTelemetry'
+import type { PhysicalFieldKey } from '../../schemas/audienceUi'
 import { simDateNow, useSpaceStore } from '../../store/useSpaceStore'
 import { SpotlightCard } from './primitives/SpotlightCard'
 
@@ -20,28 +22,37 @@ function Rows({ rows }: { rows: [string, string][] }) {
 
 export function TelemetryPanel() {
   const id = useSpaceStore((s) => s.selectedBodyId)
+  const ageTierId = useSpaceStore((s) => s.ageTierId)
+  const profile = getAudienceProfile(ageTierId)
+  const tl = profile.telemetry
   const body = getBody(id)
+  const earthMassKg = getBody(sceneConfig.vantage.earthId).telemetry.massKg
   const t = body.telemetry
   const live = usePolled(() => {
     const date = simDateNow()
     return { date, ...computeLiveTelemetry(body, date) }
   }, [body])
 
-  const fixed: [string, string][] = [
-    ['Mean radius', `${fmt1(t.radiusKm)} km`],
-    ['Mass', `${fmtSci(t.massKg)} kg`],
-    ['Surface gravity', `${fmt1(t.surfaceGravityMs2)} m/s²`],
-    ['Escape velocity', `${fmt1(t.escapeVelocityKms)} km/s`],
-    ['Rotation period', `${fmt1(Math.abs(t.siderealRotationHours))} h${t.siderealRotationHours < 0 ? ' (retrograde)' : ''}`],
-    ['Orbital period', t.orbitalPeriodDays === null ? '—' : `${fmt1(t.orbitalPeriodDays)} d`],
-    ['Mean temperature', `${fmt1(t.meanTemperatureC)} °C`],
-    ['Axial tilt', `${fmt1(t.axialTiltDeg)}°`],
-  ]
+  const massValue = formatAudienceMass(t.massKg, earthMassKg, profile.units.massMode)
+  const fieldValues: Record<PhysicalFieldKey, [string, string] | null> = {
+    radius: [tl.radius, `${fmt1(t.radiusKm)} km`],
+    mass: massValue ? [tl.mass, massValue] : null,
+    gravity: [tl.gravity, `${fmt1(t.surfaceGravityMs2)} m/s²`],
+    escapeVelocity: [tl.escapeVelocity, `${fmt1(t.escapeVelocityKms)} km/s`],
+    rotation: [tl.rotation, `${fmt1(Math.abs(t.siderealRotationHours))} h${t.siderealRotationHours < 0 ? tl.retrogradeTag : ''}`],
+    orbit: [tl.orbit, formatAudienceOrbitalPeriod(t.orbitalPeriodDays, profile.units.distanceMode)],
+    temperature: [tl.temperature, `${fmt1(t.meanTemperatureC)} °C`],
+    tilt: [tl.tilt, `${fmt1(t.axialTiltDeg)}°`],
+  }
+  const fixed = tl.showPhysicalFields
+    .map((key) => fieldValues[key])
+    .filter((row): row is [string, string] => row !== null)
+
   const liveRows: [string, string][] = [
-    ['From Sun', body.kind === 'star' ? '—' : formatDistance(live.distanceFromSunKm)],
-    ['From Earth', live.distanceFromEarthKm === null ? '—' : formatDistance(live.distanceFromEarthKm)],
-    ['Light time from Earth', live.lightTimeFromEarthS === null ? '—' : formatDuration(live.lightTimeFromEarthS)],
-    ['Heliocentric speed', body.kind === 'star' ? '—' : `${fmt1(live.heliocentricSpeedKms)} km/s`],
+    [tl.fromSun, body.kind === 'star' ? '—' : formatAudienceDistance(live.distanceFromSunKm, profile.units.distanceMode)],
+    [tl.fromEarth, live.distanceFromEarthKm === null ? '—' : formatAudienceDistance(live.distanceFromEarthKm, profile.units.distanceMode)],
+    [tl.lightTime, live.lightTimeFromEarthS === null ? '—' : formatDuration(live.lightTimeFromEarthS)],
+    [tl.speed, body.kind === 'star' ? '—' : `${fmt1(live.heliocentricSpeedKms)} km/s`],
   ]
 
   return (
@@ -52,22 +63,20 @@ export function TelemetryPanel() {
       </h2>
 
       <h3 className="mt-3 mb-1.5 font-mono text-micro uppercase text-ink-faint">
-        Live · <time dateTime={live.date.toISOString()}>{formatSimDate(live.date)}</time>
+        {tl.liveHeading} · <time dateTime={live.date.toISOString()}>{formatSimDate(live.date)}</time>
       </h3>
       <Rows rows={liveRows} />
 
-      <h3 className="mt-3 mb-1.5 font-mono text-micro uppercase text-ink-faint">Physical</h3>
+      <h3 className="mt-3 mb-1.5 font-mono text-micro uppercase text-ink-faint">{tl.physicalHeading}</h3>
       <Rows rows={fixed} />
 
-      {body.missions.length > 0 && (
+      {tl.showMissions && body.missions.length > 0 && (
         <p className="mt-3 text-[11px] leading-4 text-ink-muted">
-          <span className="text-ink-faint">Missions </span>
+          <span className="text-ink-faint">{tl.missionsLabel} </span>
           {body.missions.join(' · ')}
         </p>
       )}
-      <p className="mt-3 border-t border-hairline pt-2 text-[10px] leading-4 text-ink-faint">
-        Source: NASA NSSDCA fact sheets · positions: astronomy-engine (VSOP87)
-      </p>
+      <p className="mt-3 border-t border-hairline pt-2 text-[10px] leading-4 text-ink-faint">{tl.sourceNote}</p>
     </SpotlightCard>
   )
 }

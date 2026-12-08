@@ -12,8 +12,10 @@ import momentsJson from '../../config/moments.json'
 import lightEchoesJson from '../../config/light-echoes.json'
 import exoplanetsJson from '../../config/exoplanets.json'
 import landingJson from '../../config/landing-config.json'
+import audienceUiJson from '../../config/audience-ui.json'
 import { ExoplanetsSchema, GalaxiesSchema, LightEchoesSchema, MomentsSchema, SpacecraftConfigSchema, StarVantagesSchema } from '../schemas/explore'
 import { LandingConfigSchema } from '../schemas/landing'
+import { AudienceUiConfigSchema, type AudienceProfile } from '../schemas/audienceUi'
 
 function parseConfig<T extends z.ZodType>(name: string, schema: T, data: unknown): z.infer<T> {
   const result = schema.safeParse(data)
@@ -45,6 +47,16 @@ export const momentsConfig = parseConfig('config/moments.json', MomentsSchema, m
 export const exoplanetsConfig = parseConfig('config/exoplanets.json', ExoplanetsSchema, exoplanetsJson)
 export const lightEchoesConfig = parseConfig('config/light-echoes.json', LightEchoesSchema, lightEchoesJson)
 export const landingConfig = parseConfig('config/landing-config.json', LandingConfigSchema, landingJson)
+export const audienceUiConfig = parseConfig('config/audience-ui.json', AudienceUiConfigSchema, audienceUiJson)
+
+const audienceProfileMap = new Map(audienceUiConfig.profiles.map((p) => [p.id, p]))
+const rawDefaultProfile = audienceProfileMap.get(aiConfig.defaultTierId) ?? audienceUiConfig.profiles[0]
+if (!rawDefaultProfile) throw new Error('Audience UI config has no profiles')
+const defaultAudienceProfile: AudienceProfile = rawDefaultProfile
+
+export function getAudienceProfile(id: string): AudienceProfile {
+  return audienceProfileMap.get(id) ?? defaultAudienceProfile
+}
 
 export const getStarVantage = (id: string) => starVantages.stars.find((s) => s.id === id)
 export const getExoplanet = (id: string) => exoplanetsConfig.planets.find((p) => p.id === id)
@@ -56,4 +68,7 @@ getBody(sceneConfig.vantage.earthId)
 getBody(sceneConfig.vantage.earthVantageTargetId)
 for (const id of landingConfig.featuredMomentIds) {
   if (!momentsConfig.moments.some((m) => m.id === id)) throw new Error(`Landing config references unknown moment "${id}"`)
+}
+for (const tier of aiConfig.tiers) {
+  if (!audienceProfileMap.has(tier.id)) throw new Error(`Audience UI config missing profile for tier "${tier.id}"`)
 }

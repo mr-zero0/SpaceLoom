@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "landingHeading": "Pick your level — adapts the 3D labels, telemetry, and AI guide",
+  "profiles": [
+    {
+      "id": "explorer",
+      "summary": "Simple words, million-km distances, no equations or heavy jargon.",
+      "units": {
+        "distanceMode": "km_only",
+        "starDistanceUnit": "ly",
+        "brightnessMode": "words",
+        "angleMode": "words",
+        "temperatureMode": "c_from_k",
+        "massMode": "hidden"
+      },
+      "controls": {
+        "scaleLabels": { "navigable": "Compact", "true": "Real size" },
+        "scaleTitle": {
+          "navigable": "Brings planets closer so you can see them all together",
+          "true": "Real distances across space"
+        },
+        "povLabels": { "orbital": "Fly", "vantage": "Stand", "scaleJump": "Zoom out" },
+        "scaleLevelLabels": {
+          "planetary": "World",
+          "solar": "Sun's family",
+          "galactic": "Milky Way",
+          "localGroup": "Nearby galaxies"
+        },
+        "dockLabels": {
+          "explore": "Explore",
+          "gallery": "Space photos",
+          "galleryCompact": "Photos",
+          "guideTitle": "Ask the AI guide"
+        },
+        "panelTitles": {
+          "vantage": "Stand on a world",
+          "craft": "Spacecraft",
+          "telemetry": "Quick facts"
+        }
+      },
+      "telemetry": {
+        "liveHeading": "Right now",
+        "physicalHeading": "World facts",
+        "showPhysicalFields": ["radius", "rotation", "orbit", "temperature"],
+        "showMissions": false,
+        "fromSun": "Distance from Sun",
+        "fromEarth": "Distance from Earth",
+        "lightTime": "Light travel time",
+        "speed": "Travel speed",
+        "radius": "Size across (radius)",
+        "mass": "Weight",
+        "gravity": "Gravity",
+        "escapeVelocity": "Rocket escape speed",
+        "rotation": "Length of 1 day",
+        "orbit": "Length of 1 year",
+        "temperature": "Average temperature",
+        "tilt": "Tilt",
+        "retrogradeTag": " (spins backward)",
+        "missionsLabel": "Spacecraft visitors",
+        "sourceNote": "Facts from NASA · positions live from astronomy-engine"
+      },
+      "vantage": {
+        "heading": "Standing on",
+        "earthriseCta": "See Earth from the Moon",
+        "walkHint": "WASD / arrow keys walk · Shift runs",
+        "skyLabelsLabel": "Name tags",
+        "goToHeading": "Travel to",
+        "opticsHeading": "Zoom power",
+        "pointAtHeading": "Look at",
+        "showMagnitudeLimit": false,
+        "showSunSeparation": false,
+        "showIllumination": true,
+        "opticsLabels": {
+          "eye": "Eyes",
+          "binoculars": "Binoculars",
+          "telescope": "Telescope",
+          "observatory": "Giant scope"
+        },
+        "distanceLabel": "How far away",
+        "sizeLabel": "How big it looks",
+        "brightnessLabel": "How bright",
+        "litLabel": "Sunlight on it",
+        "fromSunLabel": "Away from Sun",
+        "controlsHint": "Drag to look around · scroll to zoom · Esc closes panels",
+        "craftRideCta": "Ride along",
+        "craftOutsideCta": "Look at craft outside",
+        "signalTimeLabel": "Radio signal to Earth",
+        "exoplanetSimpleMode": true
+      },
+      "identify": {
+        "distance": "How far away",
+        "lightTime": "Light travel time",
+        "lightLeft": "Light left it",
+        "brightness": "How bright",
+        "size": "How big it looks",
+        "lit": "Sunlight on it",
+        "surfaceTemp": "Surface heat",
+        "launched": "Launched",
+        "pointCta": "Look closer",
+        "explainCta": "Explain simply"
+      }
+    },
+    {
+      "id": "cadet",
+      "summary": "Clear middle-school facts, relatable Earth comparisons, and clean controls.",
+      "units": {
+        "distanceMode": "km_or_million",
+        "starDistanceUnit": "ly",
+        "brightnessMode": "words_and_mag",
+        "angleMode": "deg_arc",
+        "temperatureMode": "c_from_k",
+        "massMode": "earth_multiple"
+      },
+      "controls": {
+        "scaleLabels": { "navigable": "Navigable", "true": "True scale" },
+        "scaleTitle": {
+          "navigable": "Compressed distances so planets fit on screen",
+          "true": "True physical scale and distances"
+        },
+        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump" },
+        "scaleLevelLabels": {
+          "planetary": "Planetary",
+          "solar": "Solar system",
+          "galactic": "Milky Way",
+          "localGroup": "Local Group"
+        },
+        "dockLabels": {
+          "explore": "Explore",
+          "gallery": "Mission gallery",
+          "galleryCompact": "Gallery",
+          "guideTitle": "AI guide"
+        },
+        "panelTitles": {
+          "vantage": "First person controls",
+          "craft": "Spacecraft",
+          "telemetry": "Details"
+        }
+      },
+      "telemetry": {
+        "liveHeading": "Live",
+        "physicalHeading": "Physical",
+        "showPhysicalFields": ["radius", "mass", "gravity", "rotation", "orbit", "temperature", "tilt"],
+        "showMissions": true,
+        "fromSun": "From Sun",
+        "fromEarth": "From Earth",
+        "lightTime": "Light time from Earth",
+        "speed": "Speed around Sun",
+        "radius": "Mean radius",
+        "mass": "Mass (vs Earth)",
+        "gravity": "Surface gravity",
+        "escapeVelocity": "Escape velocity",
+        "rotation": "Day (rotation)",
+        "orbit": "Year (orbit)",
+        "temperature": "Mean temperature",
+        "tilt": "Axial tilt",
+        "retrogradeTag": " (backward)",
+        "missionsLabel": "Missions",
+        "sourceNote": "Source: NASA NSSDCA fact sheets · positions: astronomy-engine (VSOP87)"
+      },
+      "vantage": {
+        "heading": "First person",
+        "earthriseCta": "Earthrise from the Moon",
+        "walkHint": "WASD / arrows walk · Shift runs",
+        "skyLabelsLabel": "Sky labels",
+        "goToHeading": "Go to",
+        "opticsHeading": "Optics",
+        "pointAtHeading": "Point at",
+        "showMagnitudeLimit": true,
+        "showSunSeparation": true,
+        "showIllumination": true,
+        "opticsLabels": {
+          "eye": "Naked eye",
+          "binoculars": "Binoculars",
+          "telescope": "Telescope",
+          "observatory": "Observatory"
+        },
+        "distanceLabel": "Distance",
+        "sizeLabel": "Apparent size",
+        "brightnessLabel": "Brightness",
+        "litLabel": "Lit",
+        "fromSunLabel": "From the Sun",
+        "controlsHint": "Drag to look around · scroll to zoom · Esc closes panels",
+        "craftRideCta": "Ride along (first person)",
+        "craftOutsideCta": "Step outside",
+        "signalTimeLabel": "Signal time to Earth",
+        "exoplanetSimpleMode": true
+      },
+      "identify": {
+        "distance": "Distance",
+        "lightTime": "Light travel time",
+        "lightLeft": "Light left it",
+        "brightness": "Brightness from here",
+        "size": "Apparent size",
+        "lit": "Lit",
+        "surfaceTemp": "Surface (est.)",
+        "launched": "Launched",
+        "pointCta": "Point telescope",
+        "explainCta": "Explain"
+      }
+    },
+    {
+      "id": "scholar",
+      "summary": "High-school astrophysics telemetry with AU, magnitudes, arcseconds, and Kelvin.",
+      "units": {
+        "distanceMode": "km_au",
+        "starDistanceUnit": "ly",
+        "brightnessMode": "mag",
+        "angleMode": "deg_arc",
+        "temperatureMode": "raw",
+        "massMode": "scientific"
+      },
+      "controls": {
+        "scaleLabels": { "navigable": "Navigable", "true": "True scale" },
+        "scaleTitle": {
+          "navigable": "Compressed orbital spacing",
+          "true": "True physical scale"
+        },
+        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump" },
+        "scaleLevelLabels": {
+          "planetary": "Planetary",
+          "solar": "Solar system",
+          "galactic": "Milky Way",
+          "localGroup": "Local Group"
+        },
+        "dockLabels": {
+          "explore": "Explore",
+          "gallery": "Mission gallery",
+          "galleryCompact": "Gallery",
+          "guideTitle": "AI guide"
+        },
+        "panelTitles": {
+          "vantage": "First person controls",
+          "craft": "Spacecraft",
+          "telemetry": "Details"
+        }
+      },
+      "telemetry": {
+        "liveHeading": "Live",
+        "physicalHeading": "Physical",
+        "showPhysicalFields": ["radius", "mass", "gravity", "escapeVelocity", "rotation", "orbit", "temperature", "tilt"],
+        "showMissions": true,
+        "fromSun": "From Sun",
+        "fromEarth": "From Earth",
+        "lightTime": "Light time from Earth",
+        "speed": "Heliocentric speed",
+        "radius": "Mean radius",
+        "mass": "Mass",
+        "gravity": "Surface gravity",
+        "escapeVelocity": "Escape velocity",
+        "rotation": "Rotation period",
+        "orbit": "Orbital period",
+        "temperature": "Mean temperature",
+        "tilt": "Axial tilt",
+        "retrogradeTag": " (retrograde)",
+        "missionsLabel": "Missions",
+        "sourceNote": "Source: NASA NSSDCA fact sheets · positions: astronomy-engine (VSOP87)"
+      },
+      "vantage": {
+        "heading": "First person",
+        "earthriseCta": "Earthrise from the Moon",
+        "walkHint": "WASD / arrows walk · Shift runs",
+        "skyLabelsLabel": "Sky labels",
+        "goToHeading": "Go to",
+        "opticsHeading": "Optics",
+        "pointAtHeading": "Point at",
+        "showMagnitudeLimit": true,
+        "showSunSeparation": true,
+        "showIllumination": true,
+        "opticsLabels": {
+          "eye": "Naked eye",
+          "binoculars": "Binoculars",
+          "telescope": "Telescope",
+          "observatory": "Observatory"
+        },
+        "distanceLabel": "Distance",
+        "sizeLabel": "Apparent size",
+        "brightnessLabel": "Brightness",
+        "litLabel": "Lit",
+        "fromSunLabel": "From the Sun",
+        "controlsHint": "Drag to look around · scroll to zoom · Esc closes panels",
+        "craftRideCta": "Ride along (first person)",
+        "craftOutsideCta": "Step outside",
+        "signalTimeLabel": "Signal time to Earth",
+        "exoplanetSimpleMode": false
+      },
+      "identify": {
+        "distance": "Distance",
+        "lightTime": "Light travel time",
+        "lightLeft": "Light left it",
+        "brightness": "Brightness from here",
+        "size": "Apparent size",
+        "lit": "Lit",
+        "surfaceTemp": "Surface (est. from colour)",
+        "launched": "Launched",
+        "pointCta": "Point telescope",
+        "explainCta": "Explain"
+      }
+    },
+    {
+      "id": "astrophysicist",
+      "summary": "Full research-grade metrics, SI notation, parsecs, magnitudes, and mechanics.",
+      "units": {
+        "distanceMode": "km_au",
+        "starDistanceUnit": "pc",
+        "brightnessMode": "mag",
+        "angleMode": "deg_arc",
+        "temperatureMode": "raw",
+        "massMode": "scientific"
+      },
+      "controls": {
+        "scaleLabels": { "navigable": "Navigable", "true": "True scale" },
+        "scaleTitle": {
+          "navigable": "Compressed orbital scale",
+          "true": "True physical scale"
+        },
+        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump" },
+        "scaleLevelLabels": {
+          "planetary": "Planetary",
+          "solar": "Solar system",
+          "galactic": "Milky Way",
+          "localGroup": "Local Group"
+        },
+        "dockLabels": {
+          "explore": "Explore",
+          "gallery": "Mission gallery",
+          "galleryCompact": "Gallery",
+          "guideTitle": "AI guide"
+        },
+        "panelTitles": {
+          "vantage": "First person controls",
+          "craft": "Spacecraft",
+          "telemetry": "Telemetry"
+        }
+      },
+      "telemetry": {
+        "liveHeading": "Ephemeris",
+        "physicalHeading": "Physical parameters",
+        "showPhysicalFields": ["radius", "mass", "gravity", "escapeVelocity", "rotation", "orbit", "temperature", "tilt"],
+        "showMissions": true,
+        "fromSun": "Heliocentric r",
+        "fromEarth": "Geocentric Δ",
+        "lightTime": "One-way light time",
+        "speed": "Heliocentric speed",
+        "radius": "Mean radius",
+        "mass": "Mass",
+        "gravity": "Surface gravity",
+        "escapeVelocity": "Escape velocity",
+        "rotation": "Sidereal rotation",
+        "orbit": "Orbital period",
+        "temperature": "Mean temperature",
+        "tilt": "Obliquity",
+        "retrogradeTag": " (retrograde)",
+        "missionsLabel": "Missions",
+        "sourceNote": "Source: NASA NSSDCA fact sheets · positions: astronomy-engine (VSOP87)"
+      },
+      "vantage": {
+        "heading": "First person",
+        "earthriseCta": "Earthrise from the Moon",
+        "walkHint": "WASD / arrows walk · Shift runs",
+        "skyLabelsLabel": "Sky labels",
+        "goToHeading": "Vantage",
+        "opticsHeading": "Optics",
+        "pointAtHeading": "Target",
+        "showMagnitudeLimit": true,
+        "showSunSeparation": true,
+        "showIllumination": true,
+        "opticsLabels": {
+          "eye": "Naked eye",
+          "binoculars": "Binoculars",
+          "telescope": "Telescope",
+          "observatory": "Observatory"
+        },
+        "distanceLabel": "Distance",
+        "sizeLabel": "Angular diameter",
+        "brightnessLabel": "Apparent mag",
+        "litLabel": "Phase fraction",
+        "fromSunLabel": "Solar elongation",
+        "controlsHint": "Drag to look around · scroll to zoom · Esc closes panels",
+        "craftRideCta": "Ride along (first person)",
+        "craftOutsideCta": "Step outside",
+        "signalTimeLabel": "One-way light time",
+        "exoplanetSimpleMode": false
+      },
+      "identify": {
+        "distance": "Distance",
+        "lightTime": "Light travel time",
+        "lightLeft": "Light-travel age",
+        "brightness": "Apparent mag",
+        "size": "Angular diameter",
+        "lit": "Illumination",
+        "surfaceTemp": "Teff (colour est.)",
+        "launched": "Launched",
+        "pointCta": "Point telescope",
+        "explainCta": "Explain"
+      }
+    }
+  ]
+}
