@@ -1,4 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AiChat02Icon } from '@hugeicons/core-free-icons'
 import { getAudienceProfile } from '../../config'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -30,12 +32,14 @@ const TYPING_TARGETS = 'input, textarea, select, [contenteditable="true"], [role
 export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
   const cycle = useSpaceStore((s) => s.cycleSelection)
   const panel = useSpaceStore((s) => s.panel)
+  const sidebarOpen = useSpaceStore((s) => s.sidebarOpen)
+  const setPanel = useSpaceStore((s) => s.setPanel)
   const fdeOpen = useSpaceStore((s) => s.fdeOpen)
   const pov = useSpaceStore((s) => s.pov)
   const craftFocusId = useSpaceStore((s) => s.craftFocusId)
   const ageTierId = useSpaceStore((s) => s.ageTierId)
   const compact = useCompact()
-  const panelTitles = getAudienceProfile(ageTierId).controls.panelTitles
+  const { panelTitles, dockLabels } = getAudienceProfile(ageTierId).controls
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -105,6 +109,21 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
               <AiGuideDrawer />
             </Suspense>
           </ErrorBoundary>
+        )}
+        {panel !== 'guide' && !(compact && (sidebarOpen || panel === 'explore')) && (
+          <button
+            type="button"
+            aria-label="AI guide"
+            title={dockLabels.guideTitle}
+            onClick={() => setPanel('guide')}
+            className="ai-fab-glow pointer-events-auto absolute right-3 bottom-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-signal/70 liquid-glass-signal px-3.5 py-2.5 text-ink transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-signal sm:right-6 sm:bottom-5 sm:px-4 sm:py-2.5"
+          >
+            <span className="relative flex items-center justify-center text-signal">
+              <HugeiconsIcon icon={AiChat02Icon} size={19} strokeWidth={1.9} />
+              <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-signal shadow-[0_0_8px_#9cc3ff]" />
+            </span>
+            <span className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink">Ask AI</span>
+          </button>
         )}
       </div>
       <BottomDock />

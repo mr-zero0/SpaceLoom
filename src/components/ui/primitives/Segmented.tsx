@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
             else return
             e.preventDefault()
           }}
-          className="flex-auto px-2 py-1.5 font-mono text-micro uppercase text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 aria-checked:bg-hairline aria-checked:text-ink"
+          className="flex-auto whitespace-nowrap px-2 py-1.5 font-mono text-[10px] uppercase text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 aria-checked:bg-hairline aria-checked:text-ink sm:text-micro"
         >
           {o.label}
         </button>

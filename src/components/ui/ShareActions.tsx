@@ -91,7 +91,7 @@ export function ShareActions() {
     }
   }
 
-  const btn = 'rounded-panel border border-hairline liquid-glass-control px-3 py-1.5 font-mono text-micro uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink'
+  const btn = 'rounded-panel border border-hairline liquid-glass-control px-2.5 py-1.5 font-mono text-[10px] uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink sm:px-3 sm:text-micro'
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={share} className={btn}>
@@ -100,9 +100,11 @@ export function ShareActions() {
       <button type="button" onClick={photo} className={btn}>
         Photo
       </button>
-      <span role="status" aria-live="polite" className="font-mono text-micro text-signal">
-        {status}
-      </span>
+      {status && (
+        <span role="status" aria-live="polite" className="font-mono text-micro text-signal">
+          {status}
+        </span>
+      )}
     </div>
   )
 }

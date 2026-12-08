@@ -23,17 +23,21 @@ export function PanelSheet({ title, children }: { title: string; children: React
 
   if (compact) {
     return (
-      // relative z-10: an open sheet covers the walk pad instead of the pad covering its controls.
-      <div className="pointer-events-auto relative z-10 w-full rounded-panel border border-hairline liquid-glass-elevated">
+      // relative z-10: an open sheet covers the walk pad instead of the pad covering its controls; when collapsed, stays compact on bottom-left so floating Ask AI stays clear on bottom-right.
+      <div
+        className={`pointer-events-auto relative z-10 rounded-panel border border-hairline liquid-glass-elevated transition-all ${
+          open ? 'w-full' : 'w-fit max-w-[calc(100%-7.5rem)]'
+        }`}
+      >
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen(!open)}
-          className="flex w-full items-center justify-between px-4 py-3 font-mono text-micro uppercase text-ink"
+          className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 font-mono text-micro uppercase text-ink"
         >
-          {title}
-          <span className="inline-flex items-center gap-1.5 text-ink-muted">
+          <span>{title}</span>
+          <span className="inline-flex items-center gap-1 text-ink-muted">
             {open ? 'Hide' : 'Show'}
             <Chevron dir={open ? 'down' : 'right'} />
           </span>

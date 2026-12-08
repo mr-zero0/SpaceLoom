@@ -17,15 +17,15 @@ function BodyBar() {
   const selected = useSpaceStore((s) => s.selectedBodyId)
   const select = useSpaceStore((s) => s.select)
   return (
-    <nav aria-label="Celestial bodies" className="overflow-x-auto">
-      <ul className="flex min-w-max gap-1 px-4 py-1.5 sm:justify-center sm:px-6">
+    <nav aria-label="Celestial bodies" className="no-scrollbar overflow-x-auto">
+      <ul className="flex min-w-max gap-1 px-3 py-1 sm:justify-center sm:px-6 sm:py-1.5">
         {registry.bodies.map((b) => (
           <li key={b.id}>
             <button
               type="button"
               aria-pressed={selected === b.id}
               onClick={() => select(b.id)}
-              className="rounded-panel px-3 py-2 font-mono text-micro uppercase text-ink-muted transition-colors hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink"
+              className="rounded-panel px-2.5 py-1.5 font-mono text-[10px] uppercase text-ink-muted transition-colors hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink sm:px-3 sm:py-2 sm:text-micro"
             >
               {b.name}
             </button>
@@ -33,22 +33,6 @@ function BodyBar() {
         ))}
       </ul>
     </nav>
-  )
-}
-
-function ChatIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-      <path
-        d="M4.5 4.25h11a1.75 1.75 0 0 1 1.75 1.75v6.75a1.75 1.75 0 0 1-1.75 1.75H9.25L5.75 17v-2.5H4.5a1.75 1.75 0 0 1-1.75-1.75V6a1.75 1.75 0 0 1 1.75-1.75Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="7.25" cy="9.4" r="0.9" fill="currentColor" />
-      <circle cx="10" cy="9.4" r="0.9" fill="currentColor" />
-      <circle cx="12.75" cy="9.4" r="0.9" fill="currentColor" />
-    </svg>
   )
 }
 
@@ -74,14 +58,14 @@ function DockButton({
       aria-label={ariaLabel}
       title={title}
       onClick={onClick}
-      className={`cursor-pointer rounded-panel border border-hairline liquid-glass-control px-3 py-1.5 font-mono text-micro uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink aria-pressed:border-signal/45 aria-pressed:bg-signal/15 aria-pressed:text-ink ${className}`}
+      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-panel border border-hairline liquid-glass-control px-2.5 py-1.5 font-mono text-[10px] uppercase text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink aria-pressed:border-signal/45 aria-pressed:bg-signal/15 aria-pressed:text-ink sm:px-3 sm:text-micro ${className}`}
     >
       {children}
     </button>
   )
 }
 
-/** Bottom toolbar: body selection, camera POV, time controls and the two drawers. */
+/** Bottom toolbar: body selection, camera POV, time controls, Explore, and Gallery. */
 export function BottomDock() {
   const pov = useSpaceStore((s) => s.pov)
   const level = useSpaceStore((s) => s.scaleJumpLevel)
@@ -107,10 +91,19 @@ export function BottomDock() {
   return (
     <div className="pointer-events-auto border-t border-hairline liquid-glass-bar pb-[env(safe-area-inset-bottom)]">
       <BodyBar />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline px-3 py-2 sm:px-6" role="toolbar" aria-label="View controls">
-        <Segmented label="Camera point of view" value={pov} options={povOptions} onChange={setPov} />
-        {pov === 'scaleJump' && <Segmented label="Scale level" value={level} options={levelOptions} onChange={setLevel} />}
-        {/* Phones: time controls fold into one button to keep the dock to two rows. */}
+      <div
+        className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-3 py-1.5 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:px-6 sm:py-2"
+        role="toolbar"
+        aria-label="View controls"
+      >
+        <div className="shrink-0">
+          <Segmented label="Camera point of view" value={pov} options={povOptions} onChange={setPov} />
+        </div>
+        {pov === 'scaleJump' && (
+          <div className="shrink-0">
+            <Segmented label="Scale level" value={level} options={levelOptions} onChange={setLevel} />
+          </div>
+        )}
         {compact ? (
           <DockButton pressed={timeOpen} onClick={() => setTimeOpen(!timeOpen)}>
             Time
@@ -118,29 +111,20 @@ export function BottomDock() {
         ) : (
           <TimeScrubber />
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex shrink-0 gap-2">
           <DockButton pressed={panel === 'explore'} onClick={() => setPanel(panel === 'explore' ? null : 'explore')}>
             {dockLabels.explore}
           </DockButton>
           <DockButton pressed={panel === 'gallery'} onClick={() => setPanel(panel === 'gallery' ? null : 'gallery')}>
             {compact ? dockLabels.galleryCompact : dockLabels.gallery}
           </DockButton>
-          <DockButton
-            pressed={panel === 'guide'}
-            onClick={() => setPanel(panel === 'guide' ? null : 'guide')}
-            ariaLabel="AI guide"
-            title={dockLabels.guideTitle}
-            className="flex items-center justify-center px-2.5 text-ink hover:border-signal/60 hover:text-signal aria-pressed:border-signal aria-pressed:bg-signal/15 aria-pressed:text-signal"
-          >
-            <ChatIcon />
-          </DockButton>
         </div>
-        {compact && timeOpen && (
-          <div className="w-full">
-            <TimeScrubber />
-          </div>
-        )}
       </div>
+      {compact && timeOpen && (
+        <div className="border-t border-hairline px-3 py-2">
+          <TimeScrubber />
+        </div>
+      )}
     </div>
   )
 }

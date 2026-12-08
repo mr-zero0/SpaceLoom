@@ -70,12 +70,12 @@ export function FeaturedViewsCarousel({ heading, moments, onOpenView }: Featured
             {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
           </span>
         </div>
-        <span className="rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-[10px] uppercase text-ink-faint">
+        <span className="hidden rounded-full border border-hairline liquid-glass-control px-3 py-1 font-mono text-[10px] uppercase text-ink-faint sm:inline-block">
           Drag or click a side card to center · click centered card to open
         </span>
       </div>
 
-      <div className="relative h-[430px] w-full sm:h-[470px]">
+      <div className="relative h-[380px] w-full sm:h-[470px]">
         <FlexCarousel
           items={items}
           preset={fc.preset}
