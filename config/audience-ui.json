@@ -19,7 +19,7 @@
           "navigable": "Brings planets closer so you can see them all together",
           "true": "Real distances across space"
         },
-        "povLabels": { "orbital": "Fly", "vantage": "Stand", "scaleJump": "Zoom out" },
+        "povLabels": { "orbital": "Fly", "vantage": "Stand", "scaleJump": "Zoom out", "freeFlight": "Free fly" },
         "scaleLevelLabels": {
           "planetary": "World",
           "solar": "Sun's family",
@@ -30,7 +30,8 @@
           "explore": "Explore",
           "gallery": "Space photos",
           "galleryCompact": "Photos",
-          "guideTitle": "Ask the AI guide"
+          "guideTitle": "Ask the AI guide",
+          "spacetime": "Gravity grid"
         },
         "panelTitles": {
           "vantage": "Stand on a world",
@@ -117,7 +118,7 @@
           "navigable": "Compressed distances so planets fit on screen",
           "true": "True physical scale and distances"
         },
-        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump" },
+        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump", "freeFlight": "Free flight" },
         "scaleLevelLabels": {
           "planetary": "Planetary",
           "solar": "Solar system",
@@ -128,7 +129,8 @@
           "explore": "Explore",
           "gallery": "Mission gallery",
           "galleryCompact": "Gallery",
-          "guideTitle": "AI guide"
+          "guideTitle": "AI guide",
+          "spacetime": "Spacetime"
         },
         "panelTitles": {
           "vantage": "First person controls",
@@ -215,7 +217,7 @@
           "navigable": "Compressed orbital spacing",
           "true": "True physical scale"
         },
-        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump" },
+        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump", "freeFlight": "Free flight" },
         "scaleLevelLabels": {
           "planetary": "Planetary",
           "solar": "Solar system",
@@ -226,7 +228,8 @@
           "explore": "Explore",
           "gallery": "Mission gallery",
           "galleryCompact": "Gallery",
-          "guideTitle": "AI guide"
+          "guideTitle": "AI guide",
+          "spacetime": "Spacetime"
         },
         "panelTitles": {
           "vantage": "First person controls",
@@ -313,7 +316,7 @@
           "navigable": "Compressed orbital scale",
           "true": "True physical scale"
         },
-        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump" },
+        "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump", "freeFlight": "Free flight" },
         "scaleLevelLabels": {
           "planetary": "Planetary",
           "solar": "Solar system",
@@ -324,7 +327,8 @@
           "explore": "Explore",
           "gallery": "Mission gallery",
           "galleryCompact": "Gallery",
-          "guideTitle": "AI guide"
+          "guideTitle": "AI guide",
+          "spacetime": "Spacetime"
         },
         "panelTitles": {
           "vantage": "First person controls",

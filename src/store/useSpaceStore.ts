@@ -47,6 +47,9 @@ type SpaceState = SimClock & {
   /** First person: name planets and bright stars in the sky. */
   showLabels: boolean
   toggleLabels: () => void
+  /** Spacetime curvature grid overlay + gravitational deflection in Free Flight. */
+  spacetimeOpen: boolean
+  toggleSpacetime: () => void
   inspectCraft: (id: string) => void
   select: (id: string) => void
   cycleSelection: (step: 1 | -1) => void
@@ -122,14 +125,18 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
   setIdentified: (identified) => set({ identified }),
   showLabels: true,
   toggleLabels: () => set({ showLabels: !get().showLabels }),
+  spacetimeOpen: false,
+  toggleSpacetime: () => set({ spacetimeOpen: !get().spacetimeOpen }),
   inspectCraft: (id) => {
     const s = get()
     if (s.pov === 'vantage') s.setPov('orbital')
     set({ pov: 'orbital', craftFocusId: id })
   },
-  // In first person, picking a body points the telescope at it; elsewhere it focuses the camera.
+  // In first person, picking a body points the telescope at it; in freeFlight, aims smoothly toward it; elsewhere focuses orbital camera.
   select: (id) => {
-    if (get().pov === 'vantage') set({ selectedBodyId: id, lookTargetId: id })
+    const p = get().pov
+    if (p === 'vantage') set({ selectedBodyId: id, lookTargetId: id })
+    else if (p === 'freeFlight') set({ selectedBodyId: id, galaxyFocusId: null, craftFocusId: null })
     else set({ selectedBodyId: id, pov: 'orbital', craftFocusId: null })
   },
   cycleSelection: (step) => {

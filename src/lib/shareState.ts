@@ -23,7 +23,7 @@ const num = z.coerce.number().refine(Number.isFinite)
 
 // Short keys keep shared links readable. Every field is optional and validated on its own.
 const ParamsSchema = z.object({
-  v: z.enum(['orbital', 'vantage', 'scaleJump']).optional().catch(undefined),
+  v: z.enum(['orbital', 'vantage', 'scaleJump', 'freeFlight']).optional().catch(undefined),
   b: z.string().optional().catch(undefined),
   s: z.enum(['navigable', 'true']).optional().catch(undefined),
   l: z.enum(['planetary', 'solar', 'galactic', 'localGroup']).optional().catch(undefined),

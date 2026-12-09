@@ -91,6 +91,7 @@ export const GalaxiesSchema = z.object({
       inclinationDeg: z.number().min(0).max(90),
       type: z.enum(['spiral', 'irregular', 'elliptical']),
       color: HexColor,
+      note: z.string().optional(),
     }),
   ),
 })

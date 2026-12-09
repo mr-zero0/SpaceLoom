@@ -75,6 +75,29 @@ export const FRAME_PRIORITY = { ephemeris: -3, craft: -2, camera: -1 } as const
 /** Latest frame for DOM consumers outside the canvas (FDE inspector). Written once per frame. */
 export const frameStats = { fps: 0, drawCalls: 0, triangles: 0 }
 
+/** Live scroll/flight navigation & gravity telemetry written per frame (0 React re-renders). */
+export const navTelemetry = {
+  /** Instantaneous camera travel speed in physical km/s. */
+  speedKmS: 0,
+  /** Monotonic timestamp (performance.now) of the most recent scroll or flight impulse. */
+  lastImpulseMs: 0,
+  /** Current spatial regime label ('Planetary' | 'Solar System' | 'Interstellar' | 'Intergalactic'). */
+  regime: 'Solar System',
+  /** Nearest massive body or galaxy name. */
+  nearestName: 'Earth',
+  /** Distance to nearest body in km. */
+  nearestDistanceKm: 0,
+  /** Local gravitational pull g (m/s²) from Solar System bodies at camera location. */
+  gravityMs2: 0,
+  /** Fractional gravitational time dilation at camera location (ms per Earth year). */
+  dilationMsPerYr: 0,
+  /** True when camera has crossed into intergalactic free-flight coordinates. */
+  intergalactic: false,
+}
+
+/** Smooth autopilot warp request triggered when clicking a body or galaxy in Free Flight. */
+export const freeFlightWarp: { kind: 'body' | 'galaxy'; id: string; nonce: number } = { kind: 'body', id: '', nonce: 0 }
+
 /** Star vantage geometry for the HUD (outside the canvas): observer position, ecliptic AU, Sun at origin. */
 export const liveStarVantage: { observerEclAu: [number, number, number] | null; sunDistancePc: number } = { observerEclAu: null, sunDistancePc: 0 }
 

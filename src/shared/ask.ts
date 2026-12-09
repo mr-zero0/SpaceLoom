@@ -6,7 +6,7 @@ import { IdentifySchema } from './identify'
 export const AskRequestSchema = z.object({
   question: z.string().trim().min(1),
   selectedBodyId: z.string().min(1),
-  activePov: z.enum(['orbital', 'vantage', 'scaleJump']),
+  activePov: z.enum(['orbital', 'vantage', 'scaleJump', 'freeFlight']),
   ageTierId: z.string().min(1),
   /** "What am I looking at?": ids only; the server recomputes every fact. */
   identify: IdentifySchema.optional(),

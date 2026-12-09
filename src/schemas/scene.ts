@@ -85,6 +85,30 @@ export const SceneConfigSchema = z.object({
     })
     .refine((q) => q.hiResOffPx < q.hiResOnPx, 'hiResOffPx must be below hiResOnPx (hysteresis)'),
   hud: z.object({ liveRefreshMs: z.number().int().min(16) }),
+  physics: z.object({
+    gravitationalConstant: pos,
+    speedOfLightKms: pos,
+    auInKm: pos,
+    lyInKm: pos,
+    kpcInKm: pos,
+    secondsPerYear: pos,
+  }),
+  freeFlight: z.object({
+    scrollBoost: pos,
+    keySpeedFactor: pos,
+    turboMultiplier: pos,
+    damping: pos,
+    dragSensitivity: pos,
+    minSpeedUnitsPerSec: pos,
+    intergalacticTriggerAu: pos,
+    galaxyFocusMultiple: pos,
+  }),
+  spacetimeGrid: z.object({
+    halfExtentScale: pos,
+    segments: z.number().int().min(16).max(160),
+    wellDepthScale: pos,
+    softeningMinUnits: pos,
+  }),
   postcard: z.object({
     footerTagline: z.string().min(1),
     footerCredit: z.string().min(1),
@@ -168,5 +192,5 @@ export const SceneConfigSchema = z.object({
 
 export type SceneConfig = z.infer<typeof SceneConfigSchema>
 export type ScaleMode = keyof SceneConfig['scaleModes']
-export type Pov = 'orbital' | 'vantage' | 'scaleJump'
+export type Pov = 'orbital' | 'vantage' | 'scaleJump' | 'freeFlight'
 export type ScaleJumpLevel = 'planetary' | 'solar' | 'galactic' | 'localGroup'

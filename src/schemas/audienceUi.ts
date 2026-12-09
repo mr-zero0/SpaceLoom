@@ -28,14 +28,14 @@ export const AudienceProfileSchema = z.object({
   controls: z.object({
     scaleLabels: z.object({ navigable: NonEmpty, true: NonEmpty }),
     scaleTitle: z.object({ navigable: NonEmpty, true: NonEmpty }),
-    povLabels: z.object({ orbital: NonEmpty, vantage: NonEmpty, scaleJump: NonEmpty }),
+    povLabels: z.object({ orbital: NonEmpty, vantage: NonEmpty, scaleJump: NonEmpty, freeFlight: NonEmpty }),
     scaleLevelLabels: z.object({
       planetary: NonEmpty,
       solar: NonEmpty,
       galactic: NonEmpty,
       localGroup: NonEmpty,
     }),
-    dockLabels: z.object({ explore: NonEmpty, gallery: NonEmpty, galleryCompact: NonEmpty, guideTitle: NonEmpty }),
+    dockLabels: z.object({ explore: NonEmpty, gallery: NonEmpty, galleryCompact: NonEmpty, guideTitle: NonEmpty, spacetime: NonEmpty }),
     panelTitles: z.object({ vantage: NonEmpty, craft: NonEmpty, telemetry: NonEmpty }),
   }),
   telemetry: z.object({

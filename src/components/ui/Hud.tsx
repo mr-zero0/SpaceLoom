@@ -11,6 +11,7 @@ import { TelemetryPanel } from './TelemetryPanel'
 import { TopBar } from './TopBar'
 import { VantagePanel } from './VantagePanel'
 import { PanelSheet } from './primitives/PanelSheet'
+import { SpeedHud } from './SpeedHud'
 import { TouchWalkPad } from './TouchWalkPad'
 import { IdentifyCard } from './IdentifyCard'
 import { useCompact } from '../../hooks/useMediaQuery'
@@ -56,8 +57,9 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
         useSpaceStore.getState().toggleSidebar()
         return
       }
-      // In first person the arrow keys walk (handled by the camera rig).
-      if (useSpaceStore.getState().pov === 'vantage') return
+      // In first person and free flight the arrow keys navigate (handled by the camera rig).
+      const activePov = useSpaceStore.getState().pov
+      if (activePov === 'vantage' || activePov === 'freeFlight') return
       if (e.key === 'ArrowRight') cycle(1)
       else if (e.key === 'ArrowLeft') cycle(-1)
     }
@@ -82,6 +84,7 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
       <div className="relative flex min-h-0 flex-1 items-end gap-4 p-3 sm:items-start sm:p-6">
         <TouchWalkPad />
         {pov === 'vantage' && <IdentifyCard />}
+        <SpeedHud />
         {/* On phones the guide drawer takes the space; the details sheet steps aside. */}
         {!(compact && (panel === 'guide' || panel === 'explore')) && (
           <ErrorBoundary label="telemetry" fallback={panelFailed('Telemetry')}>

@@ -7,7 +7,7 @@ import { scaleRadiusKm } from '../../lib/scale'
 import { craftKey, useSpaceStore } from '../../store/useSpaceStore'
 import { LOCAL_GROUP } from './LocalGroup'
 import { useStarNames } from '../../store/useStarNames'
-import { GALACTIC_CENTER_LABEL_ID, galaxyKey, starKey, useSim } from './simContext'
+import { GALACTIC_CENTER_LABEL_ID, freeFlightWarp, galaxyKey, navTelemetry, starKey, useSim } from './simContext'
 
 const { markers, starfield } = sceneConfig
 const GC_POSITION = new Vector3(...eqjToScene(GALACTIC_CENTER_EQJ)).multiplyScalar(starfield.galacticCenterLabelPc * starfield.unitsPerParsec)
@@ -64,7 +64,7 @@ export function BodyLabelProjector() {
     if (!(camera instanceof PerspectiveCamera) || !sim.world.current) return
     const { selectedBodyId, scaleMode, pov, scaleJumpLevel, lookTargetId, showLabels } = useSpaceStore.getState()
     const galactic = sim.galacticMix > GALACTIC_VISIBLE_MIX
-    const localGroup = pov === 'scaleJump' && scaleJumpLevel === 'localGroup'
+    const localGroup = (pov === 'scaleJump' && scaleJumpLevel === 'localGroup') || (pov === 'freeFlight' && navTelemetry.intergalactic)
     const firstPerson = pov === 'vantage'
     const pxPerUnitAtDist1 = size.height / 2 / Math.tan(MathUtils.degToRad(camera.fov) / 2)
     const offset = sim.world.current.position
@@ -193,7 +193,21 @@ export function BodyLabelLayer({ labels }: { labels: Map<string, HTMLElement> })
         <Label key={name} id={starKey(name)} name={name} color="" labels={labels} star onClick={() => undefined} />
       ))}
       {LOCAL_GROUP.map((g) => (
-        <Label key={g.id} id={galaxyKey(g.id)} name={g.name} color={g.color} labels={labels} onClick={() => setGalaxyFocus(g.id)} />
+        <Label
+          key={g.id}
+          id={galaxyKey(g.id)}
+          name={g.name}
+          color={g.color}
+          labels={labels}
+          onClick={() => {
+            if (useSpaceStore.getState().pov === 'freeFlight') {
+              freeFlightWarp.kind = 'galaxy'
+              freeFlightWarp.id = g.id
+              freeFlightWarp.nonce += 1
+            }
+            setGalaxyFocus(g.id)
+          }}
+        />
       ))}
       <div
         ref={(el) => {

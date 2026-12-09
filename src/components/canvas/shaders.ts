@@ -42,7 +42,14 @@ export const surfaceShader = {
         // Cloud maps are greyscale: brightness is coverage.
         gl_FragColor = vec4(vec3(light), tex.r);
       #else
-        vec3 col = tex.rgb * light;
+        vec3 n = normalize(vNormalW);
+        vec3 toCam = normalize(cameraPosition - vPosW);
+        vec3 halfVec = normalize(uSunDir + toCam);
+        float fresnel = pow(1.0 - max(dot(n, toCam), 0.0), 4.0);
+        // Subtle anisotropic ice/ocean specular sheen modulated by albedo blue-channel reflectance on sunlit limb.
+        float blueReflect = clamp((tex.b - max(tex.r, tex.g) * 0.72) * 3.0, 0.0, 1.0);
+        float spec = pow(max(dot(n, halfVec), 0.0), 56.0) * smoothstep(0.0, 0.25, ndl) * (0.04 + 0.34 * blueReflect);
+        vec3 col = tex.rgb * light + vec3(0.95, 0.97, 1.0) * spec + vec3(0.18, 0.24, 0.36) * fresnel * max(ndl + 0.15, 0.0) * 0.12;
         #ifdef USE_NIGHT
           float night = 1.0 - smoothstep(-uSoftness, uSoftness, ndl);
           col += texture2D(uNight, vUv).rgb * night * uNightIntensity;

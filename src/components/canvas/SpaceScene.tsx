@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Vector3 } from 'three'
+import { ACESFilmicToneMapping, Vector3 } from 'three'
 import { registry, sceneConfig } from '../../config'
 import { computeScenePositions } from '../../lib/ephemeris'
 import { isConstrainedDevice } from '../../lib/device'
@@ -19,6 +19,7 @@ import { ExoplanetSky } from './ExoplanetSky'
 import { CelestialBodyMesh } from './CelestialBodyMesh'
 import { OrbitPaths } from './OrbitPaths'
 import { RealStarfield } from './RealStarfield'
+import { SpacetimeGrid } from './SpacetimeGrid'
 import { FRAME_PRIORITY, SimContext, frameStats, type SimFrame } from './simContext'
 
 const cam = sceneConfig.camera
@@ -76,7 +77,13 @@ export function SpaceScene() {
       <Canvas
       aria-label="3D view of the Solar System"
       dpr={[1, isConstrainedDevice ? sceneConfig.quality.phoneMaxDpr : sceneConfig.quality.maxDpr]}
-      gl={{ logarithmicDepthBuffer: true, antialias: true, powerPreference: 'high-performance' }}
+      gl={{
+        logarithmicDepthBuffer: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
+      }}
       // The camera rig owns every gesture (drag, pinch); stop the browser scrolling or zooming the page.
       style={{ touchAction: 'none' }}
       camera={{ fov: cam.fovDeg, near: cam.near, far: cam.far, position: [0, 0, 1] }}
@@ -91,6 +98,7 @@ export function SpaceScene() {
         <Ephemeris sim={sim} />
         <RealStarfield />
         <group ref={sim.world}>
+          <SpacetimeGrid />
           <OrbitPaths />
           <BodyPoints />
           <CraftModel />

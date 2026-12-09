@@ -5,6 +5,7 @@ import { MathUtils, Matrix4, PerspectiveCamera, Quaternion, Vector2, Vector3, ty
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { galaxiesConfig, getBody, getExoplanet, registry, rootBody, sceneConfig } from '../../config'
 import { bodyOrientation } from '../../lib/ephemeris'
+import { gravitationalAccelerationMs2, timeLossPerYearMs } from '../../lib/relativity'
 import { scaleDistanceAu, scaleRadiusKm } from '../../lib/scale'
 import { craftRadiusUnits } from '../../lib/spacecraft'
 import { terrainHeightM } from '../../lib/terrain'
@@ -14,11 +15,11 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { craftKey, useSpaceStore } from '../../store/useSpaceStore'
 import type { ScaleMode } from '../../schemas/scene'
 import { LOCAL_GROUP, localGroupFocus } from './LocalGroup'
-import { FRAME_PRIORITY, VANTAGE_STAR_TARGET, skyTap, useSim, walkInput, type Ground, type SimFrame } from './simContext'
+import { FRAME_PRIORITY, VANTAGE_STAR_TARGET, freeFlightWarp, navTelemetry, skyTap, useSim, walkInput, type Ground, type SimFrame } from './simContext'
 
 const cam = sceneConfig.camera
 const { scaleJump } = sceneConfig.pov
-const { vantage: vantageCfg, optics } = sceneConfig
+const { vantage: vantageCfg, optics, physics, freeFlight: ffCfg } = sceneConfig
 const UP = new Vector3(0, 1, 0)
 const DEG = Math.PI / 180
 const OVERVIEW_ELEVATION = 0.8
@@ -29,6 +30,24 @@ const TAP_SLOP_PX = 8
 const LG_MIN_DISTANCE_FRACTION = 0.05
 
 type FramingDir = 'lit' | 'keep' | 'overview'
+type FreeFlightState = {
+  initialized: boolean
+  intergalactic: boolean
+  pos: Vector3
+  lgPos: Vector3
+  vel: Vector3
+  look: Vector3
+  lastWarpNonce: number
+  lastBodyId: string
+  warp: {
+    kind: 'body' | 'galaxy'
+    id: string
+    progress: number
+    startPos: Vector3
+    startLook: Vector3
+  } | null
+}
+
 type Rig = {
   lastKey: string | null
   lastMode: string | null
@@ -47,6 +66,11 @@ type Rig = {
   keys: Set<string>
   basis: Matrix4
   ground: Ground
+  ff: FreeFlightState
+  prevCamRel: Vector3
+  prevFocusId: string
+  prevIntergalactic: boolean
+  smoothSpeedKmS: number
 }
 
 type Scratch = { focus: Vector3; target: Vector3; sun: Vector3; dir: Vector3; side: Vector3; off: Vector3; q: Quaternion; n: Vector3; lg: Vector3 }
@@ -76,6 +100,21 @@ export function CameraRig() {
     keys: new Set(),
     basis: new Matrix4(),
     ground: { bodyId: '', localUp: new Vector3(0, 1, 0), quaternion: new Quaternion(), walkX: 0, walkZ: 0, eyeAboveSphereM: 0, radiusM: 1, unitsPerM: 1, terrain: false, sunDir: new Vector3(), earthDir: new Vector3() },
+    ff: {
+      initialized: false,
+      intergalactic: false,
+      pos: new Vector3(),
+      lgPos: new Vector3(),
+      vel: new Vector3(),
+      look: new Vector3(0, 0, -1),
+      lastWarpNonce: 0,
+      lastBodyId: '',
+      warp: null,
+    },
+    prevCamRel: new Vector3(),
+    prevFocusId: '',
+    prevIntergalactic: false,
+    smoothSpeedKmS: 0,
   })
   const v = useMemo<Scratch>(
     () => ({ focus: new Vector3(), target: new Vector3(), sun: new Vector3(), dir: new Vector3(), side: new Vector3(), off: new Vector3(), q: new Quaternion(), n: new Vector3(), lg: new Vector3() }),
@@ -148,9 +187,9 @@ export function CameraRig() {
     }
   }, [pov, gl])
 
-  // First person: WASD / arrow keys walk, Shift runs. Ignored while typing in a field.
+  // Free Flight & First person keyboard controls: WASD / arrows (+ Q/E in space), Shift boosts.
   useEffect(() => {
-    if (pov !== 'vantage') return
+    if (pov !== 'vantage' && pov !== 'freeFlight') return
     const keys = rig.current.keys
     const typing = (e: KeyboardEvent) => e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')
     const down = (e: KeyboardEvent) => {
@@ -169,12 +208,100 @@ export function CameraRig() {
     }
   }, [pov])
 
+  // Free Flight pointer look + scroll thrust, plus Orbit/ScaleJump scroll impulse tracking.
+  useEffect(() => {
+    const el = gl.domElement
+    if (pov !== 'freeFlight') {
+      const stampWheel = () => {
+        navTelemetry.lastImpulseMs = performance.now()
+      }
+      el.addEventListener('wheel', stampWheel, { passive: true })
+      return () => el.removeEventListener('wheel', stampWheel)
+    }
+
+    const pointers = new Map<number, { x: number; y: number; startX: number; startY: number }>()
+    let dragging = false
+    let pinchDist = 0
+    const spread = () => {
+      const [a, b] = [...pointers.values()]
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+    }
+    const down = (e: PointerEvent) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY })
+      el.setPointerCapture(e.pointerId)
+      if (pointers.size === 2) pinchDist = spread()
+    }
+    const move = (e: PointerEvent) => {
+      const p = pointers.get(e.pointerId)
+      if (!p) return
+      const dx = e.clientX - p.x
+      const dy = e.clientY - p.y
+      p.x = e.clientX
+      p.y = e.clientY
+      if (pointers.size === 2) {
+        const d = spread()
+        if (d > 0 && pinchDist > 0) {
+          const ff = rig.current.ff
+          const impulse = ((d - pinchDist) / 40) * freeFlightScaleUnits(ff, sim, useSpaceStore.getState().scaleMode) * ffCfg.scrollBoost
+          ff.vel.addScaledVector(ff.look, impulse)
+          ff.warp = null
+          navTelemetry.lastImpulseMs = performance.now()
+        }
+        pinchDist = d
+        return
+      }
+      if (!dragging && Math.hypot(e.clientX - p.startX, e.clientY - p.startY) < TAP_SLOP_PX) return
+      dragging = true
+      rig.current.ff.warp = null
+      rotateLook(rig.current.ff.look, UP, dx * ffCfg.dragSensitivity, dy * ffCfg.dragSensitivity, vantageCfg.maxPitchDeg * DEG)
+    }
+    const up = (e: PointerEvent) => {
+      pointers.delete(e.pointerId)
+      if (pointers.size < 2) pinchDist = 0
+      if (pointers.size === 0) dragging = false
+    }
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const ff = rig.current.ff
+      ff.warp = null
+      const norm = Math.abs(e.deltaY) < 4 ? Math.sign(e.deltaY) * 0.25 : Math.min(Math.abs(e.deltaY), 160) / 100
+      const step = -Math.sign(e.deltaY) * norm
+      const scaleRef = freeFlightScaleUnits(ff, sim, useSpaceStore.getState().scaleMode)
+      ff.vel.addScaledVector(ff.look, step * scaleRef * ffCfg.scrollBoost)
+      navTelemetry.lastImpulseMs = performance.now()
+    }
+
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+      el.removeEventListener('wheel', onWheel)
+    }
+  }, [pov, gl, sim])
+
   useFrame(({ camera }, delta) => {
     const st = useSpaceStore.getState()
     const k = reduced ? 1 : 1 - Math.exp(-cam.transitionLambda * delta)
     if (st.pov === 'vantage') {
+      rig.current.ff.initialized = false
+      navTelemetry.intergalactic = false
+      navTelemetry.speedKmS = 0
       firstPerson(camera, sim, rig.current, v, reduced ? 1 : 1 - Math.exp(-vantageCfg.trackLambda * delta), delta)
       return
+    }
+    if (st.pov === 'freeFlight') {
+      freeFlightFrame(camera, sim, rig.current, v, delta, reduced)
+      return
+    }
+    if (rig.current.ff.initialized) {
+      rig.current.ff.initialized = false
+      navTelemetry.intergalactic = false
     }
     setFov(camera, cam.fovDeg)
     sim.ground = null
@@ -203,6 +330,7 @@ export function CameraRig() {
       if (world) world.visible = false
       setNear(camera, cam.near)
       if (controls.current) controls.current.minDistance = desired * LG_MIN_DISTANCE_FRACTION
+      updateOrbitNavTelemetry(camera, r, delta, mode, id, true, sim)
       return
     }
 
@@ -248,13 +376,14 @@ export function CameraRig() {
       world.visible = !(jump && level === 'galactic' && camera.position.length() > solarDistance(mode) * 2)
     }
     if (controls.current) controls.current.minDistance = radius * cam.minDistanceInRadii
+    updateOrbitNavTelemetry(camera, r, delta, mode, focusId, false, sim)
   }, FRAME_PRIORITY.camera)
 
   return (
     <OrbitControls
       ref={controls}
       makeDefault
-      enabled={pov !== 'vantage'}
+      enabled={pov !== 'vantage' && pov !== 'freeFlight'}
       enablePan={false}
       enableDamping={!reduced}
       dampingFactor={cam.controls.dampingFactor}
@@ -548,4 +677,430 @@ function desiredDistance(
   // Frame the rings too, not just the globe.
   const extent = Math.max(1, (body.render.ring?.outerRadiusKm ?? 0) / body.telemetry.radiusKm)
   return radius * extent * cam.orbitDistanceInRadii
+}
+
+const MAJOR_GRAVITY_IDS = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const
+const _tmpDelta = new Vector3()
+const _tmpDir = new Vector3()
+const _tmpSide = new Vector3()
+const _tmpUp = new Vector3()
+const _tmpTargetPos = new Vector3()
+const _tmpTargetLook = new Vector3()
+
+function unitsToAu(units: number, mode: ScaleMode): number {
+  if (units <= 0) return 0
+  if (mode === 'true') return units / (physics.auInKm * sceneConfig.scaleModes.true.unitsPerKm)
+  const d = sceneConfig.scaleModes.navigable.distance
+  return Math.pow(units / d.unitsPerAuPow, 1 / d.exponent)
+}
+
+function unitsToPhysicalKm(
+  units: number,
+  fromOriginUnits: number,
+  mode: ScaleMode,
+  intergalactic: boolean,
+): number {
+  if (units <= 0) return 0
+  if (intergalactic) {
+    return (units / galaxiesConfig.unitsPerKpc) * physics.kpcInKm
+  }
+  if (mode === 'true') {
+    return units / sceneConfig.scaleModes.true.unitsPerKm
+  }
+  // Navigable mode is nonlinear r ~ au^exp; compute radial AU span around the camera's solar radius.
+  const auA = unitsToAu(Math.max(fromOriginUnits, 1e-6), mode)
+  const auB = unitsToAu(Math.max(fromOriginUnits + units, 1e-6), mode)
+  return Math.abs(auB - auA) * physics.auInKm
+}
+
+function physicalDistanceToBodyKm(
+  camWorldPos: Vector3,
+  bodyPos: readonly number[],
+  bodyRadiusKm: number,
+  mode: ScaleMode,
+  isSun = false,
+): number {
+  const dx = camWorldPos.x - (bodyPos[0] ?? 0)
+  const dy = camWorldPos.y - (bodyPos[1] ?? 0)
+  const dz = camWorldPos.z - (bodyPos[2] ?? 0)
+  const distUnits = Math.hypot(dx, dy, dz)
+  if (mode === 'true') {
+    return Math.max(bodyRadiusKm, distUnits / sceneConfig.scaleModes.true.unitsPerKm)
+  }
+  const rUnits = Math.max(scaleRadiusKm(bodyRadiusKm, mode, sceneConfig), 1e-9)
+  if (isSun && distUnits > rUnits * 2) {
+    return Math.max(bodyRadiusKm, unitsToAu(distUnits, mode) * physics.auInKm)
+  }
+  return Math.max(bodyRadiusKm, (distUnits / rUnits) * bodyRadiusKm)
+}
+
+function computeNearestAndGravity(
+  camWorldPos: Vector3,
+  mode: ScaleMode,
+  sim: SimFrame,
+  extraBodyId?: string,
+) {
+  let nearestName = rootBody.name
+  let nearestDistUnits = Infinity
+  let nearestDistKm = 0
+  let totalG = 0
+  let totalDilation = 0
+
+  const seen = new Set<string>()
+  const check = (id: string) => {
+    if (seen.has(id)) return
+    seen.add(id)
+    const p = sim.positions.get(id)
+    if (!p) return
+    const b = getBody(id)
+    const dUnits = Math.hypot(camWorldPos.x - (p[0] ?? 0), camWorldPos.y - (p[1] ?? 0), camWorldPos.z - (p[2] ?? 0))
+    const dKm = physicalDistanceToBodyKm(camWorldPos, p, b.telemetry.radiusKm, mode, id === rootBody.id)
+    totalG += gravitationalAccelerationMs2(b.telemetry.massKg, dKm, physics.gravitationalConstant)
+    totalDilation += timeLossPerYearMs(b.telemetry.massKg, dKm, physics)
+    if (dUnits < nearestDistUnits) {
+      nearestDistUnits = dUnits
+      nearestDistKm = dKm
+      nearestName = b.name
+    }
+  }
+
+  for (const id of MAJOR_GRAVITY_IDS) check(id)
+  if (extraBodyId && registry.bodies.some((b) => b.id === extraBodyId)) check(extraBodyId)
+
+  return { nearestName, nearestDistUnits, nearestDistKm, totalG, totalDilation }
+}
+
+function nearestGalaxyEntry(lgPos: Vector3) {
+  let best = LOCAL_GROUP[0]!
+  let bestDist = Infinity
+  for (const entry of LOCAL_GROUP) {
+    const gx = entry.frame.position.x
+    const gy = entry.frame.position.y
+    const gz = entry.frame.position.z
+    const d = Math.hypot(lgPos.x - gx, lgPos.y - gy, lgPos.z - gz)
+    if (d < bestDist) {
+      bestDist = d
+      best = entry
+    }
+  }
+  return { entry: best, distUnits: bestDist }
+}
+
+function freeFlightScaleUnits(ff: FreeFlightState, sim: SimFrame, mode: ScaleMode): number {
+  if (ff.intergalactic) {
+    const { entry, distUnits } = nearestGalaxyEntry(ff.lgPos)
+    return Math.max(distUnits, entry.diameter * 0.35, 0.5 * galaxiesConfig.unitsPerKpc)
+  }
+  let best = Math.max(ff.pos.length(), 1e-4)
+  for (const b of registry.bodies) {
+    const p = sim.positions.get(b.id)
+    if (!p) continue
+    const r = scaleRadiusKm(b.telemetry.radiusKm, mode, sceneConfig)
+    const d = Math.hypot(ff.pos.x - (p[0] ?? 0), ff.pos.y - (p[1] ?? 0), ff.pos.z - (p[2] ?? 0))
+    best = Math.min(best, Math.max(d, r * 0.65))
+  }
+  return Math.max(best, ffCfg.minSpeedUnitsPerSec)
+}
+
+function updateOrbitNavTelemetry(
+  camera: Camera,
+  r: Rig,
+  delta: number,
+  mode: ScaleMode,
+  focusId: string,
+  intergalactic: boolean,
+  sim: SimFrame,
+) {
+  const safeDelta = Math.max(delta, 1 / 120)
+  const sameContext = r.prevFocusId === focusId && r.prevIntergalactic === intergalactic
+  if (!sameContext) {
+    r.prevCamRel.copy(camera.position)
+    r.prevFocusId = focusId
+    r.prevIntergalactic = intergalactic
+    r.smoothSpeedKmS = 0
+  } else {
+    _tmpDelta.copy(camera.position).sub(r.prevCamRel)
+    const dUnits = _tmpDelta.length()
+    r.prevCamRel.copy(camera.position)
+    const stepKm = unitsToPhysicalKm(dUnits, camera.position.length(), mode, intergalactic)
+    const rawKmS = stepKm / safeDelta
+    const decay = 1 - Math.exp(-8 * safeDelta)
+    r.smoothSpeedKmS += (rawKmS - r.smoothSpeedKmS) * decay
+  }
+
+  navTelemetry.speedKmS = r.smoothSpeedKmS < 1e-3 ? 0 : r.smoothSpeedKmS
+  navTelemetry.intergalactic = false
+
+  if (intergalactic) {
+    const worldLg = _tmpDelta.copy(sim.localGroupFocus).add(camera.position)
+    const { entry, distUnits } = nearestGalaxyEntry(worldLg)
+    navTelemetry.regime = 'Intergalactic'
+    navTelemetry.nearestName = entry.name
+    navTelemetry.nearestDistanceKm = (distUnits / galaxiesConfig.unitsPerKpc) * physics.kpcInKm
+    navTelemetry.gravityMs2 = 0
+    navTelemetry.dilationMsPerYr = 0
+    return
+  }
+
+  const camWorld = _tmpDelta.copy(camera.position)
+  const focusPos = sim.positions.get(focusId)
+  if (focusPos) {
+    camWorld.x += focusPos[0] ?? 0
+    camWorld.y += focusPos[1] ?? 0
+    camWorld.z += focusPos[2] ?? 0
+  }
+  const grav = computeNearestAndGravity(camWorld, mode, sim, focusId)
+  const sunDistAu = unitsToAu(camWorld.length(), mode)
+  navTelemetry.regime = sunDistAu > 100 ? 'Interstellar' : sunDistAu > 0.05 ? 'Solar System' : 'Planetary'
+  navTelemetry.nearestName = grav.nearestName
+  navTelemetry.nearestDistanceKm = grav.nearestDistKm
+  navTelemetry.gravityMs2 = grav.totalG
+  navTelemetry.dilationMsPerYr = grav.totalDilation
+}
+
+const FREE_KEYS: Record<string, [number, number, number]> = {
+  KeyW: [0, 0, 1],
+  ArrowUp: [0, 0, 1],
+  KeyS: [0, 0, -1],
+  ArrowDown: [0, 0, -1],
+  KeyD: [1, 0, 0],
+  ArrowRight: [1, 0, 0],
+  KeyA: [-1, 0, 0],
+  ArrowLeft: [-1, 0, 0],
+  KeyE: [0, 1, 0],
+  KeyQ: [0, -1, 0],
+}
+
+function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delta: number, reduced: boolean) {
+  const st = useSpaceStore.getState()
+  const mode = st.scaleMode
+  const ff = r.ff
+  const safeDelta = Math.max(delta, 1 / 120)
+  const world = sim.world.current
+
+  setFov(camera, cam.fovDeg)
+  sim.ground = null
+  sim.daylight = 0
+
+  if (!ff.initialized) {
+    ff.initialized = true
+    ff.warp = null
+    ff.vel.set(0, 0, 0)
+    ff.lastWarpNonce = freeFlightWarp.nonce
+    ff.lastBodyId = st.selectedBodyId
+    if (r.lastKey?.startsWith('lg|')) {
+      ff.intergalactic = true
+      ff.lgPos.copy(sim.localGroupFocus).add(camera.position)
+      ff.look.set(0, 0, -1).applyQuaternion(camera.quaternion).normalize()
+    } else {
+      ff.intergalactic = false
+      const focusPos = sim.positions.get(sim.focusId || st.selectedBodyId) ?? [0, 0, 0]
+      ff.pos.set((focusPos[0] ?? 0) + camera.position.x, (focusPos[1] ?? 0) + camera.position.y, (focusPos[2] ?? 0) + camera.position.z)
+      ff.look.set(0, 0, -1).applyQuaternion(camera.quaternion).normalize()
+      if (ff.look.lengthSq() < 1e-8) ff.look.set(0, 0, -1)
+    }
+  }
+
+  // Trigger smooth autopilot warp if the user clicked a galaxy or body.
+  if (freeFlightWarp.nonce !== ff.lastWarpNonce) {
+    ff.lastWarpNonce = freeFlightWarp.nonce
+    ff.vel.set(0, 0, 0)
+    if (freeFlightWarp.kind === 'galaxy') {
+      if (!ff.intergalactic) {
+        ff.intergalactic = true
+        const dir = ff.pos.lengthSq() > 1e-8 ? _tmpDir.copy(ff.pos).normalize() : _tmpDir.set(0, 0.35, 1).normalize()
+        ff.lgPos.copy(dir).multiplyScalar(0.05 * galaxiesConfig.unitsPerKpc)
+      }
+      ff.warp = {
+        kind: 'galaxy',
+        id: freeFlightWarp.id,
+        progress: 0,
+        startPos: ff.lgPos.clone(),
+        startLook: ff.look.clone(),
+      }
+    } else {
+      if (ff.intergalactic) {
+        ff.intergalactic = false
+        const targetBody = sim.positions.get(freeFlightWarp.id) ?? [0, 0, 0]
+        const offsetUnits = scaleRadiusKm(getBody(freeFlightWarp.id).telemetry.radiusKm, mode, sceneConfig) * cam.orbitDistanceInRadii * 4
+        ff.pos.set((targetBody[0] ?? 0) + offsetUnits, (targetBody[1] ?? 0) + offsetUnits * 0.4, (targetBody[2] ?? 0) + offsetUnits)
+      }
+      ff.warp = {
+        kind: 'body',
+        id: freeFlightWarp.id,
+        progress: 0,
+        startPos: ff.pos.clone(),
+        startLook: ff.look.clone(),
+      }
+    }
+    ff.lastBodyId = st.selectedBodyId
+    navTelemetry.lastImpulseMs = performance.now()
+  } else if (st.selectedBodyId !== ff.lastBodyId) {
+    ff.lastBodyId = st.selectedBodyId
+    if (ff.intergalactic) {
+      ff.intergalactic = false
+      const targetBody = sim.positions.get(st.selectedBodyId) ?? [0, 0, 0]
+      const offsetUnits = scaleRadiusKm(getBody(st.selectedBodyId).telemetry.radiusKm, mode, sceneConfig) * cam.orbitDistanceInRadii * 4
+      ff.pos.set((targetBody[0] ?? 0) + offsetUnits, (targetBody[1] ?? 0) + offsetUnits * 0.4, (targetBody[2] ?? 0) + offsetUnits)
+    }
+    ff.vel.set(0, 0, 0)
+    ff.warp = {
+      kind: 'body',
+      id: st.selectedBodyId,
+      progress: 0,
+      startPos: ff.pos.clone(),
+      startLook: ff.look.clone(),
+    }
+    navTelemetry.lastImpulseMs = performance.now()
+  }
+
+  let speedUnitsPerSec: number
+
+  if (ff.warp) {
+    ff.warp.progress = Math.min(1, ff.warp.progress + (reduced ? 1 : safeDelta * 1.15))
+    const t = ff.warp.progress
+    const ease = 1 - Math.pow(1 - t, 3)
+
+    if (ff.warp.kind === 'galaxy') {
+      const entry = LOCAL_GROUP.find((g) => g.id === ff.warp?.id) ?? LOCAL_GROUP[0]!
+      const frame = entry.frame
+      const standOff = Math.max(entry.diameter * ffCfg.galaxyFocusMultiple * 0.72, 2.5 * galaxiesConfig.unitsPerKpc)
+      // Approach along the tilted disc normal so spiral arms read dramatically in 3D.
+      _tmpTargetPos.copy(frame.position).addScaledVector(frame.normal, standOff * 0.65).add(new Vector3(standOff * 0.45, standOff * 0.25, standOff * 0.45))
+      _tmpTargetLook.copy(frame.position).sub(_tmpTargetPos).normalize()
+      _tmpDelta.copy(ff.lgPos)
+      ff.lgPos.lerpVectors(ff.warp.startPos, _tmpTargetPos, ease)
+      ff.look.lerpVectors(ff.warp.startLook, _tmpTargetLook, ease).normalize()
+      speedUnitsPerSec = ff.lgPos.distanceTo(_tmpDelta) / safeDelta
+      navTelemetry.lastImpulseMs = performance.now()
+    } else {
+      const bId = ff.warp.id
+      const bp = sim.positions.get(bId) ?? [0, 0, 0]
+      const body = registry.bodies.some((b) => b.id === bId) ? getBody(bId) : rootBody
+      const radiusUnits = scaleRadiusKm(body.telemetry.radiusKm, mode, sceneConfig)
+      const standOff = radiusUnits * cam.orbitDistanceInRadii * Math.max(1, (body.render.ring?.outerRadiusKm ?? 0) / body.telemetry.radiusKm)
+      _tmpDir.copy(ff.warp.startPos).sub(new Vector3(bp[0] ?? 0, bp[1] ?? 0, bp[2] ?? 0))
+      if (_tmpDir.lengthSq() < 1e-12) _tmpDir.set(0.6, 0.3, 0.7)
+      _tmpDir.normalize()
+      _tmpTargetPos.set(bp[0] ?? 0, bp[1] ?? 0, bp[2] ?? 0).addScaledVector(_tmpDir, standOff)
+      _tmpTargetLook.set(bp[0] ?? 0, bp[1] ?? 0, bp[2] ?? 0).sub(_tmpTargetPos).normalize()
+      _tmpDelta.copy(ff.pos)
+      ff.pos.lerpVectors(ff.warp.startPos, _tmpTargetPos, ease)
+      ff.look.lerpVectors(ff.warp.startLook, _tmpTargetLook, ease).normalize()
+      speedUnitsPerSec = ff.pos.distanceTo(_tmpDelta) / safeDelta
+      navTelemetry.lastImpulseMs = performance.now()
+    }
+
+    if (t >= 1) ff.warp = null
+  } else {
+    // Keyboard thrust (WASD / Arrows / Q & E vertical + Shift turbo).
+    let ix = 0
+    let iy = 0
+    let iz = 0
+    for (const code of r.keys) {
+      const m = FREE_KEYS[code]
+      if (m) {
+        ix += m[0]
+        iy += m[1]
+        iz += m[2]
+      }
+    }
+    if (ix || iy || iz) {
+      const scaleRef = freeFlightScaleUnits(ff, sim, mode)
+      const turbo = r.keys.has('ShiftLeft') || r.keys.has('ShiftRight') ? ffCfg.turboMultiplier : 1
+      const thrust = scaleRef * ffCfg.keySpeedFactor * turbo * safeDelta * 3.5
+      _tmpSide.crossVectors(ff.look, UP)
+      if (_tmpSide.lengthSq() < 1e-8) _tmpSide.set(1, 0, 0)
+      _tmpSide.normalize()
+      _tmpUp.crossVectors(_tmpSide, ff.look).normalize()
+      ff.vel.addScaledVector(ff.look, iz * thrust)
+      ff.vel.addScaledVector(_tmpSide, ix * thrust)
+      ff.vel.addScaledVector(_tmpUp, iy * thrust)
+      navTelemetry.lastImpulseMs = performance.now()
+    }
+
+    // Subtle real inverse-square gravity curve inside the Solar System when the gravity grid is enabled.
+    if (!ff.intergalactic && st.spacetimeOpen) {
+      const grav = computeNearestAndGravity(ff.pos, mode, sim, st.selectedBodyId)
+      if (grav.totalG > 0.01) {
+        const sunPos = sim.positions.get(rootBody.id)
+        const selPos = sim.positions.get(st.selectedBodyId)
+        const target = selPos && st.selectedBodyId !== rootBody.id ? selPos : sunPos
+        if (target) {
+          _tmpDir.set((target[0] ?? 0) - ff.pos.x, (target[1] ?? 0) - ff.pos.y, (target[2] ?? 0) - ff.pos.z)
+          const d = _tmpDir.length()
+          if (d > 1e-6) {
+            const pull = Math.min(grav.totalG * 1e-4, d * 0.08)
+            ff.vel.addScaledVector(_tmpDir.normalize(), pull * safeDelta)
+          }
+        }
+      }
+    }
+
+    // Integrate velocity with smooth space drag.
+    const drag = Math.exp(-ffCfg.damping * safeDelta)
+    if (ff.intergalactic) ff.lgPos.addScaledVector(ff.vel, safeDelta)
+    else ff.pos.addScaledVector(ff.vel, safeDelta)
+    ff.vel.multiplyScalar(drag)
+    speedUnitsPerSec = ff.vel.length()
+    if (speedUnitsPerSec < ffCfg.minSpeedUnitsPerSec && !(ix || iy || iz)) {
+      ff.vel.set(0, 0, 0)
+      speedUnitsPerSec = 0
+    }
+  }
+
+  // Seamless crossing between Solar System / Interstellar and Intergalactic Local Group regimes.
+  const triggerUnits = scaleDistanceAu(ffCfg.intergalacticTriggerAu, mode, sceneConfig)
+  if (!ff.intergalactic && ff.pos.length() > triggerUnits) {
+    ff.intergalactic = true
+    _tmpDir.copy(ff.pos).normalize()
+    ff.lgPos.copy(_tmpDir).multiplyScalar(0.05 * galaxiesConfig.unitsPerKpc)
+    ff.vel.set(0, 0, 0)
+  } else if (ff.intergalactic && ff.lgPos.length() < 0.012 * galaxiesConfig.unitsPerKpc && ff.vel.dot(ff.lgPos) < 0) {
+    ff.intergalactic = false
+    _tmpDir.copy(ff.lgPos).normalize()
+    if (_tmpDir.lengthSq() < 1e-8) _tmpDir.set(0, 0, 1)
+    ff.pos.copy(_tmpDir).multiplyScalar(triggerUnits * 0.85)
+    ff.vel.set(0, 0, 0)
+  }
+
+  // Apply floating origin to scene.
+  camera.position.set(0, 0, 0)
+  camera.up.copy(UP)
+  camera.lookAt(ff.look)
+  navTelemetry.intergalactic = ff.intergalactic
+
+  if (ff.intergalactic) {
+    if (world) world.visible = false
+    sim.localGroupFocus.copy(ff.lgPos)
+    setNear(camera, cam.near)
+    const { entry, distUnits } = nearestGalaxyEntry(ff.lgPos)
+    const kmPerUnit = physics.kpcInKm / galaxiesConfig.unitsPerKpc
+    const rawKmS = speedUnitsPerSec * kmPerUnit
+    r.smoothSpeedKmS += (rawKmS - r.smoothSpeedKmS) * (1 - Math.exp(-10 * safeDelta))
+    navTelemetry.speedKmS = r.smoothSpeedKmS < 1e-3 ? 0 : r.smoothSpeedKmS
+    navTelemetry.regime = 'Intergalactic'
+    navTelemetry.nearestName = entry.name
+    navTelemetry.nearestDistanceKm = distUnits * kmPerUnit
+    navTelemetry.gravityMs2 = 0
+    navTelemetry.dilationMsPerYr = 0
+  } else {
+    sim.focusId = st.selectedBodyId
+    v.focus.copy(ff.pos)
+    if (world) {
+      world.visible = true
+      world.position.set(-ff.pos.x, -ff.pos.y, -ff.pos.z)
+    }
+    const grav = computeNearestAndGravity(ff.pos, mode, sim, st.selectedBodyId)
+    setNear(camera, Math.min(cam.near, Math.max(grav.nearestDistUnits * cam.nearFractionOfDistance, 1e-12)))
+    const rawKmS = unitsToPhysicalKm(speedUnitsPerSec, ff.pos.length(), mode, false)
+    r.smoothSpeedKmS += (rawKmS - r.smoothSpeedKmS) * (1 - Math.exp(-10 * safeDelta))
+    navTelemetry.speedKmS = r.smoothSpeedKmS < 1e-3 ? 0 : r.smoothSpeedKmS
+    const sunDistAu = unitsToAu(ff.pos.length(), mode)
+    navTelemetry.regime = sunDistAu > 100 ? 'Interstellar' : sunDistAu > 0.05 ? 'Solar System' : 'Planetary'
+    navTelemetry.nearestName = grav.nearestName
+    navTelemetry.nearestDistanceKm = grav.nearestDistKm
+    navTelemetry.gravityMs2 = grav.totalG
+    navTelemetry.dilationMsPerYr = grav.totalDilation
+  }
 }

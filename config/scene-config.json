@@ -142,6 +142,30 @@
   "hud": {
     "liveRefreshMs": 250
   },
+  "physics": {
+    "gravitationalConstant": 6.6743e-11,
+    "speedOfLightKms": 299792.458,
+    "auInKm": 149597870.7,
+    "lyInKm": 9460730472580.8,
+    "kpcInKm": 30856775814913670,
+    "secondsPerYear": 31557600
+  },
+  "freeFlight": {
+    "scrollBoost": 0.42,
+    "keySpeedFactor": 1.6,
+    "turboMultiplier": 4,
+    "damping": 3.4,
+    "dragSensitivity": 0.0022,
+    "minSpeedUnitsPerSec": 1e-6,
+    "intergalacticTriggerAu": 8000,
+    "galaxyFocusMultiple": 2.2
+  },
+  "spacetimeGrid": {
+    "halfExtentScale": 65,
+    "segments": 72,
+    "wellDepthScale": 2.6,
+    "softeningMinUnits": 0.35
+  },
   "postcard": {
     "footerTagline": "Clicked from SpaceLoom · https://github.com/mr-zero0/SpaceLoom",
     "footerCredit": "Positions: astronomy-engine, JPL Horizons · textures: Solar System Scope (CC BY 4.0) · stars: HYG (CC BY-SA 4.0)"

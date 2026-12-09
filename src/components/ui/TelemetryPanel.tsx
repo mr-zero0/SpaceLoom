@@ -3,6 +3,7 @@ import { usePolled } from '../../hooks/usePolled'
 import { formatAudienceDistance, formatAudienceMass, formatAudienceOrbitalPeriod } from '../../lib/audience'
 import { fmt1, formatDuration, formatSimDate } from '../../lib/format'
 import { computeLiveTelemetry } from '../../lib/liveTelemetry'
+import { einsteinDeflectionArcsec, formatDeflectionAngle, formatTimeDilation, timeLossPerYearMs } from '../../lib/relativity'
 import type { PhysicalFieldKey } from '../../schemas/audienceUi'
 import { simDateNow, useSpaceStore } from '../../store/useSpaceStore'
 import { SpotlightCard } from './primitives/SpotlightCard'
@@ -48,6 +49,24 @@ export function TelemetryPanel() {
     .map((key) => fieldValues[key])
     .filter((row): row is [string, string] => row !== null)
 
+  const relativityRows: [string, string][] =
+    ageTierId === 'explorer'
+      ? []
+      : [
+          ['Clock lag', formatTimeDilation(timeLossPerYearMs(t.massKg, t.radiusKm, sceneConfig.physics))],
+          [
+            'Light bend',
+            formatDeflectionAngle(
+              einsteinDeflectionArcsec(
+                t.massKg,
+                t.radiusKm,
+                sceneConfig.physics.gravitationalConstant,
+                sceneConfig.physics.speedOfLightKms,
+              ),
+            ),
+          ],
+        ]
+
   const liveRows: [string, string][] = [
     [tl.fromSun, body.kind === 'star' ? '—' : formatAudienceDistance(live.distanceFromSunKm, profile.units.distanceMode)],
     [tl.fromEarth, live.distanceFromEarthKm === null ? '—' : formatAudienceDistance(live.distanceFromEarthKm, profile.units.distanceMode)],
@@ -69,6 +88,13 @@ export function TelemetryPanel() {
 
       <h3 className="mt-3 mb-1.5 font-mono text-micro uppercase text-ink-faint">{tl.physicalHeading}</h3>
       <Rows rows={fixed} />
+
+      {relativityRows.length > 0 && (
+        <>
+          <h3 className="mt-3 mb-1.5 font-mono text-micro uppercase text-ink-faint">Gravity &amp; Spacetime</h3>
+          <Rows rows={relativityRows} />
+        </>
+      )}
 
       {tl.showMissions && body.missions.length > 0 && (
         <p className="mt-3 text-[11px] leading-4 text-ink-muted">
