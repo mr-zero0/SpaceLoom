@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { MathUtils, Matrix4, PerspectiveCamera, Quaternion, Vector2, Vector3, type Camera } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { galaxiesConfig, getBody, getCraft, getExoplanet, getStarVantage, registry, rootBody, sceneConfig } from '../../config'
+import { galaxiesConfig, getBody, getCraft, getExoplanet, getStarVantage, registry, rootBody, sceneConfig, spacecraftConfig } from '../../config'
 import { bodyOrientation } from '../../lib/ephemeris'
 import { gravitationalAccelerationMs2, timeLossPerYearMs } from '../../lib/relativity'
 import { scaleDistanceAu, scaleRadiusKm } from '../../lib/scale'
@@ -526,6 +526,114 @@ const _panTargetZero = new Vector3()
 const _invQ = new Quaternion()
 const _localScope = new Vector3()
 
+const _candDir = new Vector3()
+const _candPos = new Vector3()
+const _bestPos = new Vector3()
+
+function findNearestSkyTarget(
+  sim: SimFrame,
+  focus: Vector3,
+  lookDir: Vector3,
+  standKind: string,
+  standId: string,
+  starHostName: string,
+): { id: string; name: string; posRel: Vector3; radiusUnits: number } | null {
+  if (sim.starView) {
+    const sunDot = sim.starView.sunDir.dot(lookDir)
+    const starDot = sim.starView.starDir.dot(lookDir)
+    if (sunDot > starDot) {
+      return { id: rootBody.id, name: rootBody.name, posRel: _candPos.copy(sim.starView.sunDir).multiplyScalar(100), radiusUnits: 0 }
+    }
+    return { id: VANTAGE_STAR_TARGET, name: starHostName, posRel: _candPos.copy(sim.starView.starDir).multiplyScalar(100), radiusUnits: 0 }
+  }
+
+  let bestDot = -2
+  let bestId = ''
+  let bestName = ''
+  let bestRadius = 0
+
+  for (const b of registry.bodies) {
+    if (standKind === 'body' && b.id === standId) continue
+    const p = sim.positions.get(b.id)
+    if (!p) continue
+    _candPos.set((p[0] ?? 0) - focus.x, (p[1] ?? 0) - focus.y, (p[2] ?? 0) - focus.z)
+    if (_candPos.lengthSq() < 1e-12) continue
+    const dot = _candDir.copy(_candPos).normalize().dot(lookDir)
+    if (dot > bestDot) {
+      bestDot = dot
+      bestId = b.id
+      bestName = b.name
+      bestRadius = scaleRadiusKm(b.telemetry.radiusKm, 'true', sceneConfig)
+      _bestPos.copy(_candPos)
+    }
+  }
+
+  for (const c of spacecraftConfig.craft) {
+    const key = craftKey(c.id)
+    if (standKind === 'craft' && c.id === standId) continue
+    const p = sim.positions.get(key)
+    if (!p) continue
+    _candPos.set((p[0] ?? 0) - focus.x, (p[1] ?? 0) - focus.y, (p[2] ?? 0) - focus.z)
+    if (_candPos.lengthSq() < 1e-12) continue
+    const dot = _candDir.copy(_candPos).normalize().dot(lookDir)
+    if (dot > bestDot) {
+      bestDot = dot
+      bestId = key
+      bestName = c.name
+      bestRadius = craftRadiusUnits(c.id, 'true')
+      _bestPos.copy(_candPos)
+    }
+  }
+
+  if (!bestId) return null
+  return { id: bestId, name: bestName, posRel: _candPos.copy(_bestPos), radiusUnits: bestRadius }
+}
+
+function findNearestSpaceTarget(
+  sim: SimFrame,
+  camPos: Vector3,
+  lookDir: Vector3,
+  mode: ScaleMode,
+  intergalactic: boolean,
+): { id: string; name: string; posRel: Vector3; radiusUnits: number } {
+  let bestDot = -2
+  let bestId = ''
+  let bestName = ''
+  let bestRadius = 0
+
+  if (intergalactic) {
+    for (const g of LOCAL_GROUP) {
+      _candPos.copy(g.frame.position).sub(camPos)
+      if (_candPos.lengthSq() < 1e-12) continue
+      const dot = _candDir.copy(_candPos).normalize().dot(lookDir)
+      if (dot > bestDot) {
+        bestDot = dot
+        bestId = g.id
+        bestName = g.name
+        bestRadius = g.diameter * 0.5
+        _bestPos.copy(_candPos)
+      }
+    }
+    return { id: bestId || MILKY_WAY_ID, name: bestName || 'Milky Way', posRel: _candPos.copy(_bestPos), radiusUnits: bestRadius }
+  }
+
+  for (const b of registry.bodies) {
+    const p = sim.positions.get(b.id)
+    if (!p) continue
+    _candPos.set((p[0] ?? 0) - camPos.x, (p[1] ?? 0) - camPos.y, (p[2] ?? 0) - camPos.z)
+    if (_candPos.lengthSq() < 1e-12) continue
+    const dot = _candDir.copy(_candPos).normalize().dot(lookDir)
+    if (dot > bestDot) {
+      bestDot = dot
+      bestId = b.id
+      bestName = b.name
+      bestRadius = scaleRadiusKm(b.telemetry.radiusKm, mode, sceneConfig)
+      _bestPos.copy(_candPos)
+    }
+  }
+  return { id: bestId || rootBody.id, name: bestName || rootBody.name, posRel: _candPos.copy(_bestPos), radiusUnits: bestRadius }
+}
+
 function updateScopeTarget(
   camera: Camera,
   targetRelCamOrigin: Vector3,
@@ -777,9 +885,10 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
 
   const pan = readDirectionalPan(r)
   const telescopePan = st.fovDeg < optics.eyepieceBelowFovDeg
+  let steerNow = false
   if (scopeSteer.nonce !== r.lastSteerNonce) {
     r.lastSteerNonce = scopeSteer.nonce
-    if (r.lastVantageTargetId) st.setLookTarget(r.lastVantageTargetId)
+    steerNow = true
   } else if ((telescopePan || panInput.x !== 0 || panInput.y !== 0) && (pan.x !== 0 || pan.y !== 0)) {
     if (st.lookTargetId) st.setLookTarget(null)
     const panRad = st.fovDeg * DEG * 0.75 * pan.boost * delta
@@ -795,14 +904,15 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
   v.off.copy(r.look)
   camera.lookAt(v.off)
 
-  const aimId = st.lookTargetId ?? r.lastVantageTargetId
+  const starHostName = (vt.kind === 'exoplanet' ? getExoplanet(vt.id)?.host.name : getStarVantage(vt.id)?.name) ?? 'Star'
+  const aimId = st.lookTargetId
   if (aimId) {
     const dir = targetDirection(sim, aimId, camera, v.focus, v.dir)
     if (dir) {
       let aimName: string
       let radiusUnits = 0
       if (aimId === VANTAGE_STAR_TARGET) {
-        aimName = (vt.kind === 'exoplanet' ? getExoplanet(vt.id)?.host.name : getStarVantage(vt.id)?.name) ?? 'Star'
+        aimName = starHostName
         _tmpTargetPos.copy(dir).multiplyScalar(100)
       } else if (aimId.startsWith('craft:')) {
         const cid = aimId.slice('craft:'.length)
@@ -824,7 +934,14 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
       updateScopeTarget(camera, _tmpTargetPos, aimName, radiusUnits, false)
     } else scopeTarget.visible = false
   } else {
-    scopeTarget.visible = false
+    const nearest = findNearestSkyTarget(sim, v.focus, r.look, vt.kind, vt.id, starHostName)
+    if (nearest) {
+      r.lastVantageTargetId = nearest.id
+      if (steerNow) st.setLookTarget(nearest.id)
+      updateScopeTarget(camera, nearest.posRel, nearest.name, nearest.radiusUnits, false)
+    } else {
+      scopeTarget.visible = false
+    }
   }
 }
 function frameOrbit(camera: Camera, r: Rig, v: Scratch, desired: number, lit: boolean, k: number) {
@@ -1331,40 +1448,24 @@ function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delt
     navTelemetry.dilationMsPerYr = grav.totalDilation
   }
 
-  // Track active target for off-screen edge compass and handle C / compass click steering in Free Flight.
-  if (ff.intergalactic) {
-    const gEntry = LOCAL_GROUP.find((g) => g.id === (st.galaxyFocusId ?? MILKY_WAY_ID)) ?? LOCAL_GROUP[0]!
-    _tmpTargetPos.copy(gEntry.frame.position).sub(ff.lgPos)
-    const farOut = _tmpTargetPos.length() > gEntry.diameter * ffCfg.galaxyFocusMultiple * 3
-    if (scopeSteer.nonce !== r.lastSteerNonce) {
-      r.lastSteerNonce = scopeSteer.nonce
-      if (farOut) {
-        freeFlightWarp.kind = 'galaxy'
-        freeFlightWarp.id = gEntry.id
-        freeFlightWarp.nonce += 1
-      } else if (_tmpTargetPos.lengthSq() > 1e-8) {
-        ff.look.copy(_tmpTargetPos).normalize()
-        camera.lookAt(ff.look)
-      }
+  // Track angularly nearest landmark in Free Flight for off-screen edge compass and handle C / compass steering.
+  const camSpacePos = ff.intergalactic ? ff.lgPos : ff.pos
+  const nearest = findNearestSpaceTarget(sim, camSpacePos, ff.look, mode, ff.intergalactic)
+  const gEntry = ff.intergalactic ? LOCAL_GROUP.find((g) => g.id === nearest.id) : null
+  const farThreshold = gEntry ? gEntry.diameter * ffCfg.galaxyFocusMultiple * 3 : nearest.radiusUnits * cam.orbitDistanceInRadii * 6
+  const farOut = nearest.posRel.length() > Math.max(farThreshold, 1e-6)
+  if (scopeSteer.nonce !== r.lastSteerNonce) {
+    r.lastSteerNonce = scopeSteer.nonce
+    if (farOut) {
+      freeFlightWarp.kind = ff.intergalactic ? 'galaxy' : 'body'
+      freeFlightWarp.id = nearest.id
+      freeFlightWarp.nonce += 1
+      if (ff.intergalactic) st.setGalaxyFocus(nearest.id)
+      else st.select(nearest.id)
+    } else if (nearest.posRel.lengthSq() > 1e-8) {
+      ff.look.copy(nearest.posRel).normalize()
+      camera.lookAt(ff.look)
     }
-    updateScopeTarget(camera, _tmpTargetPos, gEntry.name, gEntry.diameter * 0.5, farOut)
-  } else {
-    const body = registry.bodies.some((b) => b.id === st.selectedBodyId) ? getBody(st.selectedBodyId) : rootBody
-    const bp = sim.positions.get(body.id) ?? [0, 0, 0]
-    _tmpTargetPos.set((bp[0] ?? 0) - ff.pos.x, (bp[1] ?? 0) - ff.pos.y, (bp[2] ?? 0) - ff.pos.z)
-    const rUnits = scaleRadiusKm(body.telemetry.radiusKm, mode, sceneConfig)
-    const farOut = _tmpTargetPos.length() > rUnits * cam.orbitDistanceInRadii * 6
-    if (scopeSteer.nonce !== r.lastSteerNonce) {
-      r.lastSteerNonce = scopeSteer.nonce
-      if (farOut) {
-        freeFlightWarp.kind = 'body'
-        freeFlightWarp.id = body.id
-        freeFlightWarp.nonce += 1
-      } else if (_tmpTargetPos.lengthSq() > 1e-8) {
-        ff.look.copy(_tmpTargetPos).normalize()
-        camera.lookAt(ff.look)
-      }
-    }
-    updateScopeTarget(camera, _tmpTargetPos, body.name, rUnits, farOut)
   }
+  updateScopeTarget(camera, nearest.posRel, nearest.name, nearest.radiusUnits, farOut)
 }
