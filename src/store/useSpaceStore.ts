@@ -52,6 +52,7 @@ type SpaceState = SimClock & {
   toggleSpacetime: () => void
   inspectCraft: (id: string) => void
   select: (id: string) => void
+  returnToEarth: () => void
   cycleSelection: (step: 1 | -1) => void
   setScaleMode: (mode: ScaleMode) => void
   setPov: (pov: Pov) => void
@@ -138,6 +139,19 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
     if (p === 'vantage') set({ selectedBodyId: id, lookTargetId: id })
     else if (p === 'freeFlight') set({ selectedBodyId: id, galaxyFocusId: null, craftFocusId: null })
     else set({ selectedBodyId: id, pov: 'orbital', craftFocusId: null })
+  },
+  returnToEarth: () => {
+    const s = get()
+    set({
+      selectedBodyId: vantageCfg.earthId,
+      pov: 'orbital',
+      fovDeg: optics.eyeFovDeg,
+      galaxyFocusId: null,
+      craftFocusId: null,
+      identified: null,
+      lookTargetId: null,
+      ...(s.pov === 'vantage' ? { scaleMode: s.scaleBeforeVantage } : {}),
+    })
   },
   cycleSelection: (step) => {
     const i = ids.indexOf(get().selectedBodyId)

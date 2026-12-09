@@ -79,4 +79,17 @@ describe('first-person store transitions', () => {
     s().toggleFde()
     expect(s().fdeOpen).toBe(true)
   })
+
+  it('returns cleanly to wide Earth orbital view from any mode', () => {
+    s().setVantage({ kind: 'star', id: 'sirius' })
+    s().setFov(0.0005)
+    s().setGalaxyFocus('m31')
+    s().returnToEarth()
+    expect(s().pov).toBe('orbital')
+    expect(s().selectedBodyId).toBe(sceneConfig.vantage.earthId)
+    expect(s().fovDeg).toBe(sceneConfig.optics.eyeFovDeg)
+    expect(s().galaxyFocusId).toBeNull()
+    expect(s().craftFocusId).toBeNull()
+    expect(s().scaleMode).toBe('navigable')
+  })
 })

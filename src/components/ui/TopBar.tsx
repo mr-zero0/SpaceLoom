@@ -1,5 +1,7 @@
-import { Glass, Select } from 'glisse'
-import { aiConfig, getAudienceProfile } from '../../config'
+import { Button, Glass, Select } from 'glisse'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { EarthIcon } from '@hugeicons/core-free-icons'
+import { aiConfig, getAudienceProfile, sceneConfig } from '../../config'
 import type { ScaleMode } from '../../schemas/scene'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
@@ -11,7 +13,17 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
   const setScaleMode = useSpaceStore((s) => s.setScaleMode)
   const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setAgeTier = useSpaceStore((s) => s.setAgeTier)
-  const firstPerson = useSpaceStore((s) => s.pov === 'vantage')
+  const pov = useSpaceStore((s) => s.pov)
+  const selectedBodyId = useSpaceStore((s) => s.selectedBodyId)
+  const craftFocusId = useSpaceStore((s) => s.craftFocusId)
+  const fovDeg = useSpaceStore((s) => s.fovDeg)
+  const returnToEarth = useSpaceStore((s) => s.returnToEarth)
+  const firstPerson = pov === 'vantage'
+  const atEarthHome =
+    pov === 'orbital' &&
+    selectedBodyId === sceneConfig.vantage.earthId &&
+    craftFocusId === null &&
+    fovDeg >= sceneConfig.camera.fovDeg - 0.1
   const profile = getAudienceProfile(ageTierId)
   const scaleOptions: readonly { value: ScaleMode; label: string }[] = [
     { value: 'navigable', label: profile.controls.scaleLabels.navigable },
@@ -53,7 +65,21 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
             onChange={setScaleMode}
           />
 
-          <ShareActions />
+          <div className="flex shrink-0 items-center gap-2">
+            <ShareActions />
+            <Button
+              variant={atEarthHome ? 'glass' : 'filled'}
+              size="sm"
+              onClick={returnToEarth}
+              aria-label="Return to Earth"
+              title="Return to Earth"
+              icon={<HugeiconsIcon icon={EarthIcon} size={15} strokeWidth={1.8} />}
+              className="shrink-0 font-mono text-[10px] uppercase sm:text-micro"
+              {...(!atEarthHome ? { tint: '#244b8f' } : {})}
+            >
+              <span className="hidden sm:inline">Earth</span>
+            </Button>
+          </div>
         </div>
       </Glass>
     </header>
