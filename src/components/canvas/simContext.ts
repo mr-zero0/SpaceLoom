@@ -83,6 +83,10 @@ export const navTelemetry = {
   lastImpulseMs: 0,
   /** Current spatial regime label ('Planetary' | 'Solar System' | 'Interstellar' | 'Intergalactic'). */
   regime: 'Solar System',
+  /** Nearest massive body or galaxy identifier. */
+  nearestId: 'earth',
+  /** Whether the nearest landmark is a Solar System body or an extragalactic target. */
+  nearestKind: 'body' as 'body' | 'galaxy',
   /** Nearest massive body or galaxy name. */
   nearestName: 'Earth',
   /** Distance to nearest body in km. */

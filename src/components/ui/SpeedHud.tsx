@@ -4,7 +4,7 @@ import { sceneConfig } from '../../config'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatCosmicSpeed, formatTimeDilation } from '../../lib/relativity'
 import { useSpaceStore } from '../../store/useSpaceStore'
-import { navTelemetry } from '../canvas/simContext'
+import { freeFlightWarp, navTelemetry } from '../canvas/simContext'
 
 const PHYSICS = sceneConfig.physics
 const STREAK_ANGLES = [12, 28, 44, 62, 118, 136, 152, 168, 192, 208, 224, 242, 298, 316, 332, 348]
@@ -32,6 +32,7 @@ function formatG(g: number): string {
  */
 export function SpeedHud() {
   const pov = useSpaceStore((s) => s.pov)
+  const panel = useSpaceStore((s) => s.panel)
   const spacetimeOpen = useSpaceStore((s) => s.spacetimeOpen)
   const reduced = useReducedMotion()
 
@@ -42,9 +43,31 @@ export function SpeedHud() {
   const valueRef = useRef<HTMLSpanElement>(null)
   const unitRef = useRef<HTMLSpanElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
+  const nearBtnRef = useRef<HTMLButtonElement>(null)
   const nearRef = useRef<HTMLSpanElement>(null)
   const gravRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLDivElement>(null)
+
+  const goToNearest = () => {
+    const st = useSpaceStore.getState()
+    const { nearestKind, nearestId } = navTelemetry
+    if (!nearestId) return
+    if (nearestKind === 'galaxy') {
+      if (st.pov === 'freeFlight') {
+        freeFlightWarp.kind = 'galaxy'
+        freeFlightWarp.id = nearestId
+        freeFlightWarp.nonce += 1
+      }
+      st.setGalaxyFocus(nearestId)
+      return
+    }
+    if (st.pov === 'freeFlight') {
+      freeFlightWarp.kind = 'body'
+      freeFlightWarp.id = nearestId
+      freeFlightWarp.nonce += 1
+    }
+    st.select(nearestId)
+  }
 
   const streakNodes = useMemo(
     () =>
@@ -62,14 +85,18 @@ export function SpeedHud() {
       const state = useSpaceStore.getState()
       const free = state.pov === 'freeFlight'
       const vantage = state.pov === 'vantage'
+      const rightDrawerOpen = state.panel === 'guide' || state.panel === 'explore'
       const sinceScroll = performance.now() - navTelemetry.lastImpulseMs
       const speed = navTelemetry.speedKmS
-      const moving = speed >= 0.05 || sinceScroll < 2200
-      const visible = !vantage && (free || moving)
+      const moving = speed >= 0.05 || sinceScroll < 3200
+      const visible = !vantage && !rightDrawerOpen && (free || moving)
 
       if (cardRef.current) {
         cardRef.current.style.opacity = visible ? '1' : '0'
         cardRef.current.style.transform = visible ? 'translateY(0)' : 'translateY(8px)'
+      }
+      if (nearBtnRef.current) {
+        nearBtnRef.current.style.pointerEvents = visible ? 'auto' : 'none'
       }
 
       const readout = formatCosmicSpeed(speed, PHYSICS)
@@ -106,7 +133,7 @@ export function SpeedHud() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [reduced, pov, spacetimeOpen])
+  }, [reduced, pov, spacetimeOpen, panel])
 
   if (pov === 'vantage') return null
 
@@ -137,7 +164,7 @@ export function SpeedHud() {
       <div
         ref={cardRef}
         aria-live="off"
-        className="pointer-events-none absolute inset-x-3 top-2 z-20 flex justify-end transition-[opacity,transform] duration-200 sm:inset-x-6 sm:top-auto sm:bottom-5 sm:justify-center"
+        className="pointer-events-none absolute top-2 right-3 z-20 flex justify-end transition-[opacity,transform] duration-200 sm:top-auto sm:right-6 sm:bottom-20"
         style={{ opacity: pov === 'freeFlight' ? 1 : 0 }}
       >
         <Glass className="min-w-44 max-w-56 rounded-panel border border-hairline px-3 py-2 shadow-lg sm:min-w-56 sm:max-w-72 sm:px-3.5 sm:py-2.5">
@@ -166,10 +193,22 @@ export function SpeedHud() {
             />
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-ink-muted tabular-nums">
-            <span ref={nearRef} className="truncate">
-              Earth · —
-            </span>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <button
+              ref={nearBtnRef}
+              type="button"
+              onClick={goToNearest}
+              title="Go to nearest landmark"
+              style={{ pointerEvents: pov === 'freeFlight' ? 'auto' : 'none' }}
+              className="group flex w-full items-center justify-between gap-2 rounded-control border border-hairline bg-white/5 px-2 py-1 text-left font-mono text-[10px] text-ink-muted tabular-nums transition-colors hover:border-signal/50 hover:bg-white/10 hover:text-ink"
+            >
+              <span ref={nearRef} className="truncate">
+                Earth · —
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-signal transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                ↗
+              </span>
+            </button>
           </div>
 
           <div

@@ -740,6 +740,7 @@ function computeNearestAndGravity(
   sim: SimFrame,
   extraBodyId?: string,
 ) {
+  let nearestId = rootBody.id
   let nearestName = rootBody.name
   let nearestDistUnits = Infinity
   let nearestDistKm = 0
@@ -760,6 +761,7 @@ function computeNearestAndGravity(
     if (dUnits < nearestDistUnits) {
       nearestDistUnits = dUnits
       nearestDistKm = dKm
+      nearestId = b.id
       nearestName = b.name
     }
   }
@@ -767,7 +769,7 @@ function computeNearestAndGravity(
   for (const id of MAJOR_GRAVITY_IDS) check(id)
   if (extraBodyId && registry.bodies.some((b) => b.id === extraBodyId)) check(extraBodyId)
 
-  return { nearestName, nearestDistUnits, nearestDistKm, totalG, totalDilation }
+  return { nearestId, nearestName, nearestDistUnits, nearestDistKm, totalG, totalDilation }
 }
 
 function nearestGalaxyEntry(lgPos: Vector3) {
@@ -835,6 +837,8 @@ function updateOrbitNavTelemetry(
     const worldLg = _tmpDelta.copy(sim.localGroupFocus).add(camera.position)
     const { entry, distUnits } = nearestGalaxyEntry(worldLg)
     navTelemetry.regime = 'Intergalactic'
+    navTelemetry.nearestId = entry.id
+    navTelemetry.nearestKind = 'galaxy'
     navTelemetry.nearestName = entry.name
     navTelemetry.nearestDistanceKm = (distUnits / galaxiesConfig.unitsPerKpc) * physics.kpcInKm
     navTelemetry.gravityMs2 = 0
@@ -852,6 +856,8 @@ function updateOrbitNavTelemetry(
   const grav = computeNearestAndGravity(camWorld, mode, sim, focusId)
   const sunDistAu = unitsToAu(camWorld.length(), mode)
   navTelemetry.regime = sunDistAu > 100 ? 'Interstellar' : sunDistAu > 0.05 ? 'Solar System' : 'Planetary'
+  navTelemetry.nearestId = grav.nearestId
+  navTelemetry.nearestKind = 'body'
   navTelemetry.nearestName = grav.nearestName
   navTelemetry.nearestDistanceKm = grav.nearestDistKm
   navTelemetry.gravityMs2 = grav.totalG
@@ -1080,6 +1086,8 @@ function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delt
     r.smoothSpeedKmS += (rawKmS - r.smoothSpeedKmS) * (1 - Math.exp(-10 * safeDelta))
     navTelemetry.speedKmS = r.smoothSpeedKmS < 1e-3 ? 0 : r.smoothSpeedKmS
     navTelemetry.regime = 'Intergalactic'
+    navTelemetry.nearestId = entry.id
+    navTelemetry.nearestKind = 'galaxy'
     navTelemetry.nearestName = entry.name
     navTelemetry.nearestDistanceKm = distUnits * kmPerUnit
     navTelemetry.gravityMs2 = 0
@@ -1098,6 +1106,8 @@ function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delt
     navTelemetry.speedKmS = r.smoothSpeedKmS < 1e-3 ? 0 : r.smoothSpeedKmS
     const sunDistAu = unitsToAu(ff.pos.length(), mode)
     navTelemetry.regime = sunDistAu > 100 ? 'Interstellar' : sunDistAu > 0.05 ? 'Solar System' : 'Planetary'
+    navTelemetry.nearestId = grav.nearestId
+    navTelemetry.nearestKind = 'body'
     navTelemetry.nearestName = grav.nearestName
     navTelemetry.nearestDistanceKm = grav.nearestDistKm
     navTelemetry.gravityMs2 = grav.totalG
