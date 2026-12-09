@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { sceneConfig } from '../../config'
-import { useCoarsePointer } from '../../hooks/useMediaQuery'
+import { useCoarsePointer, useCompact } from '../../hooks/useMediaQuery'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { panInput, walkInput } from '../canvas/simContext'
 
@@ -14,15 +14,17 @@ const KNOB_PX = 40
  */
 export function TouchWalkPad() {
   const coarse = useCoarsePointer()
+  const compact = useCompact()
   const pov = useSpaceStore((s) => s.pov)
   const vantageKind = useSpaceStore((s) => s.vantage.kind)
   const fovDeg = useSpaceStore((s) => s.fovDeg)
   const panel = useSpaceStore((s) => s.panel)
+  const sidebarOpen = useSpaceStore((s) => s.sidebarOpen)
 
   const telescopePan = pov === 'vantage' && fovDeg < sceneConfig.optics.eyepieceBelowFovDeg
   const zoomedOutOfVantage = pov !== 'vantage' && fovDeg < sceneConfig.camera.fovDeg - 0.1
   const walkingOnGround = coarse && pov === 'vantage' && (vantageKind === 'body' || vantageKind === 'exoplanet') && !telescopePan
-  const active = !panel && (walkingOnGround || (coarse && pov === 'vantage') || telescopePan || zoomedOutOfVantage)
+  const active = !panel && !(compact && sidebarOpen) && (walkingOnGround || (coarse && pov === 'vantage') || telescopePan || zoomedOutOfVantage)
 
   const pad = useRef<HTMLDivElement>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })

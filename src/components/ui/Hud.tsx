@@ -11,8 +11,10 @@ import { TelemetryPanel } from './TelemetryPanel'
 import { TopBar } from './TopBar'
 import { VantagePanel } from './VantagePanel'
 import { PanelSheet } from './primitives/PanelSheet'
+import { ScopeCompass } from './ScopeCompass'
 import { SpeedHud } from './SpeedHud'
 import { TouchWalkPad } from './TouchWalkPad'
+import { scopeSteer } from '../canvas/simContext'
 import { IdentifyCard } from './IdentifyCard'
 import { useCompact } from '../../hooks/useMediaQuery'
 import { decodeView } from '../../lib/shareState'
@@ -57,6 +59,10 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
         useSpaceStore.getState().toggleSidebar()
         return
       }
+      if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        scopeSteer.nonce += 1
+        return
+      }
       // In first person, free flight, or zoomed optics, arrow keys steer/pan the view instead of switching bodies.
       const st = useSpaceStore.getState()
       if (st.pov === 'vantage' || st.pov === 'freeFlight' || st.fovDeg < sceneConfig.camera.fovDeg - 0.1) return
@@ -84,6 +90,7 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
       <div className="relative flex min-h-0 flex-1 items-end gap-4 p-3 sm:items-start sm:p-6">
         <TouchWalkPad />
         {pov === 'vantage' && <IdentifyCard />}
+        <ScopeCompass />
         <SpeedHud />
         {/* On phones the guide drawer takes the space; the details sheet steps aside. */}
         {!(compact && (panel === 'guide' || panel === 'explore')) && (

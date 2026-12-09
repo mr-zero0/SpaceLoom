@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { MathUtils, Matrix4, PerspectiveCamera, Quaternion, Vector2, Vector3, type Camera } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { galaxiesConfig, getBody, getExoplanet, registry, rootBody, sceneConfig } from '../../config'
+import { galaxiesConfig, getBody, getCraft, getExoplanet, getStarVantage, registry, rootBody, sceneConfig } from '../../config'
 import { bodyOrientation } from '../../lib/ephemeris'
 import { gravitationalAccelerationMs2, timeLossPerYearMs } from '../../lib/relativity'
 import { scaleDistanceAu, scaleRadiusKm } from '../../lib/scale'
@@ -14,8 +14,8 @@ import { sunlightFraction } from '../../lib/eclipse'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { craftKey, useSpaceStore } from '../../store/useSpaceStore'
 import type { ScaleMode } from '../../schemas/scene'
-import { LOCAL_GROUP, localGroupFocus } from './LocalGroup'
-import { FRAME_PRIORITY, VANTAGE_STAR_TARGET, freeFlightWarp, navTelemetry, orbitReset, skyTap, useSim, walkInput, panInput, type Ground, type SimFrame } from './simContext'
+import { LOCAL_GROUP, MILKY_WAY_ID, localGroupFocus } from './LocalGroup'
+import { FRAME_PRIORITY, VANTAGE_STAR_TARGET, freeFlightWarp, navTelemetry, orbitReset, panInput, scopeSteer, scopeTarget, skyTap, useSim, walkInput, type Ground, type SimFrame } from './simContext'
 
 const cam = sceneConfig.camera
 const { scaleJump } = sceneConfig.pov
@@ -72,6 +72,8 @@ type Rig = {
   prevIntergalactic: boolean
   smoothSpeedKmS: number
   lastOrbitResetNonce: number
+  lastVantageTargetId: string | null
+  lastSteerNonce: number
 }
 
 type Scratch = { focus: Vector3; target: Vector3; sun: Vector3; dir: Vector3; side: Vector3; off: Vector3; q: Quaternion; n: Vector3; lg: Vector3 }
@@ -117,6 +119,8 @@ export function CameraRig() {
     prevIntergalactic: false,
     smoothSpeedKmS: 0,
     lastOrbitResetNonce: orbitReset.nonce,
+    lastVantageTargetId: null,
+    lastSteerNonce: scopeSteer.nonce,
   })
   const v = useMemo<Scratch>(
     () => ({ focus: new Vector3(), target: new Vector3(), sun: new Vector3(), dir: new Vector3(), side: new Vector3(), off: new Vector3(), q: new Quaternion(), n: new Vector3(), lg: new Vector3() }),
@@ -348,14 +352,24 @@ export function CameraRig() {
         r.lastKey = key
         controls.current?.target.set(0, 0, 0)
       }
+      if (scopeSteer.nonce !== r.lastSteerNonce) {
+        r.lastSteerNonce = scopeSteer.nonce
+        r.framing = { dir: 'overview', snap: reduced }
+        controls.current?.target.set(0, 0, 0)
+      }
       localGroupFocus(galaxyFocusId, v.lg)
       sim.localGroupFocus.lerp(v.lg, k)
       if (r.framing) frameOrbit(camera, r, v, desired, false, k)
-      applyOrbitPan(camera, controls.current, r, v, activeFov, cam.fovDeg, delta)
+      applyOrbitPan(camera, controls.current, r, v, activeFov, cam.fovDeg, delta, k)
       if (world) world.visible = false
       setNear(camera, cam.near)
       if (controls.current) controls.current.minDistance = desired * LG_MIN_DISTANCE_FRACTION
       updateOrbitNavTelemetry(camera, r, delta, mode, id, true, sim)
+      const lgEntry = entry ?? LOCAL_GROUP[0]
+      if (lgEntry) {
+        _tmpTargetPos.copy(lgEntry.frame.position).sub(sim.localGroupFocus)
+        updateScopeTarget(camera, _tmpTargetPos, lgEntry.name, lgEntry.diameter * 0.5, camera.position.length() > desired * 3.5)
+      }
       return
     }
 
@@ -376,7 +390,13 @@ export function CameraRig() {
     const key = `${focusId}|${p}|${jump ? level : ''}`
     if (orbitReset.nonce !== r.lastOrbitResetNonce) {
       r.lastOrbitResetNonce = orbitReset.nonce
+      r.lastSteerNonce = scopeSteer.nonce
       r.framing = { dir: 'lit', snap: reduced }
+      r.focusSnap = true
+      controls.current?.target.set(0, 0, 0)
+    } else if (scopeSteer.nonce !== r.lastSteerNonce) {
+      r.lastSteerNonce = scopeSteer.nonce
+      r.framing = { dir: p === 'orbital' ? 'lit' : 'overview', snap: reduced }
       r.focusSnap = true
       controls.current?.target.set(0, 0, 0)
     } else if (r.lastKey !== key) {
@@ -400,7 +420,7 @@ export function CameraRig() {
       if (v.focus.distanceTo(v.target) < Math.max(desired, radius) * cam.transitionSettleRatio) r.focusSnap = true
     }
     if (r.framing) frameOrbit(camera, r, v, desired, focusId !== rootBody.id, k)
-    applyOrbitPan(camera, controls.current, r, v, activeFov, cam.fovDeg, delta)
+    applyOrbitPan(camera, controls.current, r, v, activeFov, cam.fovDeg, delta, k)
 
     if (world) {
       world.position.set(-v.focus.x, -v.focus.y, -v.focus.z)
@@ -409,6 +429,10 @@ export function CameraRig() {
     }
     if (controls.current) controls.current.minDistance = radius * cam.minDistanceInRadii
     updateOrbitNavTelemetry(camera, r, delta, mode, focusId, false, sim)
+    const targetName = craftId ? (getCraft(craftId)?.name ?? craftId) : getBody(focusId).name
+    _tmpTargetPos.copy(v.target).sub(v.focus)
+    const zoomedWayOut = p === 'orbital' && camera.position.length() > desired * 6
+    updateScopeTarget(camera, _tmpTargetPos, targetName, radius, zoomedWayOut)
   }, FRAME_PRIORITY.camera)
 
   return (
@@ -499,6 +523,60 @@ function readDirectionalPan(r: Rig): { x: number; y: number; boost: number } {
 }
 
 const _panTargetZero = new Vector3()
+const _invQ = new Quaternion()
+const _localScope = new Vector3()
+
+function updateScopeTarget(
+  camera: Camera,
+  targetRelCamOrigin: Vector3,
+  name: string,
+  radiusUnits: number,
+  tooFarOut: boolean,
+) {
+  if (!(camera instanceof PerspectiveCamera)) {
+    scopeTarget.visible = false
+    return
+  }
+  _localScope.copy(targetRelCamOrigin).sub(camera.position).applyQuaternion(_invQ.copy(camera.quaternion).invert())
+  const dist = _localScope.length()
+  const tanY = Math.tan(MathUtils.degToRad(camera.fov * 0.5))
+  const tanX = tanY * Math.max(camera.aspect, 0.25)
+  const behind = _localScope.z >= -1e-12
+  const fwd = Math.max(-_localScope.z, 1e-12)
+  const nx = behind ? (_localScope.x >= 0 ? 2 : -2) : _localScope.x / (fwd * tanX)
+  const ny = behind ? (_localScope.y >= 0 ? 2 : -2) : _localScope.y / (fwd * tanY)
+  const angRadiusRad = dist > radiusUnits && radiusUnits > 0 ? Math.asin(Math.min(1, radiusUnits / dist)) : 0
+  const ndcRadiusX = Math.tan(angRadiusRad) / Math.max(tanX, 1e-9)
+  const ndcRadiusY = Math.tan(angRadiusRad) / Math.max(tanY, 1e-9)
+
+  const offScreen = behind || Math.abs(nx) - ndcRadiusX > 0.96 || Math.abs(ny) - ndcRadiusY > 0.96
+  const tinyDisc = tooFarOut && ndcRadiusY * 2 < 0.015
+
+  if (!offScreen && !tinyDisc) {
+    scopeTarget.visible = false
+    return
+  }
+
+  let dx = behind ? _localScope.x / Math.max(camera.aspect, 0.25) : nx
+  let dy = behind ? _localScope.y : ny
+  if (Math.hypot(dx, dy) < 1e-6) {
+    dx = 0
+    dy = 1
+  } else {
+    const len = Math.hypot(dx, dy)
+    dx /= len
+    dy /= len
+  }
+
+  scopeTarget.visible = true
+  scopeTarget.offScreen = offScreen
+  scopeTarget.name = name
+  scopeTarget.dirX = dx
+  scopeTarget.dirY = dy
+  scopeTarget.arrowDeg = MathUtils.radToDeg(Math.atan2(dx, dy))
+  scopeTarget.angleDeg = dist > 1e-12 ? MathUtils.radToDeg(Math.acos(MathUtils.clamp(-_localScope.z / dist, -1, 1))) : 0
+}
+
 function applyOrbitPan(
   camera: Camera,
   orbitControls: OrbitControlsImpl | null,
@@ -507,9 +585,17 @@ function applyOrbitPan(
   activeFov: number,
   wideFov: number,
   delta: number,
+  k: number,
 ) {
   const pan = readDirectionalPan(r)
-  if (pan.x === 0 && pan.y === 0) return
+  if (pan.x === 0 && pan.y === 0) {
+    // When zoomed back out to wide view cleanly decay manual pan offset back toward centered target.
+    if (activeFov >= wideFov - 2 && orbitControls && orbitControls.target.lengthSq() > 1e-12 && !r.framing) {
+      orbitControls.target.lerp(_panTargetZero, Math.min(1, k * 1.8))
+      if (orbitControls.target.lengthSq() < 1e-10) orbitControls.target.set(0, 0, 0)
+    }
+    return
+  }
   const fromJoy = panInput.x !== 0 || panInput.y !== 0
   if (!fromJoy && activeFov >= wideFov - 0.1) return
 
@@ -576,6 +662,9 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
     r.framing = null
     r.standLocal = null
     r.walk.set(0, 0)
+    r.lastVantageTargetId = st.lookTargetId
+  } else if (st.lookTargetId) {
+    r.lastVantageTargetId = st.lookTargetId
   }
 
   if (vt.kind === 'body') {
@@ -688,7 +777,10 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
 
   const pan = readDirectionalPan(r)
   const telescopePan = st.fovDeg < optics.eyepieceBelowFovDeg
-  if ((telescopePan || panInput.x !== 0 || panInput.y !== 0) && (pan.x !== 0 || pan.y !== 0)) {
+  if (scopeSteer.nonce !== r.lastSteerNonce) {
+    r.lastSteerNonce = scopeSteer.nonce
+    if (r.lastVantageTargetId) st.setLookTarget(r.lastVantageTargetId)
+  } else if ((telescopePan || panInput.x !== 0 || panInput.y !== 0) && (pan.x !== 0 || pan.y !== 0)) {
     if (st.lookTargetId) st.setLookTarget(null)
     const panRad = st.fovDeg * DEG * 0.75 * pan.boost * delta
     rotateLook(r.look, r.up, -pan.x * panRad, pan.y * panRad, vantageCfg.maxPitchDeg * DEG)
@@ -702,6 +794,38 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
   camera.up.copy(r.up)
   v.off.copy(r.look)
   camera.lookAt(v.off)
+
+  const aimId = st.lookTargetId ?? r.lastVantageTargetId
+  if (aimId) {
+    const dir = targetDirection(sim, aimId, camera, v.focus, v.dir)
+    if (dir) {
+      let aimName: string
+      let radiusUnits = 0
+      if (aimId === VANTAGE_STAR_TARGET) {
+        aimName = (vt.kind === 'exoplanet' ? getExoplanet(vt.id)?.host.name : getStarVantage(vt.id)?.name) ?? 'Star'
+        _tmpTargetPos.copy(dir).multiplyScalar(100)
+      } else if (aimId.startsWith('craft:')) {
+        const cid = aimId.slice('craft:'.length)
+        aimName = getCraft(cid)?.name ?? cid
+        const bp = sim.positions.get(aimId)
+        if (bp) {
+          _tmpTargetPos.set((bp[0] ?? 0) - v.focus.x, (bp[1] ?? 0) - v.focus.y, (bp[2] ?? 0) - v.focus.z)
+          radiusUnits = craftRadiusUnits(cid, 'true')
+        } else _tmpTargetPos.copy(dir).multiplyScalar(100)
+      } else {
+        const b = getBody(aimId)
+        aimName = b.name
+        const bp = sim.positions.get(aimId)
+        if (bp) {
+          _tmpTargetPos.set((bp[0] ?? 0) - v.focus.x, (bp[1] ?? 0) - v.focus.y, (bp[2] ?? 0) - v.focus.z)
+          radiusUnits = scaleRadiusKm(b.telemetry.radiusKm, 'true', sceneConfig)
+        } else _tmpTargetPos.copy(dir).multiplyScalar(100)
+      }
+      updateScopeTarget(camera, _tmpTargetPos, aimName, radiusUnits, false)
+    } else scopeTarget.visible = false
+  } else {
+    scopeTarget.visible = false
+  }
 }
 function frameOrbit(camera: Camera, r: Rig, v: Scratch, desired: number, lit: boolean, k: number) {
   if (!r.framing) return
@@ -1205,5 +1329,42 @@ function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delt
     navTelemetry.nearestDistanceKm = grav.nearestDistKm
     navTelemetry.gravityMs2 = grav.totalG
     navTelemetry.dilationMsPerYr = grav.totalDilation
+  }
+
+  // Track active target for off-screen edge compass and handle C / compass click steering in Free Flight.
+  if (ff.intergalactic) {
+    const gEntry = LOCAL_GROUP.find((g) => g.id === (st.galaxyFocusId ?? MILKY_WAY_ID)) ?? LOCAL_GROUP[0]!
+    _tmpTargetPos.copy(gEntry.frame.position).sub(ff.lgPos)
+    const farOut = _tmpTargetPos.length() > gEntry.diameter * ffCfg.galaxyFocusMultiple * 3
+    if (scopeSteer.nonce !== r.lastSteerNonce) {
+      r.lastSteerNonce = scopeSteer.nonce
+      if (farOut) {
+        freeFlightWarp.kind = 'galaxy'
+        freeFlightWarp.id = gEntry.id
+        freeFlightWarp.nonce += 1
+      } else if (_tmpTargetPos.lengthSq() > 1e-8) {
+        ff.look.copy(_tmpTargetPos).normalize()
+        camera.lookAt(ff.look)
+      }
+    }
+    updateScopeTarget(camera, _tmpTargetPos, gEntry.name, gEntry.diameter * 0.5, farOut)
+  } else {
+    const body = registry.bodies.some((b) => b.id === st.selectedBodyId) ? getBody(st.selectedBodyId) : rootBody
+    const bp = sim.positions.get(body.id) ?? [0, 0, 0]
+    _tmpTargetPos.set((bp[0] ?? 0) - ff.pos.x, (bp[1] ?? 0) - ff.pos.y, (bp[2] ?? 0) - ff.pos.z)
+    const rUnits = scaleRadiusKm(body.telemetry.radiusKm, mode, sceneConfig)
+    const farOut = _tmpTargetPos.length() > rUnits * cam.orbitDistanceInRadii * 6
+    if (scopeSteer.nonce !== r.lastSteerNonce) {
+      r.lastSteerNonce = scopeSteer.nonce
+      if (farOut) {
+        freeFlightWarp.kind = 'body'
+        freeFlightWarp.id = body.id
+        freeFlightWarp.nonce += 1
+      } else if (_tmpTargetPos.lengthSq() > 1e-8) {
+        ff.look.copy(_tmpTargetPos).normalize()
+        camera.lookAt(ff.look)
+      }
+    }
+    updateScopeTarget(camera, _tmpTargetPos, body.name, rUnits, farOut)
   }
 }

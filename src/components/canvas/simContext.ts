@@ -105,6 +105,26 @@ export const freeFlightWarp: { kind: 'body' | 'galaxy'; id: string; nonce: numbe
 /** Incremented on Return to Earth so Orbital view cleanly re-centers even if already on Earth. */
 export const orbitReset = { nonce: 0 }
 
+/** Live off-screen target direction & scope steering state written per frame (0 React re-renders). */
+export const scopeTarget = {
+  /** True when the active target lies outside the camera frustum (or is tiny after extreme zoom-out). */
+  visible: false,
+  /** True when the camera is pointed away or panned past the target edge (vs just tiny far away). */
+  offScreen: false,
+  /** Target display name (planet, spacecraft, or galaxy). */
+  name: 'Earth',
+  /** Edge direction unit vector in screen coordinates: x right (+1) / left (-1), y up (+1) / down (-1). */
+  dirX: 0,
+  dirY: 0,
+  /** Angle in degrees clockwise from screen-up (+Y) for rotating the pointer arrow. */
+  arrowDeg: 0,
+  /** Angular separation from camera center in degrees. */
+  angleDeg: 0,
+}
+
+/** Incremented when user clicks the edge compass or presses C to smoothly re-aim onto the active target. */
+export const scopeSteer = { nonce: 0 }
+
 /** Star vantage geometry for the HUD (outside the canvas): observer position, ecliptic AU, Sun at origin. */
 export const liveStarVantage: { observerEclAu: [number, number, number] | null; sunDistancePc: number } = { observerEclAu: null, sunDistancePc: 0 }
 

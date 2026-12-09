@@ -1,6 +1,6 @@
 import { Button, Glass, Select } from 'glisse'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { EarthIcon } from '@hugeicons/core-free-icons'
+import { ArrowTurnBackwardIcon, EarthIcon } from '@hugeicons/core-free-icons'
 import { aiConfig, getAudienceProfile, sceneConfig } from '../../config'
 import type { ScaleMode } from '../../schemas/scene'
 import { useSpaceStore } from '../../store/useSpaceStore'
@@ -67,18 +67,28 @@ export function TopBar({ onHome }: { onHome?: (() => void) | undefined }) {
 
           <div className="flex shrink-0 items-center gap-2">
             <ShareActions />
-            <Button
-              variant={atEarthHome ? 'glass' : 'filled'}
-              size="sm"
-              onClick={returnToEarth}
-              aria-label="Return to Earth"
-              title="Return to Earth"
-              icon={<HugeiconsIcon icon={EarthIcon} size={15} strokeWidth={1.8} />}
-              className="shrink-0 font-mono text-[10px] uppercase sm:text-micro"
-              {...(!atEarthHome ? { tint: '#244b8f' } : {})}
-            >
-              <span className="hidden sm:inline">Earth</span>
-            </Button>
+            <div className="group relative flex items-center">
+              <Button
+                variant={atEarthHome ? 'glass' : 'filled'}
+                size="sm"
+                onClick={returnToEarth}
+                aria-label="Return to Earth"
+                title="Return to Earth"
+                className="shrink-0"
+                {...(!atEarthHome ? { tint: '#244b8f' } : {})}
+              >
+                <span className="flex items-center gap-1">
+                  <HugeiconsIcon icon={ArrowTurnBackwardIcon} size={13} strokeWidth={2} />
+                  <HugeiconsIcon icon={EarthIcon} size={15} strokeWidth={1.8} />
+                </span>
+              </Button>
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute top-full right-0 z-30 mt-1.5 whitespace-nowrap rounded-control border border-hairline bg-void/90 px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase text-ink opacity-0 shadow-md backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+              >
+                Return to Earth
+              </span>
+            </div>
           </div>
         </div>
       </Glass>
