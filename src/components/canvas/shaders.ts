@@ -37,7 +37,7 @@ export const surfaceShader = {
       #include <logdepthbuf_fragment>
       float ndl = dot(normalize(vNormalW), uSunDir);
       float light = uAmbient + uSunIntensity * max(ndl, 0.0);
-      vec4 tex = texture2D(uMap, vUv);
+      vec4 tex = texture2D(uMap, vUv, -0.35);
       #ifdef CLOUD_LAYER
         // Cloud maps are greyscale: brightness is coverage.
         gl_FragColor = vec4(vec3(light), tex.r);
@@ -52,7 +52,7 @@ export const surfaceShader = {
         vec3 col = tex.rgb * light + vec3(0.95, 0.97, 1.0) * spec + vec3(0.18, 0.24, 0.36) * fresnel * max(ndl + 0.15, 0.0) * 0.12;
         #ifdef USE_NIGHT
           float night = 1.0 - smoothstep(-uSoftness, uSoftness, ndl);
-          col += texture2D(uNight, vUv).rgb * night * uNightIntensity;
+          col += texture2D(uNight, vUv, -0.35).rgb * night * uNightIntensity;
         #endif
         gl_FragColor = vec4(col, 1.0);
       #endif
@@ -228,7 +228,7 @@ export const ringShader = {
     varying vec3 vPosW;
     void main() {
       #include <logdepthbuf_fragment>
-      vec4 tex = texture2D(uMap, vec2(vUv.x, 0.5));
+      vec4 tex = texture2D(uMap, vec2(vUv.x, 0.5), -0.35);
       // Planet shadow: does the ray toward the Sun pass through the planet sphere?
       vec3 toP = uPlanetCenter - vPosW;
       float t = dot(toP, uSunDir);

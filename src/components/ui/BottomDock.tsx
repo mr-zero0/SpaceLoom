@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Button, Glass } from 'glisse'
-import { getAudienceProfile, registry } from '../../config'
+import { getAudienceProfile, registry, sceneConfig } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
+import { magnification } from '../../lib/photometry'
 import type { Pov, ScaleJumpLevel } from '../../schemas/scene'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { LOCAL_GROUP } from '../canvas/LocalGroup'
@@ -15,6 +16,66 @@ const LEVELS = [
   { value: 'galactic', label: 'Milky Way' },
   { value: 'localGroup', label: 'Local Group' },
 ] as const satisfies readonly { value: ScaleJumpLevel; label: string }[]
+
+const LOG_OPTICS_MIN = Math.log10(sceneConfig.optics.minFovDeg)
+const LOG_OPTICS_WIDE = Math.log10(sceneConfig.camera.fovDeg)
+
+function formatZoomTag(fovDeg: number): string {
+  const effective = Math.min(sceneConfig.camera.fovDeg, fovDeg)
+  const ratio = sceneConfig.camera.fovDeg / effective
+  if (ratio < 1.1) return '1×'
+  const m = magnification(effective, sceneConfig.optics)
+  if (m >= 1_000_000) return `${(m / 1_000_000).toFixed(1)}M×`
+  if (m >= 1000) return `${Math.round(m / 1000)}k×`
+  return `${Math.round(m)}×`
+}
+
+function ZoomStrip({ fovDeg, setFov }: { fovDeg: number; setFov: (deg: number) => void }) {
+  const effective = Math.min(sceneConfig.camera.fovDeg, fovDeg)
+  const sliderVal = Math.round(((LOG_OPTICS_WIDE - Math.log10(effective)) / (LOG_OPTICS_WIDE - LOG_OPTICS_MIN)) * 1000)
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-hairline px-3 py-1.5 sm:px-6">
+      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-faint">Optics</span>
+      <div className="flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          aria-pressed={effective >= sceneConfig.camera.fovDeg - 0.1}
+          onClick={() => setFov(sceneConfig.optics.eyeFovDeg)}
+          className="rounded-panel px-2 py-1 font-mono text-[10px] uppercase text-ink-muted hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink"
+        >
+          1× Wide
+        </button>
+        {sceneConfig.optics.presets.slice(1).map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-pressed={Math.abs(effective - p.fovDeg) < p.fovDeg * 0.25}
+            onClick={() => setFov(p.fovDeg)}
+            className="rounded-panel px-2 py-1 font-mono text-[10px] uppercase text-ink-muted hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <div className="ml-auto flex min-w-36 flex-1 items-center gap-2 sm:max-w-56">
+        <input
+          type="range"
+          aria-label="Telescope optical magnification"
+          min={0}
+          max={1000}
+          value={sliderVal}
+          onChange={(e) => {
+            const t = Number(e.target.value) / 1000
+            if (t <= 0.01) setFov(sceneConfig.optics.eyeFovDeg)
+            else setFov(Math.pow(10, LOG_OPTICS_WIDE - t * (LOG_OPTICS_WIDE - LOG_OPTICS_MIN)))
+          }}
+          className="h-1 flex-1 cursor-pointer accent-signal"
+        />
+        <span className="w-12 text-right font-mono text-[10px] text-signal tabular-nums">{formatZoomTag(fovDeg)}</span>
+      </div>
+    </div>
+  )
+}
 
 function BodyBar() {
   const selected = useSpaceStore((s) => s.selectedBodyId)
@@ -111,10 +172,14 @@ export function BottomDock() {
   const setLevel = useSpaceStore((s) => s.setScaleJumpLevel)
   const spacetimeOpen = useSpaceStore((s) => s.spacetimeOpen)
   const toggleSpacetime = useSpaceStore((s) => s.toggleSpacetime)
+  const fovDeg = useSpaceStore((s) => s.fovDeg)
+  const setFov = useSpaceStore((s) => s.setFov)
   const panel = useSpaceStore((s) => s.panel)
   const setPanel = useSpaceStore((s) => s.setPanel)
   const compact = useCompact()
   const [timeOpen, setTimeOpen] = useState(false)
+  const [zoomOpen, setZoomOpen] = useState(false)
+  const zoomedIn = pov !== 'vantage' && fovDeg < sceneConfig.camera.fovDeg - 0.1
   const profile = getAudienceProfile(ageTierId)
   const { povLabels, scaleLevelLabels, dockLabels } = profile.controls
   const povOptions = [
@@ -134,6 +199,7 @@ export function BottomDock() {
       <Glass variant="regular" className="border-t border-hairline pb-[env(safe-area-inset-bottom)]">
         <BodyBar />
         {showGalaxies && <GalaxyBar />}
+        {pov !== 'vantage' && zoomOpen && <ZoomStrip fovDeg={fovDeg} setFov={setFov} />}
         <div
           className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-3 py-1.5 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:px-6 sm:py-2"
           role="toolbar"
@@ -156,9 +222,18 @@ export function BottomDock() {
           )}
           <div className="ml-auto flex shrink-0 gap-2">
             {pov !== 'vantage' && (
-              <DockButton pressed={spacetimeOpen} onClick={toggleSpacetime} title="Toggle 3D gravitational curvature lattice">
-                {dockLabels.spacetime}
-              </DockButton>
+              <>
+                <DockButton
+                  pressed={zoomOpen || zoomedIn}
+                  onClick={() => setZoomOpen(!zoomOpen)}
+                  title="Telescope optical zoom (or hold Alt + Scroll anywhere)"
+                >
+                  Zoom {formatZoomTag(fovDeg)}
+                </DockButton>
+                <DockButton pressed={spacetimeOpen} onClick={toggleSpacetime} title="Toggle 3D gravitational curvature lattice">
+                  {dockLabels.spacetime}
+                </DockButton>
+              </>
             )}
             <DockButton pressed={panel === 'explore'} onClick={() => setPanel(panel === 'explore' ? null : 'explore')}>
               {dockLabels.explore}

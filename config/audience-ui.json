@@ -75,7 +75,9 @@
           "eye": "Eyes",
           "binoculars": "Binoculars",
           "telescope": "Telescope",
-          "observatory": "Giant scope"
+          "observatory": "Giant scope",
+          "deepSpace": "Super scope",
+          "max": "Max zoom"
         },
         "distanceLabel": "How far away",
         "sizeLabel": "How big it looks",
@@ -174,7 +176,9 @@
           "eye": "Naked eye",
           "binoculars": "Binoculars",
           "telescope": "Telescope",
-          "observatory": "Observatory"
+          "observatory": "Observatory",
+          "deepSpace": "Deep space",
+          "max": "Max zoom"
         },
         "distanceLabel": "Distance",
         "sizeLabel": "Apparent size",
@@ -273,7 +277,9 @@
           "eye": "Naked eye",
           "binoculars": "Binoculars",
           "telescope": "Telescope",
-          "observatory": "Observatory"
+          "observatory": "Observatory",
+          "deepSpace": "Deep space",
+          "max": "Max zoom"
         },
         "distanceLabel": "Distance",
         "sizeLabel": "Apparent size",
@@ -372,7 +378,9 @@
           "eye": "Naked eye",
           "binoculars": "Binoculars",
           "telescope": "Telescope",
-          "observatory": "Observatory"
+          "observatory": "Observatory",
+          "deepSpace": "Deep space",
+          "max": "Max 1.2M×"
         },
         "distanceLabel": "Distance",
         "sizeLabel": "Angular diameter",

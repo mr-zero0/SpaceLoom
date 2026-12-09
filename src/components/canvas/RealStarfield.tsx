@@ -127,7 +127,8 @@ export function RealStarfield() {
     if (buffers) sim.stars = { positions3d: buffers.positions3d, absMags: buffers.absMags, names: buffers.names, vantage: uniforms.uVantage.value }
     // Daylight glare hides stars (only through a telescope do the brightest survive: shortcut, not modelled).
     uniforms.uDaylight.value = sim.daylight
-    uniforms.uLimit.value = pov === 'vantage' && camera instanceof PerspectiveCamera ? limitingMagnitude(fovDeg, sceneConfig.optics) : cfg.faintestMagnitude
+    const activeFov = pov === 'vantage' ? fovDeg : Math.min(sceneConfig.camera.fovDeg, fovDeg)
+    uniforms.uLimit.value = camera instanceof PerspectiveCamera ? Math.max(pov === 'vantage' ? -Infinity : cfg.faintestMagnitude, limitingMagnitude(activeFov, sceneConfig.optics)) : cfg.faintestMagnitude
 
     // Observer near another star: move the vantage there and tell the camera where things are.
     const star = vantage.kind === 'star' && pov === 'vantage' ? getStarVantage(vantage.id) : undefined

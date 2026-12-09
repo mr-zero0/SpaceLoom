@@ -30,8 +30,8 @@
     "cloudMinShellScale": 1.004
   },
   "geometry": {
-    "sphereSegments": 96,
-    "ringSegments": 160
+    "sphereSegments": 128,
+    "ringSegments": 220
   },
   "camera": {
     "fovDeg": 45,
@@ -39,12 +39,12 @@
     "nearFractionOfDistance": 0.001,
     "far": 10000000,
     "orbitDistanceInRadii": 3,
-    "minDistanceInRadii": 1.15,
+    "minDistanceInRadii": 1.035,
     "transitionLambda": 3.2,
     "transitionSettleRatio": 0.001,
     "framingSettleRatio": 0.01,
     "framingSettleAngleRad": 0.001,
-    "controls": { "dampingFactor": 0.08, "rotateSpeed": 0.5, "zoomSpeed": 2.5 },
+    "controls": { "dampingFactor": 0.08, "rotateSpeed": 0.5, "zoomSpeed": 3.4 },
     "litViewAngleDeg": 55,
     "litViewElevation": 0.25,
     "initialBodyId": "earth"
@@ -59,15 +59,17 @@
   },
   "optics": {
     "eyeFovDeg": 60,
-    "minFovDeg": 0.005,
+    "minFovDeg": 0.00005,
     "maxFovDeg": 75,
     "eyeLimitingMagnitude": 6.5,
-    "wheelZoomPerDeltaY": 0.0012,
+    "wheelZoomPerDeltaY": 0.0016,
     "presets": [
       { "id": "eye", "label": "Naked eye", "fovDeg": 60 },
       { "id": "binoculars", "label": "Binoculars", "fovDeg": 6 },
       { "id": "telescope", "label": "Telescope", "fovDeg": 0.4 },
-      { "id": "observatory", "label": "Observatory", "fovDeg": 0.06 }
+      { "id": "observatory", "label": "Observatory", "fovDeg": 0.02 },
+      { "id": "deepSpace", "label": "Deep space", "fovDeg": 0.0005 },
+      { "id": "max", "label": "Max zoom", "fovDeg": 0.00005 }
     ],
     "eyepieceBelowFovDeg": 10
   },
@@ -130,9 +132,9 @@
     "hideAboveRadiusPx": 10
   },
   "quality": {
-    "hiResOnPx": 480,
-    "hiResOffPx": 220,
-    "hiResSphereSegments": 256,
+    "hiResOnPx": 80,
+    "hiResOffPx": 45,
+    "hiResSphereSegments": 320,
     "maxDpr": 2,
     "phoneMaxDpr": 1.5,
     "skySteps": { "view": 12, "light": 6 },

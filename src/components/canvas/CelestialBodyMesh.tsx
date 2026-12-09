@@ -164,8 +164,10 @@ function Ring({ body, sunDir, center, radius, hiRes = false }: { body: Celestial
   const hrRing = hiRes ? body.render.hiRes?.ringMap : undefined
   const hrUrl = hrRing ? hiResPath(hrRing) : undefined
   const url = hrUrl ?? ring?.map ?? body.render.albedoMap
+  const maxAniso = useThree((s) => s.gl.capabilities.getMaxAnisotropy())
   const map = useTexture(url, (t) => {
     t.colorSpace = SRGBColorSpace
+    t.anisotropy = maxAniso
   })
   useReleaseOnUnmount([url], [map], Boolean(hrUrl))
   const geo = useMemo(() => {

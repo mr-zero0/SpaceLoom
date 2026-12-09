@@ -75,6 +75,8 @@ export const AudienceProfileSchema = z.object({
       binoculars: NonEmpty,
       telescope: NonEmpty,
       observatory: NonEmpty,
+      deepSpace: NonEmpty,
+      max: NonEmpty,
     }),
     distanceLabel: NonEmpty,
     sizeLabel: NonEmpty,

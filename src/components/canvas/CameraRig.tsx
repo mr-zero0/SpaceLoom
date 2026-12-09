@@ -208,14 +208,21 @@ export function CameraRig() {
     }
   }, [pov])
 
-  // Free Flight pointer look + scroll thrust, plus Orbit/ScaleJump scroll impulse tracking.
+  // Free Flight pointer look + scroll thrust, plus Alt+Wheel optical zoom & Orbit/ScaleJump scroll impulse tracking.
   useEffect(() => {
     const el = gl.domElement
     if (pov !== 'freeFlight') {
-      const stampWheel = () => {
+      const stampWheel = (e: WheelEvent) => {
+        if (e.altKey) {
+          e.preventDefault()
+          const st = useSpaceStore.getState()
+          const baseFov = st.fovDeg > cam.fovDeg ? cam.fovDeg : st.fovDeg
+          st.setFov(baseFov * Math.exp(e.deltaY * optics.wheelZoomPerDeltaY))
+          return
+        }
         navTelemetry.lastImpulseMs = performance.now()
       }
-      el.addEventListener('wheel', stampWheel, { passive: true })
+      el.addEventListener('wheel', stampWheel, { passive: false })
       return () => el.removeEventListener('wheel', stampWheel)
     }
 
@@ -253,7 +260,10 @@ export function CameraRig() {
       if (!dragging && Math.hypot(e.clientX - p.startX, e.clientY - p.startY) < TAP_SLOP_PX) return
       dragging = true
       rig.current.ff.warp = null
-      rotateLook(rig.current.ff.look, UP, dx * ffCfg.dragSensitivity, dy * ffCfg.dragSensitivity, vantageCfg.maxPitchDeg * DEG)
+      const st = useSpaceStore.getState()
+      const activeFov = Math.min(cam.fovDeg, st.fovDeg)
+      const sens = ffCfg.dragSensitivity * Math.max(activeFov / cam.fovDeg, 0.00001)
+      rotateLook(rig.current.ff.look, UP, dx * sens, dy * sens, vantageCfg.maxPitchDeg * DEG)
     }
     const up = (e: PointerEvent) => {
       pointers.delete(e.pointerId)
@@ -262,6 +272,12 @@ export function CameraRig() {
     }
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
+      if (e.altKey) {
+        const st = useSpaceStore.getState()
+        const baseFov = st.fovDeg > cam.fovDeg ? cam.fovDeg : st.fovDeg
+        st.setFov(baseFov * Math.exp(e.deltaY * optics.wheelZoomPerDeltaY))
+        return
+      }
       const ff = rig.current.ff
       ff.warp = null
       const norm = Math.abs(e.deltaY) < 4 ? Math.sign(e.deltaY) * 0.25 : Math.min(Math.abs(e.deltaY), 160) / 100
@@ -303,10 +319,12 @@ export function CameraRig() {
       rig.current.ff.initialized = false
       navTelemetry.intergalactic = false
     }
-    setFov(camera, cam.fovDeg)
+    const activeFov = Math.min(cam.fovDeg, st.fovDeg)
+    setFov(camera, activeFov)
     sim.ground = null
     sim.daylight = 0
     const r = rig.current
+    if (controls.current) controls.current.rotateSpeed = cam.controls.rotateSpeed * Math.max(activeFov / cam.fovDeg, 0.00001)
     if (r.lastKey?.startsWith('vantage|')) {
       camera.up.copy(UP)
       r.lastKey = null
@@ -884,7 +902,7 @@ function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delt
   const safeDelta = Math.max(delta, 1 / 120)
   const world = sim.world.current
 
-  setFov(camera, cam.fovDeg)
+  setFov(camera, Math.min(cam.fovDeg, st.fovDeg))
   sim.ground = null
   sim.daylight = 0
 

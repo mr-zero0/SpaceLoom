@@ -22,7 +22,23 @@ import { Segmented } from './primitives/Segmented'
 import { SpotlightCard } from './primitives/SpotlightCard'
 
 const { optics } = sceneConfig
-const n2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 1 })
+const LOG_MIN_FOV = Math.log10(optics.minFovDeg)
+const LOG_MAX_FOV = Math.log10(optics.maxFovDeg)
+
+function formatMag(mag: number): string {
+  if (mag >= 1_000_000) return `${(mag / 1_000_000).toFixed(2)}M`
+  if (mag >= 10_000) return `${(mag / 1_000).toFixed(0)}k`
+  if (mag >= 1000) return Math.round(mag).toLocaleString('en-US')
+  return fmt1(mag)
+}
+
+function formatFovField(deg: number): string {
+  if (deg >= 1) return `${deg.toFixed(1)}°`
+  if (deg >= 0.05) return `${deg.toFixed(2)}°`
+  const arcsec = deg * 3600
+  if (arcsec >= 10) return `${arcsec.toFixed(1)}"`
+  return `${arcsec.toFixed(2)}"`
+}
 
 function Pill({ pressed, onClick, children, disabled = false }: { pressed: boolean; onClick: () => void; children: string; disabled?: boolean }) {
   return (
@@ -162,17 +178,31 @@ export function VantagePanel() {
       </div>
 
       <h3 className="mt-3 mb-1 font-mono text-micro uppercase text-ink-faint">{vp.opticsHeading}</h3>
-      <Segmented
-        label="Optics"
-        value={preset.id}
-        onChange={(id) => setFov(optics.presets.find((p) => p.id === id)?.fovDeg ?? fovDeg)}
-        options={optics.presets.map((p) => ({
-          value: p.id,
-          label: vp.opticsLabels[p.id as keyof typeof vp.opticsLabels] ?? p.label,
-        }))}
-      />
+      <div role="group" aria-label="Optics presets" className="flex flex-wrap gap-1">
+        {optics.presets.map((p) => (
+          <Pill key={p.id} pressed={preset.id === p.id} onClick={() => setFov(p.fovDeg)}>
+            {vp.opticsLabels[p.id as keyof typeof vp.opticsLabels] ?? p.label}
+          </Pill>
+        ))}
+      </div>
+      <div className="mt-1.5 flex items-center gap-2">
+        <span className="font-mono text-[10px] text-ink-faint">1×</span>
+        <input
+          type="range"
+          aria-label="Optical zoom magnification"
+          min={0}
+          max={1000}
+          value={Math.round(((LOG_MAX_FOV - Math.log10(fovDeg)) / (LOG_MAX_FOV - LOG_MIN_FOV)) * 1000)}
+          onChange={(e) => {
+            const t = Number(e.target.value) / 1000
+            setFov(Math.pow(10, LOG_MAX_FOV - t * (LOG_MAX_FOV - LOG_MIN_FOV)))
+          }}
+          className="h-1 flex-1 cursor-pointer accent-signal"
+        />
+        <span className="font-mono text-[10px] text-signal">1.2M×</span>
+      </div>
       <p className="mt-1 font-mono text-[11px] text-ink-muted tabular-nums">
-        {vp.showMagnitudeLimit ? `${fmt1(mag)}× · field ${n2.format(fovDeg)}° · stars to mag ${fmt1(limit)}` : `${fmt1(mag)}× zoom`}
+        {vp.showMagnitudeLimit ? `${formatMag(mag)}× · field ${formatFovField(fovDeg)} · stars to mag ${fmt1(limit)}` : `${formatMag(mag)}× zoom`}
       </p>
 
       <h3 className="mt-3 mb-1 font-mono text-micro uppercase text-ink-faint">{vp.pointAtHeading}</h3>
