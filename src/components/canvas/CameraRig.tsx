@@ -15,7 +15,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { craftKey, useSpaceStore } from '../../store/useSpaceStore'
 import type { ScaleMode } from '../../schemas/scene'
 import { LOCAL_GROUP, localGroupFocus } from './LocalGroup'
-import { FRAME_PRIORITY, VANTAGE_STAR_TARGET, freeFlightWarp, navTelemetry, skyTap, useSim, walkInput, type Ground, type SimFrame } from './simContext'
+import { FRAME_PRIORITY, VANTAGE_STAR_TARGET, freeFlightWarp, navTelemetry, orbitReset, skyTap, useSim, walkInput, panInput, type Ground, type SimFrame } from './simContext'
 
 const cam = sceneConfig.camera
 const { scaleJump } = sceneConfig.pov
@@ -71,6 +71,7 @@ type Rig = {
   prevFocusId: string
   prevIntergalactic: boolean
   smoothSpeedKmS: number
+  lastOrbitResetNonce: number
 }
 
 type Scratch = { focus: Vector3; target: Vector3; sun: Vector3; dir: Vector3; side: Vector3; off: Vector3; q: Quaternion; n: Vector3; lg: Vector3 }
@@ -115,6 +116,7 @@ export function CameraRig() {
     prevFocusId: '',
     prevIntergalactic: false,
     smoothSpeedKmS: 0,
+    lastOrbitResetNonce: orbitReset.nonce,
   })
   const v = useMemo<Scratch>(
     () => ({ focus: new Vector3(), target: new Vector3(), sun: new Vector3(), dir: new Vector3(), side: new Vector3(), off: new Vector3(), q: new Quaternion(), n: new Vector3(), lg: new Vector3() }),
@@ -187,9 +189,8 @@ export function CameraRig() {
     }
   }, [pov, gl])
 
-  // Free Flight & First person keyboard controls: WASD / arrows (+ Q/E in space), Shift boosts.
+  // Keyboard controls across all modes: WASD / arrows (+ Q/E in space), Shift boosts. Ignored while typing.
   useEffect(() => {
-    if (pov !== 'vantage' && pov !== 'freeFlight') return
     const keys = rig.current.keys
     const typing = (e: KeyboardEvent) => e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')
     const down = (e: KeyboardEvent) => {
@@ -206,7 +207,7 @@ export function CameraRig() {
       window.removeEventListener('blur', clear)
       keys.clear()
     }
-  }, [pov])
+  }, [])
 
   // Free Flight pointer look + scroll thrust, plus Alt+Wheel optical zoom & Orbit/ScaleJump scroll impulse tracking.
   useEffect(() => {
@@ -320,11 +321,15 @@ export function CameraRig() {
       navTelemetry.intergalactic = false
     }
     const activeFov = Math.min(cam.fovDeg, st.fovDeg)
+    const zoomScale = Math.max(activeFov / cam.fovDeg, 0.00001)
     setFov(camera, activeFov)
     sim.ground = null
     sim.daylight = 0
     const r = rig.current
-    if (controls.current) controls.current.rotateSpeed = cam.controls.rotateSpeed * Math.max(activeFov / cam.fovDeg, 0.00001)
+    if (controls.current) {
+      controls.current.rotateSpeed = cam.controls.rotateSpeed * zoomScale
+      controls.current.panSpeed = Math.max(0.0001, 1.35 * zoomScale)
+    }
     if (r.lastKey?.startsWith('vantage|')) {
       camera.up.copy(UP)
       r.lastKey = null
@@ -341,10 +346,12 @@ export function CameraRig() {
       if (r.lastKey !== key) {
         r.framing = { dir: 'overview', snap: reduced }
         r.lastKey = key
+        controls.current?.target.set(0, 0, 0)
       }
       localGroupFocus(galaxyFocusId, v.lg)
       sim.localGroupFocus.lerp(v.lg, k)
       if (r.framing) frameOrbit(camera, r, v, desired, false, k)
+      applyOrbitPan(camera, controls.current, r, v, activeFov, cam.fovDeg, delta)
       if (world) world.visible = false
       setNear(camera, cam.near)
       if (controls.current) controls.current.minDistance = desired * LG_MIN_DISTANCE_FRACTION
@@ -367,13 +374,19 @@ export function CameraRig() {
     v.sun.set(s[0] - pos[0], s[1] - pos[1], s[2] - pos[2]).normalize()
 
     const key = `${focusId}|${p}|${jump ? level : ''}`
-    if (r.lastKey !== key) {
+    if (orbitReset.nonce !== r.lastOrbitResetNonce) {
+      r.lastOrbitResetNonce = orbitReset.nonce
+      r.framing = { dir: 'lit', snap: reduced }
+      r.focusSnap = true
+      controls.current?.target.set(0, 0, 0)
+    } else if (r.lastKey !== key) {
       const first = r.lastKey === null
       const instant = first || reduced
       r.focusSnap = instant
       r.framing = { dir: p === 'orbital' ? 'lit' : jump ? 'overview' : 'keep', snap: instant }
       r.lastKey = key
       r.lastMode = mode
+      controls.current?.target.set(0, 0, 0)
     } else if (r.lastMode !== mode) {
       r.focusSnap = true
       r.framing = { dir: 'keep', snap: true }
@@ -387,6 +400,7 @@ export function CameraRig() {
       if (v.focus.distanceTo(v.target) < Math.max(desired, radius) * cam.transitionSettleRatio) r.focusSnap = true
     }
     if (r.framing) frameOrbit(camera, r, v, desired, focusId !== rootBody.id, k)
+    applyOrbitPan(camera, controls.current, r, v, activeFov, cam.fovDeg, delta)
 
     if (world) {
       world.position.set(-v.focus.x, -v.focus.y, -v.focus.z)
@@ -402,7 +416,8 @@ export function CameraRig() {
       ref={controls}
       makeDefault
       enabled={pov !== 'vantage' && pov !== 'freeFlight'}
-      enablePan={false}
+      enablePan
+      screenSpacePanning
       enableDamping={!reduced}
       dampingFactor={cam.controls.dampingFactor}
       rotateSpeed={cam.controls.rotateSpeed}
@@ -462,6 +477,50 @@ function tangentFrame(localUp: Vector3, q: Quaternion, up: Vector3, east: Vector
 const WALK_KEYS: Record<string, [number, number]> = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
   KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0],
+}
+
+function readDirectionalPan(r: Rig): { x: number; y: number; boost: number } {
+  let x = panInput.x
+  let y = panInput.y
+  for (const code of r.keys) {
+    const d = WALK_KEYS[code]
+    if (d) {
+      x += d[0]
+      y += d[1]
+    }
+  }
+  const len = Math.hypot(x, y)
+  if (len > 1) {
+    x /= len
+    y /= len
+  }
+  const boost = r.keys.has('ShiftLeft') || r.keys.has('ShiftRight') ? 2.5 : 1
+  return { x, y, boost }
+}
+
+const _panTargetZero = new Vector3()
+function applyOrbitPan(
+  camera: Camera,
+  orbitControls: OrbitControlsImpl | null,
+  r: Rig,
+  v: Scratch,
+  activeFov: number,
+  wideFov: number,
+  delta: number,
+) {
+  const pan = readDirectionalPan(r)
+  if (pan.x === 0 && pan.y === 0) return
+  const fromJoy = panInput.x !== 0 || panInput.y !== 0
+  if (!fromJoy && activeFov >= wideFov - 0.1) return
+
+  r.framing = null
+  const target = orbitControls?.target
+  const dist = Math.max(camera.position.distanceTo(target ?? _panTargetZero), 1e-9)
+  const step = dist * Math.tan(MathUtils.degToRad(activeFov * 0.5)) * 1.35 * pan.boost * delta
+  v.side.setFromMatrixColumn(camera.matrixWorld, 0).normalize()
+  v.off.setFromMatrixColumn(camera.matrixWorld, 1).normalize()
+  camera.position.addScaledVector(v.side, pan.x * step).addScaledVector(v.off, pan.y * step)
+  target?.addScaledVector(v.side, pan.x * step).addScaledVector(v.off, pan.y * step)
 }
 
 /** WASD / arrows / touch pad: moves `r.walk` (metres east, south) relative to where you look. Shift runs. */
@@ -553,7 +612,7 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
     const radiusM = body.telemetry.radiusKm * 1000
     const terrain = !vantageCfg.noTerrainBodyIds.includes(body.id)
     tangentFrame(r.standLocal, v.q, v.n, v.side, v.dir)
-    if (walkStep(r, v.side, v.dir, delta)) {
+    if (st.fovDeg >= optics.eyepieceBelowFovDeg && walkStep(r, v.side, v.dir, delta)) {
       // shortcut: the terrain frame stays tangent at the entry point; fine for a few km of walking.
       r.standLocal.copy(r.anchor).addScaledVector(r.east, r.walk.x / radiusM).addScaledVector(r.south, r.walk.y / radiusM).normalize()
     }
@@ -600,7 +659,7 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
     if (entering) r.look.copy(sim.starView.starDir)
     localEast(up, v.side)
     v.dir.crossVectors(v.side, up).normalize()
-    walkStep(r, v.side, v.dir, delta)
+    if (st.fovDeg >= optics.eyepieceBelowFovDeg) walkStep(r, v.side, v.dir, delta)
     r.up.copy(up)
     const g = r.ground
     g.bodyId = vt.id
@@ -627,7 +686,13 @@ function firstPerson(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, k: numbe
   }
   world?.position.set(-v.focus.x, -v.focus.y, -v.focus.z)
 
-  if (st.lookTargetId) {
+  const pan = readDirectionalPan(r)
+  const telescopePan = st.fovDeg < optics.eyepieceBelowFovDeg
+  if ((telescopePan || panInput.x !== 0 || panInput.y !== 0) && (pan.x !== 0 || pan.y !== 0)) {
+    if (st.lookTargetId) st.setLookTarget(null)
+    const panRad = st.fovDeg * DEG * 0.75 * pan.boost * delta
+    rotateLook(r.look, r.up, -pan.x * panRad, pan.y * panRad, vantageCfg.maxPitchDeg * DEG)
+  } else if (st.lookTargetId) {
     const d = targetDirection(sim, st.lookTargetId, camera, v.focus, v.dir)
     if (d) {
       if (entering) r.look.copy(d)
@@ -1017,16 +1082,26 @@ function freeFlightFrame(camera: Camera, sim: SimFrame, r: Rig, v: Scratch, delt
 
     if (t >= 1) ff.warp = null
   } else {
-    // Keyboard thrust (WASD / Arrows / Q & E vertical + Shift turbo).
+    const activeFov = Math.min(cam.fovDeg, st.fovDeg)
+    const zoomed = activeFov < cam.fovDeg - 0.1
+    const pan = readDirectionalPan(r)
+    if (zoomed && (pan.x !== 0 || pan.y !== 0)) {
+      const steerRad = activeFov * DEG * 0.75 * pan.boost * safeDelta
+      rotateLook(ff.look, UP, -pan.x * steerRad, pan.y * steerRad, vantageCfg.maxPitchDeg * DEG)
+    }
+
+    // Keyboard thrust (WASD / Arrows when unzoomed, plus Q & E vertical anytime + Shift turbo).
     let ix = 0
     let iy = 0
     let iz = 0
     for (const code of r.keys) {
       const m = FREE_KEYS[code]
       if (m) {
-        ix += m[0]
+        if (!zoomed) {
+          ix += m[0]
+          iz += m[2]
+        }
         iy += m[1]
-        iz += m[2]
       }
     }
     if (ix || iy || iz) {

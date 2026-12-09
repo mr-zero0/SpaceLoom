@@ -102,11 +102,17 @@ export const navTelemetry = {
 /** Smooth autopilot warp request triggered when clicking a body or galaxy in Free Flight. */
 export const freeFlightWarp: { kind: 'body' | 'galaxy'; id: string; nonce: number } = { kind: 'body', id: '', nonce: 0 }
 
+/** Incremented on Return to Earth so Orbital view cleanly re-centers even if already on Earth. */
+export const orbitReset = { nonce: 0 }
+
 /** Star vantage geometry for the HUD (outside the canvas): observer position, ecliptic AU, Sun at origin. */
 export const liveStarVantage: { observerEclAu: [number, number, number] | null; sunDistancePc: number } = { observerEclAu: null, sunDistancePc: 0 }
 
 /** Analog walk input from the on-screen pad (x = strafe right, z = forward), each -1..1. */
 export const walkInput = { x: 0, z: 0 }
+
+/** Analog 360° directional pan input when optically zoomed (x = right, y = up), each -1..1. */
+export const panInput = { x: 0, y: 0 }
 
 /** Postcard capture: renders one frame and reads it back, plus the visible DOM labels to draw on top. */
 export type SnapshotLabel = { text: string; x: number; y: number; star: boolean }

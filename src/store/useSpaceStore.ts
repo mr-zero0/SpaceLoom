@@ -3,7 +3,7 @@ import { aiConfig, getBody, registry, rootBody, sceneConfig } from '../config'
 import { COMPACT_QUERY } from '../hooks/useMediaQuery'
 import type { Pov, ScaleJumpLevel, ScaleMode } from '../schemas/scene'
 import { anchorAt, simTimeMs, type SimClock } from '../lib/simClock'
-import { VANTAGE_STAR_TARGET } from '../components/canvas/simContext'
+import { orbitReset, VANTAGE_STAR_TARGET } from '../components/canvas/simContext'
 
 export type Panel = 'guide' | 'gallery' | 'explore' | null
 
@@ -142,6 +142,7 @@ export const useSpaceStore = create<SpaceState>()((set, get) => ({
   },
   returnToEarth: () => {
     const s = get()
+    orbitReset.nonce += 1
     set({
       selectedBodyId: vantageCfg.earthId,
       pov: 'orbital',

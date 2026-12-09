@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { Button } from 'glisse'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AiChat02Icon } from '@hugeicons/core-free-icons'
-import { getAudienceProfile } from '../../config'
+import { getAudienceProfile, sceneConfig } from '../../config'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { BottomDock } from './BottomDock'
@@ -57,9 +57,9 @@ export function Hud({ onHome }: { onHome?: (() => void) | undefined }) {
         useSpaceStore.getState().toggleSidebar()
         return
       }
-      // In first person and free flight the arrow keys navigate (handled by the camera rig).
-      const activePov = useSpaceStore.getState().pov
-      if (activePov === 'vantage' || activePov === 'freeFlight') return
+      // In first person, free flight, or zoomed optics, arrow keys steer/pan the view instead of switching bodies.
+      const st = useSpaceStore.getState()
+      if (st.pov === 'vantage' || st.pov === 'freeFlight' || st.fovDeg < sceneConfig.camera.fovDeg - 0.1) return
       if (e.key === 'ArrowRight') cycle(1)
       else if (e.key === 'ArrowLeft') cycle(-1)
     }

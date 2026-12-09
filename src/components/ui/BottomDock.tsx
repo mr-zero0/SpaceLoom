@@ -201,7 +201,7 @@ export function BottomDock() {
         {showGalaxies && <GalaxyBar />}
         {pov !== 'vantage' && zoomOpen && <ZoomStrip fovDeg={fovDeg} setFov={setFov} />}
         <div
-          className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-3 py-1.5 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:px-6 sm:py-2"
+          className="flex flex-wrap items-center gap-1.5 border-t border-hairline px-3 py-1.5 sm:gap-x-4 sm:gap-y-2 sm:px-6 sm:py-2"
           role="toolbar"
           aria-label="View controls"
         >
@@ -220,7 +220,7 @@ export function BottomDock() {
           ) : (
             <TimeScrubber />
           )}
-          <div className="ml-auto flex shrink-0 gap-2">
+          <div className="flex flex-wrap gap-1.5 sm:ml-auto sm:gap-2">
             {pov !== 'vantage' && (
               <>
                 <DockButton
