@@ -49,7 +49,14 @@ export const surfaceShader = {
         // Subtle anisotropic ice/ocean specular sheen modulated by albedo blue-channel reflectance on sunlit limb.
         float blueReflect = clamp((tex.b - max(tex.r, tex.g) * 0.72) * 3.0, 0.0, 1.0);
         float spec = pow(max(dot(n, halfVec), 0.0), 56.0) * smoothstep(0.0, 0.25, ndl) * (0.04 + 0.34 * blueReflect);
-        vec3 col = tex.rgb * light + vec3(0.95, 0.97, 1.0) * spec + vec3(0.18, 0.24, 0.36) * fresnel * max(ndl + 0.15, 0.0) * 0.12;
+        // Subtle procedural micro-grain modulated by screen-space UV scale so extreme zoom close-ups stay textured.
+        float uvScale = max(length(fwidth(vUv)), 1e-6);
+        float microWeight = smoothstep(0.0022, 0.00018, uvScale) * (1.0 - blueReflect * 0.7);
+        float g1 = fract(sin(dot(floor(vUv * 4096.0), vec2(12.9898, 78.233))) * 43758.5453);
+        float g2 = fract(sin(dot(floor(vUv * 12288.0), vec2(39.346, 11.135))) * 24634.6345);
+        float micro = ((g1 * 0.65 + g2 * 0.35) - 0.5) * 0.075 * microWeight;
+        vec3 baseTex = clamp(tex.rgb + micro * tex.rgb, 0.0, 1.0);
+        vec3 col = baseTex * light + vec3(0.95, 0.97, 1.0) * spec + vec3(0.18, 0.24, 0.36) * fresnel * max(ndl + 0.15, 0.0) * 0.12;
         #ifdef USE_NIGHT
           float night = 1.0 - smoothstep(-uSoftness, uSoftness, ndl);
           col += texture2D(uNight, vUv, -0.35).rgb * night * uNightIntensity;

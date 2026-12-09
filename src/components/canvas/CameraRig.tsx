@@ -7,6 +7,7 @@ import { galaxiesConfig, getBody, getCraft, getExoplanet, getStarVantage, regist
 import { bodyOrientation } from '../../lib/ephemeris'
 import { gravitationalAccelerationMs2, timeLossPerYearMs } from '../../lib/relativity'
 import { scaleDistanceAu, scaleRadiusKm } from '../../lib/scale'
+import { projectScopeTarget } from '../../lib/scopeCompass'
 import { craftRadiusUnits } from '../../lib/spacecraft'
 import { terrainHeightM } from '../../lib/terrain'
 import { latLonToLocal, rotateLook, standingNormal } from '../../lib/vantage'
@@ -646,43 +647,14 @@ function updateScopeTarget(
     return
   }
   _localScope.copy(targetRelCamOrigin).sub(camera.position).applyQuaternion(_invQ.copy(camera.quaternion).invert())
-  const dist = _localScope.length()
-  const tanY = Math.tan(MathUtils.degToRad(camera.fov * 0.5))
-  const tanX = tanY * Math.max(camera.aspect, 0.25)
-  const behind = _localScope.z >= -1e-12
-  const fwd = Math.max(-_localScope.z, 1e-12)
-  const nx = behind ? (_localScope.x >= 0 ? 2 : -2) : _localScope.x / (fwd * tanX)
-  const ny = behind ? (_localScope.y >= 0 ? 2 : -2) : _localScope.y / (fwd * tanY)
-  const angRadiusRad = dist > radiusUnits && radiusUnits > 0 ? Math.asin(Math.min(1, radiusUnits / dist)) : 0
-  const ndcRadiusX = Math.tan(angRadiusRad) / Math.max(tanX, 1e-9)
-  const ndcRadiusY = Math.tan(angRadiusRad) / Math.max(tanY, 1e-9)
-
-  const offScreen = behind || Math.abs(nx) - ndcRadiusX > 0.96 || Math.abs(ny) - ndcRadiusY > 0.96
-  const tinyDisc = tooFarOut && ndcRadiusY * 2 < 0.015
-
-  if (!offScreen && !tinyDisc) {
-    scopeTarget.visible = false
-    return
-  }
-
-  let dx = behind ? _localScope.x / Math.max(camera.aspect, 0.25) : nx
-  let dy = behind ? _localScope.y : ny
-  if (Math.hypot(dx, dy) < 1e-6) {
-    dx = 0
-    dy = 1
-  } else {
-    const len = Math.hypot(dx, dy)
-    dx /= len
-    dy /= len
-  }
-
-  scopeTarget.visible = true
-  scopeTarget.offScreen = offScreen
+  const res = projectScopeTarget(_localScope.x, _localScope.y, _localScope.z, camera.fov, camera.aspect, radiusUnits, tooFarOut)
+  scopeTarget.visible = res.visible
+  scopeTarget.offScreen = res.offScreen
   scopeTarget.name = name
-  scopeTarget.dirX = dx
-  scopeTarget.dirY = dy
-  scopeTarget.arrowDeg = MathUtils.radToDeg(Math.atan2(dx, dy))
-  scopeTarget.angleDeg = dist > 1e-12 ? MathUtils.radToDeg(Math.acos(MathUtils.clamp(-_localScope.z / dist, -1, 1))) : 0
+  scopeTarget.dirX = res.dirX
+  scopeTarget.dirY = res.dirY
+  scopeTarget.arrowDeg = res.arrowDeg
+  scopeTarget.angleDeg = res.angleDeg
 }
 
 function applyOrbitPan(

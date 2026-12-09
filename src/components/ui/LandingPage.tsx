@@ -230,13 +230,14 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                   aria-label={videoPaused ? 'Play walkthrough video' : 'Pause walkthrough video'}
                   aria-pressed={!videoPaused}
                   className={`group relative block w-full cursor-pointer overflow-hidden border border-white/10 bg-void text-left focus-visible:outline-1 focus-visible:outline-signal ${
-                    devicePreview === 'laptop' ? 'aspect-video rounded-[6px]' : 'aspect-[9/17] rounded-[1.5rem]'
+                    devicePreview === 'laptop' ? 'aspect-video rounded-[6px]' : 'aspect-[390/844] rounded-[1.5rem]'
                   }`}
                 >
                   <video
+                    key={devicePreview}
                     ref={videoRef}
-                    src={landingConfig.video.src}
-                    poster={landingConfig.video.poster}
+                    src={devicePreview === 'laptop' ? landingConfig.video.src : landingConfig.video.phoneSrc}
+                    poster={devicePreview === 'laptop' ? landingConfig.video.poster : landingConfig.video.phonePoster}
                     autoPlay={!reducedMotion}
                     muted
                     loop
@@ -244,18 +245,9 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                     preload="auto"
                     onPlay={() => setVideoPaused(false)}
                     onPause={() => setVideoPaused(true)}
-                    aria-label="SpaceLoom walkthrough video"
+                    aria-label={`SpaceLoom ${devicePreview} walkthrough video`}
                     className="block h-full w-full bg-void object-cover"
                   />
-                  {devicePreview === 'phone' && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between rounded-full border border-hairline bg-void/60 px-2 py-1 backdrop-blur-md"
-                    >
-                      <span className="font-mono text-[8px] tracking-widest uppercase text-ink">SpaceLoom</span>
-                      <span className="h-1.5 w-1.5 rounded-full bg-signal" />
-                    </div>
-                  )}
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute rounded-panel border px-2.5 py-1 font-mono uppercase transition-opacity ${
@@ -274,7 +266,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
                         ? 'Paused · Click to play'
                         : devicePreview === 'laptop'
                           ? 'Hover pauses · Click to toggle'
-                          : 'Tap to pause'}
+                          : 'Hover or tap to pause'}
                   </span>
                 </button>
 

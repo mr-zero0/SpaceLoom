@@ -1,10 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { EyepieceFrame } from './components/ui/EyepieceFrame'
-import { Hud } from './components/ui/Hud'
-import { LandingPage } from './components/ui/LandingPage'
 import { EXPLORE_HASH, shouldStartInExplorer } from './lib/entryMode'
 
+const LandingPage = lazy(() => import('./components/ui/LandingPage').then((m) => ({ default: m.LandingPage })))
+const Hud = lazy(() => import('./components/ui/Hud').then((m) => ({ default: m.Hud })))
 const SpaceScene = lazy(() => import('./components/canvas/SpaceScene').then((m) => ({ default: m.SpaceScene })))
 
 const CanvasFallback = (
@@ -44,7 +44,11 @@ export default function App() {
   }, [])
 
   if (!entered) {
-    return <LandingPage onLaunch={launchExplorer} onOpenView={openView} />
+    return (
+      <Suspense fallback={<div className="min-h-full bg-void" />}>
+        <LandingPage onLaunch={launchExplorer} onOpenView={openView} />
+      </Suspense>
+    )
   }
 
   return (
@@ -58,7 +62,9 @@ export default function App() {
       </div>
       <EyepieceFrame />
       <ErrorBoundary label="hud" fallback={null}>
-        <Hud onHome={returnHome} />
+        <Suspense fallback={null}>
+          <Hud onHome={returnHome} />
+        </Suspense>
       </ErrorBoundary>
     </main>
   )

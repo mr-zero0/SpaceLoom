@@ -10,10 +10,17 @@ export default defineConfig({
   // 127.0.0.1, not localhost: wrangler binds IPv4 only, and Node may resolve localhost to ::1.
   server: { proxy: { '/api': 'http://127.0.0.1:8788' } },
   build: {
+    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        // Keep the heavy 3D stack in its own long-cached chunk.
-        manualChunks: (id) => (/node_modules[\\/](three|@react-three)/.test(id) ? 'three' : undefined),
+        // Split heavy 3D, astronomy, and UI runtime vendors for faster landing load & caching.
+        manualChunks: (id) => {
+          if (/node_modules[\\/]three/.test(id)) return 'three-core'
+          if (/node_modules[\\/]@react-three/.test(id)) return 'r3f'
+          if (/node_modules[\\/]astronomy-engine/.test(id)) return 'astronomy'
+          if (/node_modules[\\/](glisse|gsap|ogl|@hugeicons)/.test(id)) return 'ui-fx'
+          return undefined
+        },
       },
     },
   },

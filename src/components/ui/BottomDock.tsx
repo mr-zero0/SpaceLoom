@@ -32,18 +32,31 @@ function formatZoomTag(fovDeg: number): string {
   return `${Math.round(m)}×`
 }
 
-function ZoomStrip({ fovDeg, setFov }: { fovDeg: number; setFov: (deg: number) => void }) {
+function ZoomStrip({
+  fovDeg,
+  setFov,
+  compact,
+  onClose,
+}: {
+  fovDeg: number
+  setFov: (deg: number) => void
+  compact: boolean
+  onClose: () => void
+}) {
   const effective = Math.min(sceneConfig.camera.fovDeg, fovDeg)
   const sliderVal = Math.round(((LOG_OPTICS_WIDE - Math.log10(effective)) / (LOG_OPTICS_WIDE - LOG_OPTICS_MIN)) * 1000)
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-hairline px-3 py-1.5 sm:px-6">
+    <div className="flex flex-wrap items-center gap-1.5 border-t border-hairline px-3 py-1 sm:gap-2 sm:px-6 sm:py-1.5">
       <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-faint">Optics</span>
       <div className="flex flex-wrap items-center gap-1">
         <button
           type="button"
           aria-pressed={effective >= sceneConfig.camera.fovDeg - 0.1}
-          onClick={() => setFov(sceneConfig.optics.eyeFovDeg)}
-          className="rounded-panel px-2 py-1 font-mono text-[10px] uppercase text-ink-muted hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink"
+          onClick={() => {
+            setFov(sceneConfig.optics.eyeFovDeg)
+            if (compact) onClose()
+          }}
+          className="rounded-panel px-2 py-0.5 font-mono text-[10px] uppercase text-ink-muted hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink sm:py-1"
         >
           1× Wide
         </button>
@@ -52,14 +65,17 @@ function ZoomStrip({ fovDeg, setFov }: { fovDeg: number; setFov: (deg: number) =
             key={p.id}
             type="button"
             aria-pressed={Math.abs(effective - p.fovDeg) < p.fovDeg * 0.25}
-            onClick={() => setFov(p.fovDeg)}
-            className="rounded-panel px-2 py-1 font-mono text-[10px] uppercase text-ink-muted hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink"
+            onClick={() => {
+              setFov(p.fovDeg)
+              if (compact) onClose()
+            }}
+            className="rounded-panel px-2 py-0.5 font-mono text-[10px] uppercase text-ink-muted hover:text-ink aria-pressed:border aria-pressed:border-signal/40 aria-pressed:bg-signal/15 aria-pressed:text-ink sm:py-1"
           >
             {p.label}
           </button>
         ))}
       </div>
-      <div className="ml-auto flex min-w-36 flex-1 items-center gap-2 sm:max-w-56">
+      <div className="ml-auto flex min-w-32 flex-1 items-center gap-2 sm:max-w-56">
         <input
           type="range"
           aria-label="Telescope optical magnification"
@@ -73,7 +89,17 @@ function ZoomStrip({ fovDeg, setFov }: { fovDeg: number; setFov: (deg: number) =
           }}
           className="h-1 flex-1 cursor-pointer accent-signal"
         />
-        <span className="w-12 text-right font-mono text-[10px] text-signal tabular-nums">{formatZoomTag(fovDeg)}</span>
+        <span className="w-11 text-right font-mono text-[10px] text-signal tabular-nums">{formatZoomTag(fovDeg)}</span>
+        {compact && (
+          <button
+            type="button"
+            aria-label="Close zoom controls"
+            onClick={onClose}
+            className="rounded-panel px-1.5 py-0.5 font-mono text-[10px] text-ink-muted hover:text-ink"
+          >
+            ×
+          </button>
+        )}
       </div>
     </div>
   )
@@ -84,7 +110,7 @@ function BodyBar() {
   const select = useSpaceStore((s) => s.select)
   return (
     <nav aria-label="Celestial bodies" className="no-scrollbar overflow-x-auto">
-      <ul className="flex min-w-max gap-1 px-3 py-1 sm:justify-center sm:px-6 sm:py-1.5">
+      <ul className="flex min-w-max gap-1 px-3 py-0.5 sm:justify-center sm:px-6 sm:py-1.5">
         {registry.bodies.map((b) => (
           <li key={b.id}>
             <button
@@ -108,7 +134,7 @@ function GalaxyBar() {
   const setGalaxyFocus = useSpaceStore((s) => s.setGalaxyFocus)
   return (
     <nav aria-label="Galaxies" className="no-scrollbar overflow-x-auto border-t border-hairline">
-      <ul className="flex min-w-max gap-1 px-3 py-1 sm:justify-center sm:px-6 sm:py-1.5">
+      <ul className="flex min-w-max gap-1 px-3 py-0.5 sm:justify-center sm:px-6 sm:py-1.5">
         {LOCAL_GROUP.map((g) => (
           <li key={g.id}>
             <button
@@ -201,9 +227,9 @@ export function BottomDock() {
       <Glass variant="regular" className="border-t border-hairline pb-[env(safe-area-inset-bottom)]">
         <BodyBar />
         {showGalaxies && <GalaxyBar />}
-        {pov !== 'vantage' && zoomOpen && <ZoomStrip fovDeg={fovDeg} setFov={setFov} />}
+        {pov !== 'vantage' && zoomOpen && <ZoomStrip fovDeg={fovDeg} setFov={setFov} compact={compact} onClose={() => setZoomOpen(false)} />}
         <div
-          className="flex flex-wrap items-center gap-1.5 border-t border-hairline px-3 py-1.5 sm:gap-x-4 sm:gap-y-2 sm:px-6 sm:py-2"
+          className="flex flex-wrap items-center gap-1 border-t border-hairline px-3 py-1 sm:gap-x-4 sm:gap-y-2 sm:px-6 sm:py-2"
           role="toolbar"
           aria-label="View controls"
         >

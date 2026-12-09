@@ -46,6 +46,8 @@ export const LandingConfigSchema = z.object({
   video: z.object({
     src: LocalAsset,
     poster: LocalAsset,
+    phoneSrc: LocalAsset,
+    phonePoster: LocalAsset,
     label: NonEmpty,
     caption: NonEmpty,
   }),

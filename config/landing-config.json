@@ -218,8 +218,10 @@
   "video": {
     "src": "/media/walkthrough.mp4",
     "poster": "/media/walkthrough-poster.jpg",
+    "phoneSrc": "/media/walkthrough-phone.mp4",
+    "phonePoster": "/media/walkthrough-phone-poster.jpg",
     "label": "Walkthrough",
-    "caption": "Earth live, Mars & Earth through a telescope, tap-to-identify, Earthrise over the Moon, Betelgeuse, TRAPPIST-1e, and the NASA-grounded AI guide."
+    "caption": "Earth live, Spacetime curvature wells, Free Flight across galaxies, 1.2M× telescope optics on Saturn, and responsive mobile controls."
   },
   "stepsHeading": "How it works",
   "steps": [
