@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Button, Glass } from 'glisse'
-import { getAudienceProfile, registry, sceneConfig } from '../../config'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { GithubIcon } from '@hugeicons/core-free-icons'
+import { getAudienceProfile, landingConfig, registry, sceneConfig } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
 import { magnification } from '../../lib/photometry'
 import type { Pov, ScaleJumpLevel } from '../../schemas/scene'
@@ -241,6 +243,17 @@ export function BottomDock() {
             <DockButton pressed={panel === 'gallery'} onClick={() => setPanel(panel === 'gallery' ? null : 'gallery')}>
               {compact ? dockLabels.galleryCompact : dockLabels.gallery}
             </DockButton>
+            <a
+              href={landingConfig.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`GitHub: ${landingConfig.repoLabel}`}
+              title={landingConfig.repoUrl}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-2.5 py-1 font-mono text-[10px] uppercase text-ink-muted transition-colors hover:border-signal/40 hover:bg-white/10 hover:text-ink sm:text-micro"
+            >
+              <HugeiconsIcon icon={GithubIcon} size={14} strokeWidth={1.8} />
+              <span className="hidden sm:inline">GitHub</span>
+            </a>
           </div>
         </div>
         {compact && timeOpen && (

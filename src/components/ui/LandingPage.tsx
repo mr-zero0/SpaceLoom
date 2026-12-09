@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Glass } from 'glisse'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { GithubIcon } from '@hugeicons/core-free-icons'
 import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSpaceStore } from '../../store/useSpaceStore'
@@ -169,8 +171,19 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
 
       <footer className="relative z-10">
         <Glass variant="regular" className="border-t border-hairline px-4 py-5 sm:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-            <span className="shrink-0">SpaceLoom · {landingConfig.tagline}</span>
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="shrink-0">SpaceLoom · {landingConfig.tagline}</span>
+              <a
+                href={landingConfig.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-ink focus-visible:text-ink"
+              >
+                <HugeiconsIcon icon={GithubIcon} size={15} strokeWidth={1.8} />
+                <span>{landingConfig.repoLabel}</span>
+              </a>
+            </div>
             <span>{landingConfig.dataCredits.join(' · ')}</span>
           </div>
         </Glass>

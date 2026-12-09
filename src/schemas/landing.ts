@@ -92,4 +92,6 @@ export const LandingConfigSchema = z.object({
     captureWheel: z.boolean(),
   }),
   dataCredits: z.array(NonEmpty).min(1),
+  repoUrl: z.url(),
+  repoLabel: NonEmpty,
 })
