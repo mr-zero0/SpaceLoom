@@ -8,12 +8,14 @@ export type PostcardInput = {
   cssHeight: number
   labels: SnapshotLabel[]
   caption: string[]
+  footer?: string | undefined
   credit: string
 }
 
 const FONT = '"JetBrains Mono", "Cascadia Mono", ui-monospace, monospace'
 const LABEL_PX = 11
 const CAPTION_PX = 14
+const FOOTER_PX = 11
 const CREDIT_PX = 10
 const PAD_PX = 16
 
@@ -32,6 +34,32 @@ export function wrapText(text: string, maxWidth: number, measure: (s: string) =>
   return lines
 }
 
+export type PostcardBandLayout = {
+  captionLines: string[]
+  footerLines: string[]
+  creditLines: string[]
+  bandHeightPx: number
+}
+
+/** Computes wrapped lines and pixel height for the postcard caption & footer band. */
+export function layoutPostcardBand(
+  caption: readonly string[],
+  footer: string | undefined,
+  credit: string,
+  maxWidth: number,
+  scale: number,
+  measureWithPx: (text: string, px: number) => number,
+): PostcardBandLayout {
+  const captionLines = caption.flatMap((l) => wrapText(l, maxWidth, (s) => measureWithPx(s, CAPTION_PX * scale)))
+  const footerLines = footer ? wrapText(footer, maxWidth, (s) => measureWithPx(s, FOOTER_PX * scale)) : []
+  const creditLines = wrapText(credit, maxWidth, (s) => measureWithPx(s, CREDIT_PX * scale))
+  const footerBlockH = footerLines.length > 0 ? 4 + FOOTER_PX * footerLines.length * 1.55 : 0
+  const bandHeightPx = Math.round(
+    (PAD_PX * 2 + CAPTION_PX * captionLines.length * 1.5 + footerBlockH + CREDIT_PX * creditLines.length * 1.6) * scale,
+  )
+  return { captionLines, footerLines, creditLines, bandHeightPx }
+}
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
@@ -41,7 +69,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
-/** Composites the rendered frame, the sky labels and a factual caption band into one PNG. */
+/** Composites the rendered frame, the sky labels and a factual caption & footer band into one PNG. */
 export async function makePostcard(p: PostcardInput): Promise<Blob> {
   const img = await loadImage(p.png)
   const scale = p.width / p.cssWidth
@@ -49,17 +77,14 @@ export async function makePostcard(p: PostcardInput): Promise<Blob> {
   canvas.width = p.width
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('2D canvas unavailable')
-  // Phones are narrow: wrap the caption and credit to the frame width before sizing the band.
+  // Phones are narrow: wrap the caption, footer, and credit to the frame width before sizing the band.
   const maxW = p.width - PAD_PX * 2 * scale
-  const wrap = (lines: string[], px: number) => {
-    ctx.font = `${px * scale}px ${FONT}`
-    return lines.flatMap((l) => wrapText(l, maxW, (s) => ctx.measureText(s).width))
-  }
-  const caption = wrap(p.caption, CAPTION_PX)
-  const credit = wrap([p.credit], CREDIT_PX)
-  const bandH = Math.round((PAD_PX * 2 + CAPTION_PX * caption.length * 1.5 + CREDIT_PX * credit.length * 1.6) * scale)
+  const layout = layoutPostcardBand(p.caption, p.footer, p.credit, maxW, scale, (s, px) => {
+    ctx.font = `${px}px ${FONT}`
+    return ctx.measureText(s).width
+  })
   // Resizing resets the context state; fonts are set again below.
-  canvas.height = p.height + bandH
+  canvas.height = p.height + layout.bandHeightPx
 
   ctx.fillStyle = '#06080d'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -77,16 +102,28 @@ export async function makePostcard(p: PostcardInput): Promise<Blob> {
   ctx.moveTo(0, p.height + 0.5)
   ctx.lineTo(canvas.width, p.height + 0.5)
   ctx.stroke()
+
   let y = p.height + PAD_PX * scale + (CAPTION_PX * scale) / 2
   ctx.font = `${CAPTION_PX * scale}px ${FONT}`
   ctx.fillStyle = '#e6e9ef'
-  for (const line of caption) {
+  for (const line of layout.captionLines) {
     ctx.fillText(line, PAD_PX * scale, y)
     y += CAPTION_PX * 1.5 * scale
   }
+
+  if (layout.footerLines.length > 0) {
+    y += 4 * scale
+    ctx.font = `${FOOTER_PX * scale}px ${FONT}`
+    ctx.fillStyle = '#9cc3ff'
+    for (const line of layout.footerLines) {
+      ctx.fillText(line, PAD_PX * scale, y)
+      y += FOOTER_PX * 1.55 * scale
+    }
+  }
+
   ctx.font = `${CREDIT_PX * scale}px ${FONT}`
-  ctx.fillStyle = '#5a6270'
-  for (const line of credit) {
+  ctx.fillStyle = '#6c778b'
+  for (const line of layout.creditLines) {
     ctx.fillText(line, PAD_PX * scale, y)
     y += CREDIT_PX * 1.6 * scale
   }

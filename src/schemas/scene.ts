@@ -85,6 +85,10 @@ export const SceneConfigSchema = z.object({
     })
     .refine((q) => q.hiResOffPx < q.hiResOnPx, 'hiResOffPx must be below hiResOnPx (hysteresis)'),
   hud: z.object({ liveRefreshMs: z.number().int().min(16) }),
+  postcard: z.object({
+    footerTagline: z.string().min(1),
+    footerCredit: z.string().min(1),
+  }),
   events: z.object({
     eclipsesEach: z.number().int().min(1),
     lunarEclipseLonDeg: z.number().min(-180).max(180),

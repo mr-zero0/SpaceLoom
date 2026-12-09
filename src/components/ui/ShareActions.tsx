@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Button } from 'glisse'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Camera01Icon } from '@hugeicons/core-free-icons'
 import { getBody, getCraft, getExoplanet, getStarVantage, lightEchoesConfig, sceneConfig } from '../../config'
 import { LY_PER_PC, lightEcho } from '../../lib/lightEcho'
 import { magnification } from '../../lib/photometry'
@@ -9,7 +11,6 @@ import { useSpaceStore } from '../../store/useSpaceStore'
 import { captureView } from '../../store/viewActions'
 import { liveStarVantage, snapshot, VANTAGE_STAR_TARGET } from '../canvas/simContext'
 
-const CREDIT = 'SpaceLoom · positions: astronomy-engine, JPL Horizons · textures: Solar System Scope (CC BY 4.0) · stars: HYG (CC BY-SA 4.0)'
 const STATUS_MS = 2500
 
 function targetName(id: string | null | undefined, vantageStarName: string | null): string | null {
@@ -74,7 +75,12 @@ export function ShareActions() {
     const shot = snapshot.capture?.()
     if (!shot) return flash('View not ready')
     try {
-      const blob = await makePostcard({ ...shot, caption: caption(), credit: CREDIT })
+      const blob = await makePostcard({
+        ...shot,
+        caption: caption(),
+        footer: sceneConfig.postcard.footerTagline,
+        credit: sceneConfig.postcard.footerCredit,
+      })
       const name = `spaceloom-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`
       const file = new File([blob], name, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
@@ -97,9 +103,14 @@ export function ShareActions() {
       <Button variant="glass" size="sm" onClick={share} className="font-mono text-[10px] uppercase sm:text-micro">
         Share
       </Button>
-      <Button variant="glass" size="sm" onClick={photo} className="font-mono text-[10px] uppercase sm:text-micro">
-        Photo
-      </Button>
+      <Button
+        variant="glass"
+        size="sm"
+        onClick={photo}
+        aria-label="Capture photo"
+        title="Capture photo"
+        icon={<HugeiconsIcon icon={Camera01Icon} size={16} strokeWidth={1.8} />}
+      />
       {status && (
         <span role="status" aria-live="polite" className="font-mono text-micro text-signal">
           {status}

@@ -142,6 +142,10 @@
   "hud": {
     "liveRefreshMs": 250
   },
+  "postcard": {
+    "footerTagline": "Clicked from SpaceLoom · https://github.com/mr-zero0/SpaceLoom",
+    "footerCredit": "Positions: astronomy-engine, JPL Horizons · textures: Solar System Scope (CC BY 4.0) · stars: HYG (CC BY-SA 4.0)"
+  },
   "starfield": {
     "dataUrl": "/data/hyg_stars.json",
     "catalogFaintestMagnitude": 7.5,
