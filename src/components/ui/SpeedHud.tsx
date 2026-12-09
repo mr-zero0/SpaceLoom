@@ -5,6 +5,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatCosmicSpeed, formatTimeDilation } from '../../lib/relativity'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { freeFlightWarp, navTelemetry } from '../canvas/simContext'
+import { useTouchPadState } from './TouchWalkPad'
 
 const PHYSICS = sceneConfig.physics
 const STREAK_ANGLES = [12, 28, 44, 62, 118, 136, 152, 168, 192, 208, 224, 242, 298, 316, 332, 348]
@@ -35,6 +36,7 @@ export function SpeedHud() {
   const panel = useSpaceStore((s) => s.panel)
   const spacetimeOpen = useSpaceStore((s) => s.spacetimeOpen)
   const reduced = useReducedMotion()
+  const { active: touchPadActive } = useTouchPadState()
 
   const cardRef = useRef<HTMLDivElement>(null)
   const streaksRef = useRef<HTMLDivElement>(null)
@@ -164,7 +166,7 @@ export function SpeedHud() {
       <div
         ref={cardRef}
         aria-live="off"
-        className="pointer-events-none absolute top-2 right-3 z-20 flex justify-end transition-[opacity,transform] duration-200 sm:top-auto sm:right-6 sm:bottom-20"
+        className={`pointer-events-none absolute top-2 right-3 z-20 flex justify-end transition-[opacity,transform,bottom] duration-200 sm:top-auto sm:right-6 ${touchPadActive ? 'sm:bottom-52' : 'sm:bottom-20'}`}
         style={{ opacity: pov === 'freeFlight' ? 1 : 0 }}
       >
         <Glass className="min-w-44 max-w-56 rounded-panel border border-hairline px-3 py-2 shadow-lg sm:min-w-56 sm:max-w-72 sm:px-3.5 sm:py-2.5">

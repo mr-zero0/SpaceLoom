@@ -48,7 +48,9 @@ export function ScopeCompass() {
             const ky = Math.abs(dy) > 1e-4 ? (h * 0.5 - padY) / Math.abs(dy) : Infinity
             const k = Math.min(kx, ky)
             const px = Math.max(leftClear, Math.min(w - padX, w * 0.5 + dx * k))
-            const py = Math.max(padY, Math.min(h - padY, h * 0.5 + dy * k))
+            let py = Math.max(padY, Math.min(h - padY, h * 0.5 + dy * k))
+            // Keep clear of the bottom-right Ask AI button + right-aligned joystick stack.
+            if (px > w - 190 && py > h - 195) py = Math.max(padY, h - 205)
             pill.style.left = `${px.toFixed(1)}px`
             pill.style.top = `${py.toFixed(1)}px`
           } else {

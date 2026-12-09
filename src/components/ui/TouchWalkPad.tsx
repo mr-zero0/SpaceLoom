@@ -7,12 +7,8 @@ import { panInput, walkInput } from '../canvas/simContext'
 const PAD_PX = 104
 const KNOB_PX = 40
 
-/**
- * Analog 360° touch/mouse joystick:
- * - Walks across the surface in unzoomed First Person on touchscreens
- * - Smoothly pans in any direction across any zoomed view (Orbital, Free Flight, First Person, Scale Jump)
- */
-export function TouchWalkPad() {
+/** Returns whether the touch/zoom pan joystick is visible and whether it walks vs pans. */
+export function useTouchPadState() {
   const coarse = useCoarsePointer()
   const compact = useCompact()
   const pov = useSpaceStore((s) => s.pov)
@@ -25,6 +21,17 @@ export function TouchWalkPad() {
   const zoomedOutOfVantage = pov !== 'vantage' && fovDeg < sceneConfig.camera.fovDeg - 0.1
   const walkingOnGround = coarse && pov === 'vantage' && (vantageKind === 'body' || vantageKind === 'exoplanet') && !telescopePan
   const active = !panel && !(compact && sidebarOpen) && (walkingOnGround || (coarse && pov === 'vantage') || telescopePan || zoomedOutOfVantage)
+
+  return { active, walkingOnGround }
+}
+
+/**
+ * Analog 360° touch/mouse joystick:
+ * - Walks across the surface in unzoomed First Person on touchscreens
+ * - Smoothly pans in any direction across any zoomed view (Orbital, Free Flight, First Person, Scale Jump)
+ */
+export function TouchWalkPad() {
+  const { active, walkingOnGround } = useTouchPadState()
 
   const pad = useRef<HTMLDivElement>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
@@ -96,7 +103,7 @@ export function TouchWalkPad() {
       onPointerMove={move}
       onPointerUp={release}
       onPointerCancel={release}
-      className="pointer-events-auto absolute right-3 bottom-16 z-20 flex touch-none items-center justify-center rounded-full border border-hairline-strong liquid-glass-control sm:right-auto sm:bottom-5 sm:left-1/2 sm:-translate-x-1/2"
+      className="pointer-events-auto absolute right-3 bottom-16 z-20 flex touch-none items-center justify-center rounded-full border border-hairline-strong liquid-glass-control sm:right-6 sm:bottom-20"
       style={{ width: PAD_PX, height: PAD_PX }}
     >
       <span aria-hidden="true" className="pointer-events-none absolute top-1.5 font-mono text-[9px] text-ink-faint">
