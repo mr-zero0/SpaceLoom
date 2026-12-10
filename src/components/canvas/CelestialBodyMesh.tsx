@@ -23,6 +23,7 @@ import type { CelestialBody } from '../../schemas/celestial'
 import { useSpaceStore } from '../../store/useSpaceStore'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { atmosphereShader, ringShader, scatterSkyShader, skyShader, surfaceShader } from './shaders'
+import { GlobeTileLayer } from './GlobeTileLayer'
 import { useSim } from './simContext'
 
 const { lighting, geometry } = sceneConfig
@@ -63,6 +64,7 @@ function SurfaceMesh({ body, map, night, sunDir, segments = geometry.sphereSegme
       uSunIntensity: { value: lighting.sunIntensity },
       uSoftness: { value: lighting.terminatorSoftness },
       uNightIntensity: { value: lighting.nightLightsIntensity },
+      uCloudAlpha: { value: 1 },
     }),
     [map, night, sunDir],
   )
@@ -95,7 +97,17 @@ function useReleaseOnUnmount(urls: string[], textures: Texture[], active: boolea
   }, [])
 }
 
-function TexturedSurface({ body, sunDir, hiRes = false }: { body: CelestialBody; sunDir: SunDir; hiRes?: boolean }) {
+function TexturedSurface({
+  body,
+  sunDir,
+  hiRes = false,
+  onNightTexture,
+}: {
+  body: CelestialBody
+  sunDir: SunDir
+  hiRes?: boolean
+  onNightTexture?: (tex: Texture | undefined) => void
+}) {
   const hr = hiRes ? body.render.hiRes : undefined
   const albedoMap = hr ? hiResPath(hr.albedoMap) : body.render.albedoMap
   const nightMap = hr?.nightMap ? hiResPath(hr.nightMap) : body.render.nightMap
@@ -109,11 +121,14 @@ function TexturedSurface({ body, sunDir, hiRes = false }: { body: CelestialBody;
   })
   useReleaseOnUnmount(urls, textures, Boolean(hr))
   const [map, night] = textures
+  useEffect(() => {
+    onNightTexture?.(night)
+  }, [night, onNightTexture])
   if (!map) return null
   return <SurfaceMesh body={body} map={map} night={night} sunDir={sunDir} segments={hr ? sceneConfig.quality.hiResSphereSegments : geometry.sphereSegments} />
 }
 
-function Clouds({ body, sunDir, hiRes = false }: { body: CelestialBody; sunDir: SunDir; hiRes?: boolean }) {
+function Clouds({ body, sunDir, radius, hiRes = false }: { body: CelestialBody; sunDir: SunDir; radius: number; hiRes?: boolean }) {
   const clouds = body.render.clouds
   const hrCloud = hiRes ? body.render.hiRes?.cloudsMap : undefined
   const hrUrl = hrCloud ? hiResPath(hrCloud) : undefined
@@ -125,6 +140,7 @@ function Clouds({ body, sunDir, hiRes = false }: { body: CelestialBody; sunDir: 
   useReleaseOnUnmount([url], [map], Boolean(hrUrl))
   const sim = useSim()
   const ref = useRef<Group>(null)
+  const height = useThree((s) => s.size.height)
   const uniforms = useMemo(
     () => ({
       uMap: { value: map },
@@ -134,11 +150,20 @@ function Clouds({ body, sunDir, hiRes = false }: { body: CelestialBody; sunDir: 
       uSunIntensity: { value: lighting.sunIntensity },
       uSoftness: { value: lighting.terminatorSoftness },
       uNightIntensity: { value: 0 },
+      uCloudAlpha: { value: 1 },
     }),
     [map, sunDir],
   )
-  useFrame(() => {
+  useFrame(({ camera }) => {
     if (ref.current && clouds) ref.current.rotation.y = ((sim.date.getTime() / MS_PER_HOUR) * clouds.driftDegPerHour * Math.PI) / 180
+    if (body.render.tileSource && ref.current && camera instanceof PerspectiveCamera) {
+      ref.current.getWorldPosition(_toBody)
+      const dist = Math.max(camera.position.distanceTo(_toBody), radius)
+      const radiusPx = (radius / dist) * (height / 2 / Math.tan(MathUtils.degToRad(camera.fov) / 2))
+      const startFade = body.render.tileSource.activateAtRadiusPx
+      const t = MathUtils.clamp((radiusPx - startFade) / (startFade * 2.5), 0, 1)
+      uniforms.uCloudAlpha.value = 1 - t
+    }
   })
   if (!clouds) return null
   const shell = Math.max(1 + clouds.altitudeKm / body.telemetry.radiusKm, lighting.cloudMinShellScale)
@@ -307,6 +332,7 @@ export function CelestialBodyMesh({ body }: { body: CelestialBody }) {
   const center = useMemo(() => new Vector3(), [])
   const fallback = useMemo(() => solidTexture(body.render.fallbackColor), [body.render.fallbackColor])
   const [hiRes, setHiRes] = useState(false)
+  const [nightTex, setNightTex] = useState<Texture | undefined>(undefined)
   const canHiRes = useThree((s) => s.gl.capabilities.maxTextureSize >= HIRES_TEXTURE_PX) && Boolean(body.render.hiRes)
   const height = useThree((s) => s.size.height)
 
@@ -348,11 +374,24 @@ export function CelestialBodyMesh({ body }: { body: CelestialBody }) {
     <group ref={groupRef}>
       <group ref={spinRef} scale={radius}>
         <Layer label={`${body.id}:surface`} fallback={fallbackSurface}>
-          {sharp(<TexturedSurface body={body} sunDir={sunDir} />, <TexturedSurface body={body} sunDir={sunDir} hiRes />)}
+          {sharp(
+            <TexturedSurface body={body} sunDir={sunDir} onNightTexture={setNightTex} />,
+            <TexturedSurface body={body} sunDir={sunDir} hiRes onNightTexture={setNightTex} />,
+          )}
         </Layer>
+        {body.render.tileSource && (
+          <GlobeTileLayer
+            bodyId={body.id}
+            spinRef={spinRef}
+            radius={radius}
+            tileSource={body.render.tileSource}
+            sunDir={sunDir}
+            night={nightTex}
+          />
+        )}
         {body.render.clouds && (
           <Layer label={`${body.id}:clouds`}>
-            {sharp(<Clouds body={body} sunDir={sunDir} />, <Clouds body={body} sunDir={sunDir} hiRes />)}
+            {sharp(<Clouds body={body} sunDir={sunDir} radius={radius} />, <Clouds body={body} sunDir={sunDir} radius={radius} hiRes />)}
           </Layer>
         )}
         {body.render.ring && (

@@ -6,10 +6,17 @@ const worldVertex = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
   varying vec2 vUv;
+  #ifdef TILE_OVERLAY
+    attribute vec2 aGlobeUv;
+    varying vec2 vGlobeUv;
+  #endif
   varying vec3 vNormalW;
   varying vec3 vPosW;
   void main() {
     vUv = uv;
+    #ifdef TILE_OVERLAY
+      vGlobeUv = aGlobeUv;
+    #endif
     vec4 posW = modelMatrix * vec4(position, 1.0);
     vPosW = posW.xyz;
     vNormalW = normalize(mat3(modelMatrix) * normal);
@@ -30,7 +37,11 @@ export const surfaceShader = {
     uniform float uSunIntensity;
     uniform float uSoftness;
     uniform float uNightIntensity;
+    uniform float uCloudAlpha;
     varying vec2 vUv;
+    #ifdef TILE_OVERLAY
+      varying vec2 vGlobeUv;
+    #endif
     varying vec3 vNormalW;
     varying vec3 vPosW;
     void main() {
@@ -40,7 +51,7 @@ export const surfaceShader = {
       vec4 tex = texture2D(uMap, vUv, -0.35);
       #ifdef CLOUD_LAYER
         // Cloud maps are greyscale: brightness is coverage.
-        gl_FragColor = vec4(vec3(light), tex.r);
+        gl_FragColor = vec4(vec3(light), tex.r * uCloudAlpha);
       #else
         vec3 n = normalize(vNormalW);
         vec3 toCam = normalize(cameraPosition - vPosW);
@@ -59,7 +70,11 @@ export const surfaceShader = {
         vec3 col = baseTex * light + vec3(0.95, 0.97, 1.0) * spec + vec3(0.18, 0.24, 0.36) * fresnel * max(ndl + 0.15, 0.0) * 0.12;
         #ifdef USE_NIGHT
           float night = 1.0 - smoothstep(-uSoftness, uSoftness, ndl);
-          col += texture2D(uNight, vUv, -0.35).rgb * night * uNightIntensity;
+          #ifdef TILE_OVERLAY
+            col += texture2D(uNight, vGlobeUv, -0.35).rgb * night * uNightIntensity;
+          #else
+            col += texture2D(uNight, vUv, -0.35).rgb * night * uNightIntensity;
+          #endif
         #endif
         gl_FragColor = vec4(col, 1.0);
       #endif

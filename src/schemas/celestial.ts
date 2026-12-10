@@ -4,6 +4,23 @@ import { Body } from 'astronomy-engine'
 const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected #rrggbb')
 const AssetPath = z.string().regex(/^\/[\w./-]+$/, 'expected an absolute public path')
 
+export const TileProjectionSchema = z.enum(['mercator3857', 'equirectangular4326'])
+
+/** Open-data, $0.00 WMTS tile stream layered onto zoomed planetary globes. */
+export const TileSourceSchema = z
+  .object({
+    urlTemplate: z
+      .string()
+      .url()
+      .refine((u) => u.includes('{z}') && u.includes('{x}') && u.includes('{y}'), 'urlTemplate must contain {z}, {x}, and {y}'),
+    projection: TileProjectionSchema,
+    minZoom: z.number().int().min(0).max(18),
+    maxZoom: z.number().int().min(0).max(18),
+    activateAtRadiusPx: z.number().positive(),
+    attribution: z.string().min(1),
+  })
+  .refine((t) => t.maxZoom >= t.minZoom, 'maxZoom must be >= minZoom')
+
 const AtmosphereSchema = z.object({
   color: HexColor,
   intensity: z.number().nonnegative(),
@@ -55,6 +72,8 @@ const RenderSchema = z.object({
   hiRes: z
     .object({ albedoMap: AssetPath, nightMap: AssetPath.optional(), cloudsMap: AssetPath.optional(), ringMap: AssetPath.optional() })
     .optional(),
+  /** Progressive WMTS imagery streamed directly when zoomed onto the globe. */
+  tileSource: TileSourceSchema.optional(),
 })
 
 export const BodyKindSchema = z.enum(['star', 'planet', 'moon', 'dwarf'])
@@ -96,5 +115,7 @@ export const CelestialRegistrySchema = z
     }
   })
 
+export type TileProjection = z.infer<typeof TileProjectionSchema>
+export type TileSourceConfig = z.infer<typeof TileSourceSchema>
 export type CelestialBody = z.infer<typeof CelestialBodySchema>
 export type CelestialRegistry = z.infer<typeof CelestialRegistrySchema>

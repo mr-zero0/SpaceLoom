@@ -4,7 +4,10 @@
     "nasaFactSheet": "NASA NSSDCA Planetary Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
     "nasaSunFactSheet": "NASA NSSDCA Sun Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
     "iauNominalSun": "IAU 2015 Resolution B3 nominal solar radius",
-    "solarSystemScope": "Solar System Scope textures, CC BY 4.0, https://www.solarsystemscope.com/textures/"
+    "solarSystemScope": "Solar System Scope textures, CC BY 4.0, https://www.solarsystemscope.com/textures/",
+    "eoxSentinel2": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)",
+    "nasaMoonTrek": "NASA Solar System Treks LRO WAC Global Mosaic (Public Domain WMTS)",
+    "nasaMarsTrek": "NASA Solar System Treks Viking MDIM 2.1 Color Mosaic (Public Domain WMTS)"
   },
   "bodies": [
     {
@@ -109,6 +112,14 @@
         "emissive": false,
         "albedoMap": "/textures/2k_earth_daymap.jpg",
         "hiRes": { "albedoMap": "/textures/hires/8k_earth_daymap.jpg", "nightMap": "/textures/hires/8k_earth_nightmap.jpg", "cloudsMap": "/textures/hires/8k_earth_clouds.jpg" },
+        "tileSource": {
+          "urlTemplate": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg",
+          "projection": "mercator3857",
+          "minZoom": 3,
+          "maxZoom": 14,
+          "activateAtRadiusPx": 220,
+          "attribution": "Sentinel-2 cloudless (s2maps.eu) by EOX · Copernicus"
+        },
         "nightMap": "/textures/2k_earth_nightmap.jpg",
         "clouds": { "map": "/textures/2k_earth_clouds.jpg", "altitudeKm": 12, "driftDegPerHour": 1.5 },
         "fallbackColor": "#3d6fb6",
@@ -138,6 +149,14 @@
         "emissive": false,
         "albedoMap": "/textures/2k_moon.jpg",
         "hiRes": { "albedoMap": "/textures/hires/8k_moon.jpg" },
+        "tileSource": {
+          "urlTemplate": "https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/{z}/{y}/{x}.jpg",
+          "projection": "equirectangular4326",
+          "minZoom": 2,
+          "maxZoom": 7,
+          "activateAtRadiusPx": 220,
+          "attribution": "NASA LRO WAC Mosaic · Solar System Treks"
+        },
         "fallbackColor": "#a8a8a8"
       },
       "missions": ["Apollo", "Lunar Reconnaissance Orbiter", "Chandrayaan-3", "Artemis"]
@@ -164,6 +183,14 @@
         "emissive": false,
         "albedoMap": "/textures/2k_mars.jpg",
         "hiRes": { "albedoMap": "/textures/hires/8k_mars.jpg" },
+        "tileSource": {
+          "urlTemplate": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg",
+          "projection": "equirectangular4326",
+          "minZoom": 2,
+          "maxZoom": 6,
+          "activateAtRadiusPx": 220,
+          "attribution": "NASA Viking Color Mosaic · Solar System Treks"
+        },
         "fallbackColor": "#b5603a",
         "atmosphere": { "color": "#e0a074", "intensity": 0.55, "power": 4.0, "scale": 1.015 }
       },

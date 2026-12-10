@@ -102,6 +102,12 @@ export function TelemetryPanel() {
           {body.missions.join(' · ')}
         </p>
       )}
+      {body.render.tileSource && (
+        <p className="mt-2 text-[10px] leading-4 text-ink-muted">
+          <span className="text-ink-faint">Deep-zoom tiles: </span>
+          {body.render.tileSource.attribution}
+        </p>
+      )}
       <p className="mt-3 border-t border-hairline pt-2 text-[10px] leading-4 text-ink-faint">{tl.sourceNote}</p>
     </SpotlightCard>
   )
