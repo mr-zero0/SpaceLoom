@@ -29,6 +29,7 @@ export const AudienceProfileSchema = z.object({
     scaleLabels: z.object({ navigable: NonEmpty, true: NonEmpty }),
     scaleTitle: z.object({ navigable: NonEmpty, true: NonEmpty }),
     povLabels: z.object({ orbital: NonEmpty, vantage: NonEmpty, scaleJump: NonEmpty, freeFlight: NonEmpty }),
+    povTitle: z.object({ orbital: NonEmpty, vantage: NonEmpty, scaleJump: NonEmpty, freeFlight: NonEmpty }),
     scaleLevelLabels: z.object({
       planetary: NonEmpty,
       solar: NonEmpty,

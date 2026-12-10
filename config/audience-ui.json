@@ -19,7 +19,13 @@
           "navigable": "Brings planets closer so you can see them all together",
           "true": "Real distances across space"
         },
-        "povLabels": { "orbital": "Fly", "vantage": "Stand", "scaleJump": "Zoom out", "freeFlight": "Free fly" },
+        "povLabels": { "orbital": "Orbit", "vantage": "Stand", "scaleJump": "Overview", "freeFlight": "Free fly" },
+        "povTitle": {
+          "orbital": "Orbit around the selected world or spacecraft",
+          "freeFlight": "Fly freely anywhere in 3D space",
+          "vantage": "Stand on a surface at eye level",
+          "scaleJump": "Jump between world, solar, Milky Way, and galaxy views"
+        },
         "scaleLevelLabels": {
           "planetary": "World",
           "solar": "Sun's family",
@@ -121,6 +127,12 @@
           "true": "True physical scale and distances"
         },
         "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump", "freeFlight": "Free flight" },
+        "povTitle": {
+          "orbital": "Orbit around the selected body or spacecraft",
+          "freeFlight": "Unanchored 3D spaceflight with thrust and inertia",
+          "vantage": "Eye-level surface, exoplanet, star, or craft view",
+          "scaleJump": "Jump across planetary, solar, galactic, and Local Group scales"
+        },
         "scaleLevelLabels": {
           "planetary": "Planetary",
           "solar": "Solar system",
@@ -222,6 +234,12 @@
           "true": "True physical scale"
         },
         "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump", "freeFlight": "Free flight" },
+        "povTitle": {
+          "orbital": "Orbit around the selected body or spacecraft",
+          "freeFlight": "Unanchored 3D spaceflight with thrust and inertia",
+          "vantage": "Eye-level surface, exoplanet, star, or craft view",
+          "scaleJump": "Jump across planetary, solar, galactic, and Local Group scales"
+        },
         "scaleLevelLabels": {
           "planetary": "Planetary",
           "solar": "Solar system",
@@ -323,6 +341,12 @@
           "true": "True physical scale"
         },
         "povLabels": { "orbital": "Orbital", "vantage": "First person", "scaleJump": "Scale jump", "freeFlight": "Free flight" },
+        "povTitle": {
+          "orbital": "Orbit around the selected body or spacecraft",
+          "freeFlight": "Unanchored 3D spaceflight with thrust and inertia",
+          "vantage": "Eye-level surface, exoplanet, star, or craft view",
+          "scaleJump": "Jump across planetary, solar, galactic, and Local Group scales"
+        },
         "scaleLevelLabels": {
           "planetary": "Planetary",
           "solar": "Solar system",

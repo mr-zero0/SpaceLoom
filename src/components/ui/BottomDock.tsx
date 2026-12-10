@@ -209,13 +209,13 @@ export function BottomDock() {
   const [zoomOpen, setZoomOpen] = useState(false)
   const zoomedIn = pov !== 'vantage' && fovDeg < sceneConfig.camera.fovDeg - 0.1
   const profile = getAudienceProfile(ageTierId)
-  const { povLabels, scaleLevelLabels, dockLabels } = profile.controls
+  const { povLabels, povTitle, scaleLevelLabels, dockLabels } = profile.controls
   const povOptions = [
-    { value: 'orbital', label: compact && povLabels.orbital === 'Orbital' ? 'Orbit' : povLabels.orbital },
-    { value: 'freeFlight', label: povLabels.freeFlight },
-    { value: 'vantage', label: povLabels.vantage },
-    { value: 'scaleJump', label: compact && povLabels.scaleJump === 'Scale jump' ? 'Scale' : povLabels.scaleJump },
-  ] as const satisfies readonly { value: Pov; label: string }[]
+    { value: 'orbital', label: compact && povLabels.orbital === 'Orbital' ? 'Orbit' : povLabels.orbital, title: povTitle.orbital },
+    { value: 'freeFlight', label: povLabels.freeFlight, title: povTitle.freeFlight },
+    { value: 'vantage', label: povLabels.vantage, title: povTitle.vantage },
+    { value: 'scaleJump', label: compact && povLabels.scaleJump === 'Scale jump' ? 'Scale' : povLabels.scaleJump, title: povTitle.scaleJump },
+  ] as const satisfies readonly { value: Pov; label: string; title: string }[]
   const levelOptions = LEVELS.map((l) => ({
     value: l.value,
     label: scaleLevelLabels[l.value],
