@@ -101,6 +101,12 @@ describe('landing config schema', () => {
     first.edges.push([0, 99])
     expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
   })
+
+  it('rejects out-of-range galaxyBackdrop tiltDeg', () => {
+    const bad = clone(landingJson)
+    bad.galaxyBackdrop.tiltDeg = 120
+    expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
+  })
 })
 
 describe('audience ui config schema', () => {

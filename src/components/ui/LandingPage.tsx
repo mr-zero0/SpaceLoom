@@ -9,7 +9,7 @@ import { useSpaceStore } from '../../store/useSpaceStore'
 import { BrandLogo } from './BrandLogo'
 import { FeaturedViewsCarousel } from './FeaturedViewsCarousel'
 import { HowItWorksStack } from './HowItWorksStack'
-import { ObservatoryBackdrop } from './ObservatoryBackdrop'
+import { BinaryOrbitsBackdrop } from './BinaryOrbitsBackdrop'
 
 type LandingPageProps = {
   onLaunch: () => void
@@ -90,7 +90,7 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
 
   return (
     <div className="relative min-h-full bg-void text-ink flex flex-col">
-      <ObservatoryBackdrop />
+      <BinaryOrbitsBackdrop />
       <header className="sticky top-0 z-20">
         <Glass variant="regular" className="border-b border-hairline px-3 py-2.5 sm:px-8 sm:py-3">
           <div className="mx-auto flex max-w-6xl items-center gap-3 sm:gap-4">
