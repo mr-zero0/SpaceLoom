@@ -74,16 +74,16 @@ void main() {
         float bulge = exp(-pow(r / coreR, 1.35)) * uCore * 0.36 * voidMask;
         float halo = exp(-r * 2.4) * uGlow * 0.14 * voidMask;
 
-        float wavePhase = uArms * (angle - uTwist * log(1.0 + r * 3.2));
-        float armRidge = pow(0.5 + 0.5 * cos(wavePhase), 2.3) * uArmStrength;
-        float discBand = smoothstep(coreR * 0.55, coreR * 2.2, r) * exp(-r * 2.05) * voidMask;
-        float nebula = armRidge * discBand * (0.14 + uGlow * 0.12);
+        float wavePhase = uArms * (angle - uTwist * log(1.0 + r * 8.5));
+        float armRidge = pow(0.5 + 0.5 * cos(wavePhase), 3.0) * uArmStrength;
+        float discBand = smoothstep(coreR * 0.45, coreR * 2.0, r) * exp(-r * 2.1) * voidMask;
+        float nebula = armRidge * discBand * (0.28 + uGlow * 0.24);
 
-        float dustWave = pow(max(0.0, -sin(wavePhase + 0.35)), 2.2) * uDust;
-        float dustMask = 1.0 - dustWave * discBand * 0.65;
+        float dustWave = pow(max(0.0, -sin(wavePhase + 0.35)), 2.4) * uDust;
+        float dustMask = 1.0 - dustWave * discBand * 0.82;
 
-        vec3 bulgeCol = mix(uCoreColor, vec3(1.0, 0.98, 0.95), clamp(bulge * 1.6, 0.0, 0.75));
-        vec3 armMix = mix(uCoreColor, uArmColor, smoothstep(coreR * 1.1, 0.65, r));
+        vec3 bulgeCol = mix(uCoreColor, vec3(1.0, 0.98, 0.95), clamp(bulge * 1.4, 0.0, 0.85));
+        vec3 armMix = mix(uCoreColor, uArmColor, smoothstep(coreR * 1.0, 0.52, r));
 
         float rippleGlow = 0.0;
         for (int i = 0; i < 4; i++) {
@@ -158,16 +158,14 @@ void main() {
   float hoverRate = 1.0 + uPointerActive * uHoverBoost * 0.35;
   float theta = aAngle + uTime * omega * hoverRate;
 
-  float spiralAngle = uTwist * log(1.0 + r * 3.2);
-  float rawWave = uArms * (theta - spiralAngle);
-  float coreFade = smoothstep(uCoreSize * 0.5, uCoreSize * 2.4, r);
+  float spiralAngle = uTwist * log(1.0 + r * 8.5);
+  float coreFade = smoothstep(uCoreSize * 0.45, uCoreSize * 2.1, r);
 
-  // Density-wave compression: stars linger slightly as they cross spiral crests.
-  theta -= 0.16 * uArmStrength * sin(rawWave) * coreFade;
-
-  // Angular dispersion narrows inside spiral arms and widens in the core/halo.
-  float armWidth = mix(1.15, 0.3, uArmStrength * smoothstep(0.06, 0.48, r));
-  theta += aScatter * armWidth * (0.42 + r * 0.34);
+  // Density-wave compression: stars slow & crowd as they stream across the stationary spiral arms.
+  float wavePhase0 = uArms * (theta - spiralAngle);
+  theta -= 0.42 * uArmStrength * sin(wavePhase0) * coreFade;
+  float scatterSpread = mix(0.65, 0.16, uArmStrength * coreFade * (0.5 + 0.5 * cos(wavePhase0)));
+  theta += aScatter * scatterSpread * (0.45 + r * 0.3);
 
   vec2 p = vec2(cos(theta), sin(theta)) * r;
 
@@ -200,8 +198,8 @@ void main() {
   }
 
   float finalWave = uArms * (theta - spiralAngle);
-  float onArm = pow(0.5 + 0.5 * cos(finalWave), 1.8);
-  float dustLane = pow(max(0.0, -sin(finalWave + 0.35)), 2.2) * uDust * coreFade;
+  float onArm = pow(0.5 + 0.5 * cos(finalWave), 3.2);
+  float dustLane = pow(max(0.0, -sin(finalWave + 0.35)), 2.4) * uDust * coreFade;
 
   float zOff = aHeight * uThickness * (1.45 - 0.75 * r);
   float x1 = p.x;
@@ -231,14 +229,14 @@ void main() {
     starTint = mix(starTint, vec3(1.0, 0.97, 0.92), clamp((1.0 - r / (uCoreSize * 1.4)) * 0.65, 0.0, 0.8));
   }
 
-  float armBoost = mix(0.62, 1.25, onArm * uArmStrength + (1.0 - uArmStrength) * 0.6);
-  float coreBoost = 1.0 + exp(-r / max(uCoreSize, 0.015)) * uCore * 0.55;
-  float hoverBright = 1.0 + uPointerActive * uHoverBoost * 0.22 + wakeGlow * 0.45 + rippleGlow * 0.85;
-  float dustDim = 1.0 - dustLane * 0.62;
-  float edgeFade = smoothstep(1.08, 0.78, r);
+  float armBoost = mix(0.45, 1.55, onArm * uArmStrength + (1.0 - uArmStrength) * 0.55);
+  float coreBoost = 1.0 + exp(-r / max(uCoreSize, 0.015)) * uCore * 0.85;
+  float hoverBright = 1.0 + uPointerActive * uHoverBoost * 0.25 + wakeGlow * 0.55 + rippleGlow * 0.95;
+  float dustDim = 1.0 - dustLane * 0.78;
+  float edgeFade = smoothstep(1.08, 0.72, r);
 
   vColor = starTint;
-  vAlpha = clamp(0.42 * armBoost * coreBoost * depthDim * shimmer * hoverBright * dustDim * edgeFade * uIntensity * (0.7 + aSeed * 0.5), 0.0, 1.0);
+  vAlpha = clamp(0.58 * armBoost * coreBoost * depthDim * shimmer * hoverBright * dustDim * edgeFade * uIntensity * (0.72 + aSeed * 0.5), 0.0, 1.0);
   vSparkle = isSparkle;
 
   float sizeMul = mix(0.72, 1.38, aSeed) * (1.0 + isSparkle * 1.15) * (1.0 + uGlow * 0.15);

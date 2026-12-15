@@ -112,23 +112,25 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
       <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-8 px-3 py-6 sm:space-y-12 sm:px-8 sm:py-12">
         <section className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-4 sm:space-y-5 lg:col-span-5">
-            <p className="font-mono text-micro uppercase text-signal">{landingConfig.kicker}</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-4xl">{landingConfig.tagline}</h1>
-            <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{landingConfig.subtitle}</p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button variant="filled" tint="#2f66c4" size="lg" onClick={onLaunch} className="font-medium">
-                {landingConfig.primaryCtaLabel} →
-              </Button>
-              <Button
-                variant="glass"
-                size="lg"
-                onClick={() => {
-                  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-                  document.getElementById('walkthrough')?.scrollIntoView({ behavior })
-                }}
-              >
-                {landingConfig.secondaryCtaLabel}
-              </Button>
+            <div className="space-y-4 rounded-panel bg-void/55 p-3 sm:space-y-5 sm:p-4 [text-shadow:0_2px_14px_rgba(6,8,13,0.95)]">
+              <p className="font-mono text-micro uppercase text-signal">{landingConfig.kicker}</p>
+              <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-4xl">{landingConfig.tagline}</h1>
+              <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{landingConfig.subtitle}</p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Button variant="filled" tint="#2f66c4" size="lg" onClick={onLaunch} className="font-medium">
+                  {landingConfig.primaryCtaLabel} →
+                </Button>
+                <Button
+                  variant="glass"
+                  size="lg"
+                  onClick={() => {
+                    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                    document.getElementById('walkthrough')?.scrollIntoView({ behavior })
+                  }}
+                >
+                  {landingConfig.secondaryCtaLabel}
+                </Button>
+              </div>
             </div>
             <Glass variant="regular" className="rounded-panel border border-hairline p-3.5">
               <p className="font-mono text-micro uppercase text-ink-faint">{audienceUiConfig.landingHeading}</p>
