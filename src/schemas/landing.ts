@@ -76,6 +76,24 @@ export const LandingConfigSchema = z.object({
     rippleStrength: z.number().min(0).max(3),
     hoverBoost: z.number().min(0).max(2),
   }),
+  scrollExperience: z.object({
+    heroDisplay: z.tuple([NonEmpty, NonEmpty]),
+    heroAccent: NonEmpty,
+    scrollCue: NonEmpty,
+    statement: NonEmpty,
+    telemetryStats: z
+      .array(
+        z.object({
+          value: z.number().nonnegative(),
+          suffix: z.string(),
+          label: NonEmpty,
+          meta: NonEmpty,
+        }),
+      )
+      .min(1),
+    closingHeadline: NonEmpty,
+    closingSubline: NonEmpty,
+  }),
   video: z.object({
     src: LocalAsset,
     poster: LocalAsset,

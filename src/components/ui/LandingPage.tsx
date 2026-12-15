@@ -1,32 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, Glass } from 'glisse'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { GithubIcon, LaptopIcon, SmartPhone01Icon } from '@hugeicons/core-free-icons'
-import { aiConfig, audienceUiConfig, getAudienceProfile, landingConfig, momentsConfig } from '../../config'
+import { Button } from 'glisse'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+import { getAudienceProfile, landingConfig, momentsConfig } from '../../config'
 import { useCompact } from '../../hooks/useMediaQuery'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useSpaceStore } from '../../store/useSpaceStore'
-import { BrandLogo } from './BrandLogo'
-import { FeaturedViewsCarousel } from './FeaturedViewsCarousel'
-import { HowItWorksStack } from './HowItWorksStack'
 import { BinaryOrbitsBackdrop } from './BinaryOrbitsBackdrop'
+import { BrandLogo } from './BrandLogo'
+import { ScrollMomentsChapter } from './ScrollMomentsChapter'
+import { ScrollTelemetryChapter, formatTelemetryStat } from './ScrollTelemetryChapter'
+import { ScrollWalkthroughChapter } from './ScrollWalkthroughChapter'
+
+gsap.registerPlugin(ScrollTrigger)
 
 type LandingPageProps = {
   onLaunch: () => void
   onOpenView: (viewHash: string) => void
 }
 
-/** Minimalistic observatory overview shown at `/` before launching the 3D WebGL scene. */
+/**
+ * Full-bleed scroll & motion-graphics observatory landing page (`/`),
+ * backed by BinaryOrbitsBackdrop (WebGL2 spiral galaxy) and GSAP ScrollTrigger + Lenis.
+ */
 export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
   const ageTierId = useSpaceStore((s) => s.ageTierId)
   const setAgeTier = useSpaceStore((s) => s.setAgeTier)
   const activeProfile = getAudienceProfile(ageTierId)
   const compact = useCompact()
   const reducedMotion = useReducedMotion()
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const progressBarRef = useRef<HTMLDivElement>(null)
+  const lenisRef = useRef<Lenis | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const manualPausedRef = useRef(false)
   const hoverPausedRef = useRef(false)
   const manualDeviceRef = useRef(false)
+
+  const [chapterLabel, setChapterLabel] = useState('01 // COSMOS')
   const [videoPaused, setVideoPaused] = useState(() => reducedMotion)
   const [hoveredPause, setHoveredPause] = useState(false)
   const [devicePreview, setDevicePreview] = useState<'laptop' | 'phone'>(() =>
@@ -84,245 +97,397 @@ export function LandingPage({ onLaunch, onOpenView }: LandingPageProps) {
     }
   }, [])
 
+  const scrollToWalkthrough = useCallback(() => {
+    const target = document.getElementById('walkthrough')
+    if (!target) return
+    if (lenisRef.current && !reducedMotion) {
+      lenisRef.current.scrollTo(target, { duration: 1.15 })
+    } else {
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+    }
+  }, [reducedMotion])
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    if (reducedMotion) {
+      if (progressBarRef.current) progressBarRef.current.style.transform = 'scaleX(0)'
+      return
+    }
+
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true })
+    lenisRef.current = lenis
+    lenis.on('scroll', ScrollTrigger.update)
+
+    const onTick = (timeSec: number) => {
+      lenis.raf(timeSec * 1000)
+    }
+    gsap.ticker.add(onTick)
+    gsap.ticker.lagSmoothing(0)
+
+    const ctx = gsap.context(() => {
+      // 1. Hero entrance choreography.
+      gsap.from('.js-hero-line', {
+        yPercent: 105,
+        opacity: 0,
+        duration: 0.95,
+        stagger: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      })
+      gsap.fromTo(
+        '.js-hero-orbit-arc',
+        { strokeDashoffset: 1 },
+        { strokeDashoffset: 0, duration: 1.4, delay: 0.25, ease: 'power2.out' },
+      )
+      gsap.from('.js-hero-strip', {
+        y: 22,
+        opacity: 0,
+        duration: 0.8,
+        delay: 0.35,
+        ease: 'power2.out',
+        clearProps: 'transform',
+      })
+
+      // Fade out scroll cue once user starts scrolling.
+      gsap.to('.js-scroll-cue', {
+        opacity: 0,
+        y: -10,
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: '+=180',
+          scrub: true,
+        },
+      })
+
+      // Global top progress hairline.
+      if (progressBarRef.current) {
+        gsap.fromTo(
+          progressBarRef.current,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: true,
+            },
+          },
+        )
+      }
+
+      // Active chapter indicator in header.
+      const chapters = gsap.utils.toArray<HTMLElement>('[data-chapter]')
+      for (const section of chapters) {
+        const label = section.dataset.chapter
+        if (!label) continue
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 48%',
+          end: 'bottom 48%',
+          onEnter: () => setChapterLabel(label),
+          onEnterBack: () => setChapterLabel(label),
+        })
+      }
+
+      // 2. Chapter 2: Word-by-word scroll-scrubbed statement & odometer counters.
+      const scrubWords = gsap.utils.toArray<HTMLElement>('.js-scrub-word')
+      const scrubContainer = scrubWords[0]?.parentElement ?? null
+      if (scrubWords.length > 0 && scrubContainer) {
+        gsap.fromTo(
+          scrubWords,
+          { opacity: 0.18 },
+          {
+            opacity: 1,
+            stagger: 0.04,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: scrubContainer,
+              start: 'top 82%',
+              end: 'bottom 48%',
+              scrub: 0.55,
+            },
+          },
+        )
+      }
+
+      const odometers = gsap.utils.toArray<HTMLElement>('.js-odometer')
+      for (const el of odometers) {
+        const target = Number(el.dataset.target ?? 0)
+        const suffix = el.dataset.suffix ?? ''
+        const counter = { value: 0 }
+        gsap.to(counter, {
+          value: target,
+          duration: 1.35,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = formatTelemetryStat(counter.value, suffix)
+          },
+        })
+      }
+
+      for (const block of gsap.utils.toArray<HTMLElement>('.js-reveal-block')) {
+        gsap.from(block, {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: block,
+            start: 'top 86%',
+            once: true,
+          },
+        })
+      }
+
+      // 3. Chapter 3: Walkthrough device scale/tilt scrub & SVG orbital spine draw.
+      const stage = root.querySelector<HTMLElement>('.js-walkthrough-stage')
+      if (stage) {
+        gsap.fromTo(
+          stage,
+          { scale: 0.9, rotateX: 8, y: 36, opacity: 0.55 },
+          {
+            scale: 1,
+            rotateX: 0,
+            y: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: stage,
+              start: 'top 88%',
+              end: 'center 52%',
+              scrub: 0.65,
+            },
+          },
+        )
+      }
+
+      const orbitDraw = root.querySelector<SVGLineElement>('.js-orbit-draw')
+      if (orbitDraw) {
+        gsap.fromTo(
+          orbitDraw,
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: orbitDraw,
+              start: 'top 78%',
+              end: 'bottom 42%',
+              scrub: 0.5,
+            },
+          },
+        )
+      }
+
+      // 4. Chapter 4: Desktop pinned horizontal scroll moment track.
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 1024px)', () => {
+        const pinSection = root.querySelector<HTMLElement>('.js-moments-pin')
+        const track = root.querySelector<HTMLElement>('.js-moments-track')
+        if (!pinSection || !track) return
+
+        const travel = () => Math.max(0, track.scrollWidth - window.innerWidth + 64)
+        if (travel() <= 0) return
+
+        gsap.to(track, {
+          x: () => -travel(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: pinSection,
+            pin: true,
+            scrub: 0.85,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            end: () => `+=${Math.max(900, travel())}`,
+          },
+        })
+      })
+
+      const closing = root.querySelector<HTMLElement>('.js-closing-block')
+      if (closing) {
+        gsap.from(closing, {
+          y: 42,
+          opacity: 0,
+          duration: 0.9,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: closing,
+            start: 'top 86%',
+            once: true,
+          },
+        })
+      }
+    }, root)
+
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 120)
+
+    return () => {
+      window.clearTimeout(refreshId)
+      ctx.revert()
+      gsap.ticker.remove(onTick)
+      lenis.destroy()
+      lenisRef.current = null
+    }
+  }, [reducedMotion])
+
   const featuredMoments = landingConfig.featuredMomentIds
     .map((id) => momentsConfig.moments.find((m) => m.id === id))
     .filter((m): m is NonNullable<typeof m> => Boolean(m))
 
+  const { heroDisplay, heroAccent, scrollCue, telemetryStats } = landingConfig.scrollExperience
+
   return (
-    <div className="relative min-h-full bg-void text-ink flex flex-col">
+    <div ref={rootRef} className="relative min-h-full overflow-x-clip bg-void text-ink flex flex-col">
       <BinaryOrbitsBackdrop />
-      <header className="sticky top-0 z-20">
-        <Glass variant="regular" className="border-b border-hairline px-3 py-2.5 sm:px-8 sm:py-3">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 sm:gap-4">
+
+      {/* Minimal fixed observatory header with live chapter readout + scroll progress hairline */}
+      <header className="sticky top-0 z-30 w-full border-b border-hairline bg-void/75 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-8 sm:py-3">
+          <div className="min-w-0 shrink">
             <BrandLogo labelAsSpan />
-            <span className="hidden font-mono text-micro uppercase text-ink-faint sm:inline">{landingConfig.tagline}</span>
-            <Button
-              variant="filled"
-              tint="#2f66c4"
-              size="sm"
-              onClick={onLaunch}
-              className="ml-auto shrink-0 font-mono text-[10px] uppercase sm:ml-0 sm:text-micro"
-            >
-              {landingConfig.primaryCtaLabel}
-            </Button>
           </div>
-        </Glass>
+          <span className="hidden font-mono text-micro uppercase text-ink-faint md:inline">
+            {chapterLabel}
+          </span>
+          <Button
+            variant="filled"
+            tint="#2f66c4"
+            size="sm"
+            onClick={onLaunch}
+            className="ml-auto shrink-0 font-mono text-[10px] uppercase sm:text-micro"
+          >
+            {landingConfig.primaryCtaLabel}
+          </Button>
+        </div>
+        <div
+          ref={progressBarRef}
+          aria-hidden="true"
+          className="h-[1px] w-full origin-left scale-x-0 bg-signal"
+        />
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-8 px-3 py-6 sm:space-y-12 sm:px-8 sm:py-12">
-        <section className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-4 sm:space-y-5 lg:col-span-5">
-            <div className="space-y-4 rounded-panel bg-void/55 p-3 sm:space-y-5 sm:p-4 [text-shadow:0_2px_14px_rgba(6,8,13,0.95)]">
-              <p className="font-mono text-micro uppercase text-signal">{landingConfig.kicker}</p>
-              <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-4xl">{landingConfig.tagline}</h1>
-              <p className="text-sm leading-relaxed text-ink-muted sm:text-base">{landingConfig.subtitle}</p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Button variant="filled" tint="#2f66c4" size="lg" onClick={onLaunch} className="font-medium">
-                  {landingConfig.primaryCtaLabel} →
-                </Button>
-                <Button
-                  variant="glass"
-                  size="lg"
-                  onClick={() => {
-                    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-                    document.getElementById('walkthrough')?.scrollIntoView({ behavior })
-                  }}
-                >
-                  {landingConfig.secondaryCtaLabel}
-                </Button>
-              </div>
+      <main className="relative z-10 w-full min-w-0 flex-1">
+        {/* Chapter 1: Full-viewport editorial hero with unobstructed Binary Orbits spiral galaxy */}
+        <section
+          data-chapter="01 // COSMOS"
+          aria-label="SpaceLoom overview"
+          className="relative mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-6xl flex-col justify-between px-4 pt-10 pb-8 sm:px-8 sm:pt-16 sm:pb-10"
+        >
+          <div className="my-auto w-full max-w-2xl space-y-6 sm:space-y-8">
+            <div className="flex items-start gap-2.5 font-mono text-[10px] uppercase leading-relaxed text-signal sm:items-center sm:text-micro">
+              <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal sm:mt-0" />
+              <span>{landingConfig.kicker}</span>
             </div>
-            <Glass variant="regular" className="rounded-panel border border-hairline p-3.5">
-              <p className="font-mono text-micro uppercase text-ink-faint">{audienceUiConfig.landingHeading}</p>
-              <div role="radiogroup" aria-label="Audience level" className="mt-2 flex flex-wrap gap-1.5">
-                {aiConfig.tiers.map((t) => (
-                  <Button
-                    key={t.id}
-                    variant={ageTierId === t.id ? 'filled' : 'glass'}
-                    size="sm"
-                    role="radio"
-                    aria-checked={ageTierId === t.id}
-                    onClick={() => setAgeTier(t.id)}
-                    className="font-mono text-[10px] uppercase sm:text-micro"
-                    {...(ageTierId === t.id ? { tint: '#2f66c4' } : {})}
-                  >
-                    {t.label} · {t.ages}
-                  </Button>
-                ))}
+
+            <div className="relative space-y-2">
+              <div className="overflow-hidden">
+                <h1 className="js-hero-line text-[clamp(2.65rem,9vw,7.5rem)] font-semibold leading-[0.88] tracking-[-0.045em] text-ink [text-shadow:0_4px_24px_rgba(6,8,13,0.9)]">
+                  {heroDisplay[0]}
+                </h1>
               </div>
-              <p className="mt-2 text-xs text-ink-muted">{activeProfile.summary}</p>
-            </Glass>
+              <div className="overflow-hidden">
+                <div className="js-hero-line flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <span className="text-[clamp(2.65rem,9vw,7.5rem)] font-semibold leading-[0.88] tracking-[-0.045em] text-ink [text-shadow:0_4px_24px_rgba(6,8,13,0.9)]">
+                    {heroDisplay[1]}
+                  </span>
+                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal sm:text-sm">
+                    {heroAccent}
+                  </span>
+                </div>
+              </div>
+
+              {/* Animated SVG orbital trajectory underline */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 420 26"
+                fill="none"
+                className="mt-2 h-5 w-full max-w-md overflow-visible"
+              >
+                <path
+                  d="M2 18 C 115 2, 270 2, 414 14"
+                  stroke="#9cc3ff"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.25"
+                  pathLength={1}
+                  strokeDasharray="1"
+                  className="js-hero-orbit-arc"
+                />
+                <circle cx="414" cy="14" r="2.5" fill="#9cc3ff" />
+              </svg>
+            </div>
+
+            <p className="js-hero-strip max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base [text-shadow:0_2px_14px_rgba(6,8,13,0.95)]">
+              {landingConfig.subtitle}
+            </p>
+
+            <div className="js-hero-strip flex flex-wrap items-center gap-3 pt-1">
+              <Button variant="filled" tint="#2f66c4" size="lg" onClick={onLaunch} className="font-medium">
+                {landingConfig.primaryCtaLabel} →
+              </Button>
+              <Button variant="glass" size="lg" onClick={scrollToWalkthrough}>
+                {landingConfig.secondaryCtaLabel}
+              </Button>
+            </div>
           </div>
 
-          <Glass id="walkthrough" variant="regular" className="overflow-hidden rounded-panel border border-hairline p-3.5 sm:p-4 lg:col-span-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-micro uppercase text-signal">{landingConfig.video.label}</span>
-                <span className="rounded-full border border-hairline bg-white/5 px-2 py-0.5 font-mono text-[9px] uppercase text-ink-faint">
-                  {videoPaused ? (hoveredPause ? 'Paused on hover' : 'Paused') : 'Live preview'}
+          {/* Bottom hairline telemetry strip + scroll prompt */}
+          <div className="js-hero-strip mt-10 flex flex-col gap-4 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:text-micro">
+              {telemetryStats.slice(0, 3).map((s) => (
+                <span key={s.label} className="inline-flex items-center gap-2">
+                  <span className="text-ink tabular-nums">{formatTelemetryStat(s.value, s.suffix)}</span>
+                  <span>{s.label}</span>
                 </span>
-              </div>
-              <div role="radiogroup" aria-label="Preview device" className="flex items-center gap-1 rounded-full border border-hairline bg-void/60 p-0.5">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={devicePreview === 'laptop'}
-                  aria-label="Laptop view"
-                  title="Laptop view"
-                  onClick={() => {
-                    manualDeviceRef.current = true
-                    setDevicePreview('laptop')
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
-                    devicePreview === 'laptop' ? 'bg-signal/20 text-ink border border-signal/50' : 'text-ink-muted hover:text-ink border border-transparent'
-                  }`}
-                >
-                  <HugeiconsIcon icon={LaptopIcon} size={14} strokeWidth={1.8} />
-                  <span>Laptop</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={devicePreview === 'phone'}
-                  aria-label="Phone view"
-                  title="Phone view"
-                  onClick={() => {
-                    manualDeviceRef.current = true
-                    setDevicePreview('phone')
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
-                    devicePreview === 'phone' ? 'bg-signal/20 text-ink border border-signal/50' : 'text-ink-muted hover:text-ink border border-transparent'
-                  }`}
-                >
-                  <HugeiconsIcon icon={SmartPhone01Icon} size={14} strokeWidth={1.8} />
-                  <span>Phone</span>
-                </button>
-              </div>
+              ))}
             </div>
 
-            <div
-              className={
-                devicePreview === 'laptop'
-                  ? 'mx-auto w-full max-w-2xl px-1.5 sm:px-2'
-                  : 'mx-auto w-56 sm:w-64'
-              }
-            >
-              <div
-                className={
-                  devicePreview === 'laptop'
-                    ? 'rounded-t-2xl border border-white/15 bg-[#0a0d13] p-2 shadow-2xl sm:p-2.5'
-                    : 'rounded-[2.2rem] border-2 border-white/20 bg-[#0a0d13] p-2.5 shadow-2xl'
-                }
-              >
-                {devicePreview === 'laptop' ? (
-                  <div className="mb-1.5 flex items-center justify-center">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full border border-white/15 bg-white/15" />
-                  </div>
-                ) : (
-                  <div className="mx-auto mb-2 flex h-3.5 w-20 items-center justify-end rounded-full border border-white/10 bg-black px-1.5">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal/40" />
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={toggleVideo}
-                  onMouseEnter={handleVideoEnter}
-                  onMouseLeave={handleVideoLeave}
-                  aria-label={videoPaused ? 'Play walkthrough video' : 'Pause walkthrough video'}
-                  aria-pressed={!videoPaused}
-                  className={`group relative block w-full cursor-pointer overflow-hidden border border-white/10 bg-void text-left focus-visible:outline-1 focus-visible:outline-signal ${
-                    devicePreview === 'laptop' ? 'aspect-video rounded-[6px]' : 'aspect-[390/844] rounded-[1.5rem]'
-                  }`}
-                >
-                  <video
-                    key={devicePreview}
-                    ref={videoRef}
-                    src={devicePreview === 'laptop' ? landingConfig.video.src : landingConfig.video.phoneSrc}
-                    poster={devicePreview === 'laptop' ? landingConfig.video.poster : landingConfig.video.phonePoster}
-                    autoPlay={!reducedMotion}
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    onPlay={() => setVideoPaused(false)}
-                    onPause={() => setVideoPaused(true)}
-                    aria-label={`SpaceLoom ${devicePreview} walkthrough video`}
-                    className="block h-full w-full bg-void object-cover"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute rounded-panel border px-2.5 py-1 font-mono uppercase transition-opacity ${
-                      devicePreview === 'laptop'
-                        ? 'right-2.5 bottom-2.5 text-[10px]'
-                        : 'inset-x-2.5 bottom-2.5 text-center text-[9px]'
-                    } ${
-                      videoPaused
-                        ? 'liquid-glass-signal border-signal/65 text-ink opacity-100'
-                        : 'liquid-glass-control border-hairline text-ink-muted opacity-0 group-hover:opacity-100'
-                    }`}
-                  >
-                    {hoveredPause
-                      ? 'Paused on hover · Leave to play'
-                      : videoPaused
-                        ? 'Paused · Click to play'
-                        : devicePreview === 'laptop'
-                          ? 'Hover pauses · Click to toggle'
-                          : 'Hover or tap to pause'}
-                  </span>
-                </button>
-
-                {devicePreview === 'phone' && (
-                  <div aria-hidden="true" className="mx-auto mt-2 h-1 w-20 rounded-full bg-white/30" />
-                )}
-              </div>
-
-              {devicePreview === 'laptop' && (
-                <div
-                  aria-hidden="true"
-                  className="relative mx-auto -mt-px flex h-3.5 w-[104%] -translate-x-[2%] items-start justify-center rounded-b-xl border-x border-b border-white/15 bg-gradient-to-b from-[#252b38] to-[#0f131b] shadow-lg"
-                >
-                  <span className="h-1 w-14 rounded-b-md bg-black/55" />
-                </div>
-              )}
+            <div className="js-scroll-cue inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-signal sm:text-micro">
+              <span>{scrollCue}</span>
+              <span aria-hidden="true">↓</span>
             </div>
-
-            <p className="mt-3 border-t border-hairline pt-2.5 text-xs leading-relaxed text-ink-muted">{landingConfig.video.caption}</p>
-          </Glass>
+          </div>
         </section>
 
-        <HowItWorksStack
-          heading={landingConfig.stepsHeading}
-          steps={landingConfig.steps}
-          carousel={landingConfig.howItWorksCarousel}
+        <ScrollTelemetryChapter
+          ageTierId={ageTierId}
+          activeProfile={activeProfile}
+          onSelectTier={setAgeTier}
         />
 
-        <FeaturedViewsCarousel
-          heading={landingConfig.featuredHeading}
+        <ScrollWalkthroughChapter
+          devicePreview={devicePreview}
+          videoPaused={videoPaused}
+          hoveredPause={hoveredPause}
+          reducedMotion={reducedMotion}
+          videoRef={videoRef}
+          onSelectDevice={(dev) => {
+            manualDeviceRef.current = true
+            setDevicePreview(dev)
+          }}
+          onToggleVideo={toggleVideo}
+          onVideoEnter={handleVideoEnter}
+          onVideoLeave={handleVideoLeave}
+          onPlayStateChange={(playing) => setVideoPaused(!playing)}
+        />
+
+        <ScrollMomentsChapter
           moments={featuredMoments}
           onOpenView={onOpenView}
+          onLaunch={onLaunch}
         />
       </main>
-
-      <footer className="relative z-10">
-        <Glass variant="regular" className="border-t border-hairline px-4 py-5 sm:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 font-mono text-micro text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="shrink-0">SpaceLoom · {landingConfig.tagline}</span>
-              <a
-                href={landingConfig.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-ink focus-visible:text-ink"
-              >
-                <HugeiconsIcon icon={GithubIcon} size={15} strokeWidth={1.8} />
-                <span>{landingConfig.repoLabel}</span>
-              </a>
-            </div>
-            <span>{landingConfig.dataCredits.join(' · ')}</span>
-          </div>
-        </Glass>
-      </footer>
     </div>
   )
 }

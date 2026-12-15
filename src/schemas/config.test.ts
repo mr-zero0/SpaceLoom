@@ -107,6 +107,12 @@ describe('landing config schema', () => {
     bad.galaxyBackdrop.tiltDeg = 120
     expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
   })
+
+  it('rejects empty scrollExperience telemetryStats', () => {
+    const bad = clone(landingJson)
+    bad.scrollExperience.telemetryStats = []
+    expect(LandingConfigSchema.safeParse(bad).success).toBe(false)
+  })
 })
 
 describe('audience ui config schema', () => {

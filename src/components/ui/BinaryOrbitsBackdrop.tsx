@@ -442,23 +442,32 @@ export function BinaryOrbitsBackdrop() {
     const bgRgb = hexToRgbNorm(cfg.backgroundColor)
     const armRgb = hexToRgbNorm(cfg.colors[0])
     const coreRgb = hexToRgbNorm(cfg.colors[1])
-    const tiltRad = (cfg.tiltDeg * Math.PI) / 180
-    const rollRad = (cfg.rollDeg * Math.PI) / 180
-    const cosTilt = Math.cos(tiltRad)
-    const sinTilt = Math.sin(tiltRad)
-    const cosRoll = Math.cos(rollRad)
-    const sinRoll = Math.sin(rollRad)
-
-    const rippleData = new Float32Array(MAX_RIPPLES * 3)
-    const rippleTimes = new Float32Array(MAX_RIPPLES).fill(-10)
-    let rippleCursor = 0
-
     let ptrX = 0
     let ptrY = 0
     let ptrVelX = 0
     let ptrVelY = 0
     let ptrTargetActive = 0
     let ptrActive = 0
+    let smoothScroll = 0
+
+    const activePose = () => {
+      const mobile = width < 768
+      const baseX = mobile ? 0.52 : cfg.centerX
+      const baseY = mobile ? 0.25 : cfg.centerY
+      const p = smoothScroll
+      // Smoothly glide the galaxy across the background as the user scrolls through the 4 chapters.
+      const centerX = baseX + (mobile ? 0 : Math.sin(p * Math.PI) * -0.18 - p * 0.14)
+      const centerY = baseY + p * 0.12
+      const tiltDeg = Math.min(82, cfg.tiltDeg + p * 11)
+      const rollDeg = cfg.rollDeg + p * 16
+      const scale = cfg.scale * (mobile ? 0.85 : 1) * (1 + Math.sin(p * Math.PI) * 0.16)
+      const intensity = cfg.intensity * (mobile ? 0.72 : 1) * (1 - p * 0.28)
+      return { centerX, centerY, tiltDeg, rollDeg, scale, intensity }
+    }
+
+    const rippleData = new Float32Array(MAX_RIPPLES * 3)
+    const rippleTimes = new Float32Array(MAX_RIPPLES).fill(-10)
+    let rippleCursor = 0
 
     const resize = () => {
       width = window.innerWidth
@@ -482,6 +491,10 @@ export function BinaryOrbitsBackdrop() {
         elapsedSec += rawDt
       }
 
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const targetScroll = Math.max(0, Math.min(1, window.scrollY / maxScroll))
+      smoothScroll += (targetScroll - smoothScroll) * Math.min(1, rawDt * 8)
+
       ptrActive += (ptrTargetActive - ptrActive) * Math.min(1, rawDt * 6)
       ptrVelX *= Math.exp(-rawDt * 5)
       ptrVelY *= Math.exp(-rawDt * 5)
@@ -492,11 +505,18 @@ export function BinaryOrbitsBackdrop() {
         rippleData[i * 3 + 2] = age >= 0 && age < RIPPLE_LIFETIME_SEC ? age : -1
       }
 
-      const discSpan = galaxyDiscSpanPx(width, height, cfg.scale)
-      const centerPxX = cfg.centerX * width
-      const centerPxY = cfg.centerY * height
-      const centerNdcX = cfg.centerX * 2 - 1
-      const centerNdcY = 1 - cfg.centerY * 2
+      const pose = activePose()
+      const tiltRad = (pose.tiltDeg * Math.PI) / 180
+      const rollRad = (pose.rollDeg * Math.PI) / 180
+      const cosTilt = Math.cos(tiltRad)
+      const sinTilt = Math.sin(tiltRad)
+      const cosRoll = Math.cos(rollRad)
+      const sinRoll = Math.sin(rollRad)
+      const discSpan = galaxyDiscSpanPx(width, height, pose.scale)
+      const centerPxX = pose.centerX * width
+      const centerPxY = pose.centerY * height
+      const centerNdcX = pose.centerX * 2 - 1
+      const centerNdcY = 1 - pose.centerY * 2
 
       gl.disable(gl.BLEND)
       gl.useProgram(bgProg)
@@ -516,7 +536,7 @@ export function BinaryOrbitsBackdrop() {
       gl.uniform1f(bgLoc.uCoreSize, cfg.coreSize)
       gl.uniform1f(bgLoc.uInnerVoid, cfg.innerVoid)
       gl.uniform1f(bgLoc.uGlow, cfg.glow)
-      gl.uniform1f(bgLoc.uIntensity, cfg.intensity)
+      gl.uniform1f(bgLoc.uIntensity, pose.intensity)
       gl.uniform3f(bgLoc.uBgColor, bgRgb[0], bgRgb[1], bgRgb[2])
       gl.uniform3f(bgLoc.uArmColor, armRgb[0], armRgb[1], armRgb[2])
       gl.uniform3f(bgLoc.uCoreColor, coreRgb[0], coreRgb[1], coreRgb[2])
@@ -550,7 +570,7 @@ export function BinaryOrbitsBackdrop() {
       gl.uniform1f(starLoc.uTwinkle, cfg.twinkle)
       gl.uniform1f(starLoc.uDepth, cfg.depth)
       gl.uniform1f(starLoc.uGlow, cfg.glow)
-      gl.uniform1f(starLoc.uIntensity, cfg.intensity)
+      gl.uniform1f(starLoc.uIntensity, pose.intensity)
       gl.uniform3f(starLoc.uArmColor, armRgb[0], armRgb[1], armRgb[2])
       gl.uniform3f(starLoc.uCoreColor, coreRgb[0], coreRgb[1], coreRgb[2])
       gl.uniform2f(starLoc.uPointer, ptrX, ptrY)
@@ -571,7 +591,7 @@ export function BinaryOrbitsBackdrop() {
 
     const onPointerMove = (e: PointerEvent) => {
       if (reducedMotion || !cfg.interactive) return
-      const hit = screenToGalaxyDisc(e.clientX, e.clientY, width, height, cfg)
+      const hit = screenToGalaxyDisc(e.clientX, e.clientY, width, height, activePose())
       if (!hit) {
         ptrTargetActive = 0
         return
@@ -591,7 +611,7 @@ export function BinaryOrbitsBackdrop() {
       if (reducedMotion || !cfg.interactive || !cfg.clickRipple) return
       const target = e.target instanceof Element ? e.target : null
       if (target?.closest('button, a, input, select, textarea, [role="button"], [role="radio"]')) return
-      const hit = screenToGalaxyDisc(e.clientX, e.clientY, width, height, cfg)
+      const hit = screenToGalaxyDisc(e.clientX, e.clientY, width, height, activePose())
       if (!hit) return
       rippleData[rippleCursor * 3] = hit.x
       rippleData[rippleCursor * 3 + 1] = hit.y
